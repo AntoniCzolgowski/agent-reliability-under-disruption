@@ -108,12 +108,14 @@ g1 = pd.DataFrame(Parallel(n_jobs=16)(delayed(lambda lr, d: score(fit_xgb(lr, d)
 b1 = g1.loc[g1.val_loss.idxmin()]; LR, DEPTH = float(b1.lr), int(b1.depth)
 print(f"{len(g1)} fits in {time.time() - t0:.0f} s"); print(g1.round(4).to_string(index=False))
 print(f"chosen: learning rate {LR}, depth {DEPTH} ({int(b1.trees)} trees, validation loss {b1.val_loss:.4f}, accuracy {b1.val_accuracy:.4f}, AUC {b1.val_auc:.4f})")
-GAMMAS, LAMBDAS = [0, 0.5, 1, 2, 5, 10], [0, 1, 5, 20, 100]
-g2 = pd.DataFrame(Parallel(n_jobs=16)(delayed(lambda g, l: score(fit_xgb(LR, DEPTH, gamma=g, lam=l), gamma=g, lam=l))(g, l) for g in GAMMAS for l in LAMBDAS))
-b2 = g2.loc[g2.val_loss.idxmin()]; GAMMA, LAM = float(b2.gamma), float(b2.lam)
-print(g2.round(4).to_string(index=False))
-print(f"chosen penalties: gamma {GAMMA}, lambda {LAM} ({int(b2.trees)} trees, validation loss {b2.val_loss:.4f}, accuracy {b2.val_accuracy:.4f}, AUC {b2.val_auc:.4f})")
-print(f"spread of validation accuracy over the first grid {g1.val_accuracy.min():.4f} to {g1.val_accuracy.max():.4f}, over the penalties {g2.val_accuracy.min():.4f} to {g2.val_accuracy.max():.4f}")
+GAMMAS, LAMBDAS, DEEP = [0, 1, 3, 10, 30, 100], [0, 1, 10, 100, 1000], 6           # the penalties are also tried on deliberately deep trees, where there is something to prune
+g2 = pd.DataFrame(Parallel(n_jobs=16)(delayed(lambda d, g, l: score(fit_xgb(LR, d, gamma=g, lam=l), depth=d, gamma=g, lam=l))(d, g, l) for d in sorted({DEPTH, DEEP}) for g in GAMMAS for l in LAMBDAS))
+b2 = g2.loc[g2.val_loss.idxmin()]; DEPTH0, DEPTH, GAMMA, LAM = DEPTH, int(b2.depth), float(b2.gamma), float(b2.lam)
+gd = g2[g2.depth == DEEP]; print(g2.round(4).to_string(index=False))
+print(f"chosen: depth {DEPTH}, gamma {GAMMA}, lambda {LAM} ({int(b2.trees)} trees, validation loss {b2.val_loss:.4f}, accuracy {b2.val_accuracy:.4f}, AUC {b2.val_auc:.4f})")
+print(f"depth {DEEP} without penalties: validation loss {gd[(gd.gamma == 0) & (gd.lam == 1)].val_loss.iloc[0]:.4f}, {gd[(gd.gamma == 0) & (gd.lam == 1)].leaves_per_tree.iloc[0]:.0f} leaves per tree; "
+      f"best penalised depth {DEEP}: gamma {gd.loc[gd.val_loss.idxmin()].gamma}, lambda {gd.loc[gd.val_loss.idxmin()].lam}, loss {gd.val_loss.min():.4f}, {gd.loc[gd.val_loss.idxmin()].leaves_per_tree:.1f} leaves per tree")
+print(f"spread of validation accuracy over the first grid {g1.val_accuracy.min():.4f} to {g1.val_accuracy.max():.4f}, over the penalties at depth {DEEP} {gd.val_accuracy.min():.4f} to {gd.val_accuracy.max():.4f}")
 def heat(ax, pv, title, fmt, xlab, ylab, extra=None):
     im = ax.imshow(pv.to_numpy(), cmap="Blues", aspect="auto"); ax.grid(False)
     for (r, c_), v in np.ndenumerate(pv.to_numpy()):
@@ -123,12 +125,12 @@ def heat(ax, pv, title, fmt, xlab, ylab, extra=None):
 fig, axes = plt.subplots(1, 3, figsize=(17, 4.6), gridspec_kw={"wspace": 0.25})
 heat(axes[0], g1.pivot(index="lr", columns="depth", values="val_accuracy") * 100, "Validation accuracy (%): step size against depth", lambda v: f"{v:.1f}", "depth of each tree", "learning rate",
      extra=g1.pivot(index="lr", columns="depth", values="trees"))
-heat(axes[1], g2.pivot(index="gamma", columns="lam", values="val_accuracy") * 100, f"Validation accuracy (%): the two penalties\n(learning rate {LR}, depth {DEPTH})", lambda v: f"{v:.1f}", "lambda (shrinks leaf values)", "gamma (cost per leaf)",
-     extra=g2.pivot(index="gamma", columns="lam", values="trees"))
+heat(axes[1], gd.pivot(index="gamma", columns="lam", values="val_accuracy") * 100, f"Validation accuracy (%): the two penalties on deep trees\n(learning rate {LR}, depth {DEEP})", lambda v: f"{v:.1f}", "lambda (shrinks leaf values)", "gamma (cost per leaf)",
+     extra=gd.pivot(index="gamma", columns="lam", values="trees"))
 ax = axes[2]
 for j, l in enumerate(LAMBDAS):
-    g_ = g2[g2.lam == l]; ax.plot(range(len(GAMMAS)), g_.leaves_per_tree, color=C[j], lw=2, marker="o", ms=4, label=f"lambda {l}")
-ax.set_xticks(range(len(GAMMAS))); ax.set_xticklabels(GAMMAS); ax.set(xlabel="gamma (cost per leaf)", ylabel="leaves per tree", title="What the cost per leaf does to the trees"); ax.legend(frameon=False, fontsize=8.5)
+    g_ = gd[gd.lam == l]; ax.plot(range(len(GAMMAS)), g_.leaves_per_tree, color=C[j], lw=2, marker="o", ms=4, label=f"lambda {l}")
+ax.set_xticks(range(len(GAMMAS))); ax.set_xticklabels(GAMMAS); ax.set(xlabel="gamma (cost per leaf)", ylabel="leaves per tree", title=f"What the penalties do to depth-{DEEP} trees"); ax.legend(frameon=False, fontsize=8.5)
 save(fig, "f69_xgb_settings")
 
 # %%
@@ -275,7 +277,7 @@ log = {"people": {"training": int(is_tr.sum()), "validation": int(is_va.sum()), 
                                "val_accuracy_stopped": round(float(balanced_accuracy_score(yva, pv0 > 0.5)), 4), "val_accuracy_1500": round(float(balanced_accuracy_score(yva, pvf > 0.5)), 4),
                                "val_auc_stopped": round(float(roc_auc_score(yva, pv0)), 4), "val_auc_1500": round(float(roc_auc_score(yva, pvf)), 4)},
        "grid_rate_depth": g1.round(4).to_dict(orient="records"), "grid_penalties": g2.round(4).to_dict(orient="records"),
-       "chosen": {"learning_rate": LR, "depth": DEPTH, "gamma": GAMMA, "lambda": LAM, "trees": int(NT), "val_loss": round(float(b2.val_loss), 4), "val_accuracy": round(float(b2.val_accuracy), 4), "val_auc": round(float(b2.val_auc), 4)},
+       "chosen": {"learning_rate": LR, "depth": DEPTH, "depth_before_penalties": DEPTH0, "gamma": GAMMA, "lambda": LAM, "trees": int(NT), "val_loss": round(float(b2.val_loss), 4), "val_accuracy": round(float(b2.val_accuracy), 4), "val_auc": round(float(b2.val_auc), 4)},
        "test_stopped_early": {k: round(float(v), 4) for k, v in met(p_es, 0.5).items()}, "test_final": {k: round(float(v), 4) for k, v in met(p_xgb, 0.5).items()},
        "xgb_minus": {nm: [round(float(v), 4) for v in paired(p_xgb, prev[nm].to_numpy())] for nm in ["gradient boosting", "AdaBoost, stumps"]},
        "confusion_tn_fp_fn_tp": {nm: cm.ravel().tolist() for nm, cm in CM.items()},
