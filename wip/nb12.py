@@ -85,10 +85,10 @@ ax = axes[0]; x = np.arange(75); cov = days.coverage.to_numpy() * 100
 ax.plot(x, cov, color="#c3c2b7", lw=1.2, zorder=1); wk = days.weekend.to_numpy(); hl = days.holiday_like.to_numpy()
 ax.scatter(x[~wk & ~hl], cov[~wk & ~hl], s=14, color="#7d838c", zorder=2, label="workday"); ax.scatter(x[wk], cov[wk], s=20, color=C[0], zorder=3, label="Saturday or Sunday")
 ax.scatter(x[hl], cov[hl], s=34, facecolor="#fcfcfb", edgecolor=C[1], lw=1.6, zorder=4, label="weekday public holiday")
-for d in sorted(obs_hol): ax.annotate(f"{date_of(d).strftime('%d %b')}\n{JP.get(date_of(d)).replace(' Day', '').replace('Respect for the Aged', 'Aged').replace(' (observed)', '')[:18]}", (d, cov[d]), textcoords="offset points", xytext=(0, -30), ha="center", fontsize=7, color="#52514e")
+for k, d in enumerate(sorted(obs_hol)): ax.annotate(f"{date_of(d).strftime('%d %b')}\n{JP.get(date_of(d)).replace(' Day', '')}", (d, cov[d]), textcoords="offset points", xytext=(0, -34 - 26 * (k % 2)), ha="center", fontsize=7.5, color="#52514e", arrowprops=dict(arrowstyle="-", color="#c3c2b7", lw=0.6))
 ax.scatter([ty], [cov[ty]], s=60, color=C[7], zorder=5); ax.annotate("12 Oct 2019\nTyphoon Hagibis", (ty, cov[ty]), textcoords="offset points", xytext=(10, -4), fontsize=8.5, color=C[7])
 ax.axvspan(59.5, 74.5, color="#f6e3da", alpha=0.6, lw=0); ax.text(67, cov.max() + 0.6, "emergency block\n(dates not known)", ha="center", fontsize=8.5, color="#52514e")
-ax.set(xlabel=f"day (day 0 = {D0.strftime('%a %d %b %Y')})", ylabel="share of people's half hours with a record (%)", title="The 60 ordinary days fall on one stretch of the 2019 calendar"); ax.legend(frameon=False, fontsize=8.5, loc="lower left"); ax.set_ylim(cov.min() - 5, cov.max() + 2.5)
+ax.set(xlabel=f"day (day 0 = {D0.strftime('%a %d %b %Y')})", ylabel="share of people's half hours with a record (%)", title="The 60 ordinary days fall on one stretch of the 2019 calendar"); ax.legend(frameon=False, fontsize=8.5, loc="lower right", bbox_to_anchor=(0.8, 0.0)); ax.set_ylim(cov.min() - 8, cov.max() + 2.5)
 ax = axes[1]; hh = np.arange(48) / 2
 ax.plot(hh, prof_ot, color="#7d838c", lw=2, label=f"the other {len(oth)} ordinary Saturdays (mean)"); ax.plot(hh, prof_ty, color=C[7], lw=2.4, label="Saturday 12 October, the typhoon")
 ax.set(xlabel="hour of the day", ylabel="records in the half hour", title="The typhoon Saturday, half hour by half hour"); ax.set_xticks(range(0, 25, 3)); ax.legend(frameon=False, fontsize=8.5)
@@ -127,8 +127,8 @@ liftf = pd.DataFrame({r: (Jf[(rt == r).to_numpy()].sum() / Jf[(rt == r).to_numpy
 print(liftf.round(2).to_string())
 fig, ax = plt.subplots(figsize=(9.5, 4.8)); im = ax.imshow(np.log2(liftf.to_numpy()), cmap="RdBu_r", vmin=-1.2, vmax=1.2, aspect="auto"); ax.grid(False)
 for (r, c_), v in np.ndenumerate(liftf.to_numpy()): ax.text(c_, r, f"{v:.2f}", ha="center", va="center", fontsize=9, color="#fcfcfb" if abs(np.log2(v)) > 0.8 else "#0b0b0b")
-ax.set_xticks(range(liftf.shape[1])); ax.set_xticklabels([f"busiest at\n{c_}" for c_ in liftf.columns], fontsize=8.5); ax.set_yticks(range(len(liftf))); ax.set_yticklabels(liftf.index, fontsize=9)
-ax.set_title("Named places in each rhythm type of cell, against their share in all cells\n(1.00 = as common as everywhere, 2.00 = twice as common)", fontsize=10.5); fig.colorbar(im, ax=ax, label="log2 of the ratio")
+ax.set_xticks(range(liftf.shape[1])); ax.set_xticklabels(["too quiet\nfor a rhythm" if c_ == "None" else f"busiest at\n{c_.replace('peak ', '')}" for c_ in liftf.columns], fontsize=8.5); ax.set_yticks(range(len(liftf))); ax.set_yticklabels(liftf.index, fontsize=9)
+ax.set_title("Named places in the cells of each Part 2 rhythm type, against their share in all cells\n(1.00 = as common as everywhere, 2.00 = twice as common)", fontsize=10.5); fig.colorbar(im, ax=ax, label="log2 of the ratio")
 save(fig, "f74_rhythms_against_names")
 
 # %%
@@ -192,7 +192,7 @@ print("who_breaks_table columns with km:", [c for c in anch.columns if "km" in c
 # Every kind of place is denser in the centre, so the comparison is made after the overall density of places is taken out of both sides
 osm_in = osm[(osm.lon >= W_) & (osm.lon < E_) & (osm.lat >= S_) & (osm.lat < N_)]; back = BACK[ORI]
 cellmat = lambda pts: back(count_grid(pts, W_, S_, DLON, DLAT))               # [x - 1, y - 1]
-PAIRS = {"Transit Station": ["railway=station", "railway=halt", "highway=bus_stop"], "Convenience Store": ["shop=convenience"], "Park": ["leisure=park"], "School": ["amenity=school"], "Kindergarten": ["amenity=kindergarten", "amenity=childcare"],
+PAIRS = {"Transit Station": ["highway=bus_stop", "railway=station", "railway=halt"], "Convenience Store": ["shop=convenience"], "Park": ["leisure=park"], "School": ["amenity=school"], "Kindergarten": ["amenity=kindergarten", "amenity=childcare"],
          "Hotel": ["tourism=hotel", "tourism=motel", "tourism=guest_house"], "Post Office": ["amenity=post_office"], "Bank": ["amenity=bank"], "Hospital": ["amenity=hospital", "amenity=clinic", "amenity=doctors", "healthcare=hospital", "healthcare=clinic", "healthcare=doctor"],
          "Pharmacy": ["amenity=pharmacy", "healthcare=pharmacy"], "Hair Salon": ["shop=hairdresser", "shop=beauty"], "Café": ["amenity=cafe"], "Bar": ["amenity=bar", "amenity=pub"], "Japanese restaurant": ["amenity=restaurant"], "Fast Food": ["amenity=fast_food"],
          "Grocery Store": ["shop=supermarket"], "Drug Store": ["shop=chemist"], "Clothes Store": ["shop=clothes"], "Electronics Store": ["shop=electronics"], "Bakery": ["shop=bakery"], "Laundry": ["shop=laundry", "shop=dry_cleaning"],
@@ -228,20 +228,20 @@ dic.to_csv(SAMPLE / "poi_names_against_map.csv", index=False); print(dic[dic.pla
 # %%
 # figures of the fit: the dataset and the map side by side on the fitted grid, the fit by cell size and by shift, and the name check
 act = np.zeros((200, 200)); ga = an[an.d < 60].groupby(["x", "y"]).size(); act[ga.index.get_level_values(0) - 1, ga.index.get_level_values(1) - 1] = ga.to_numpy(); ext = [W_, E_, S_, N_]
-fig, axes = plt.subplots(1, 4, figsize=(20, 4.9), gridspec_kw={"width_ratios": [1, 1, 1.12, 1.12], "wspace": 0.28})
-axes[0].imshow(np.log1p(TR[ORI](act)), origin="lower", cmap="Blues", extent=ext, aspect="auto"); axes[0].set_title("The dataset: records per cell on ordinary days,\nplaced on the fitted grid", fontsize=10.5)
-axes[1].imshow(np.log1p(count_grid(POIK, W_, S_, DLON, DLAT)), origin="lower", cmap="Oranges", extent=ext, aspect="auto"); axes[1].set_title("OpenStreetMap: places per cell in the same box\n(dots: railway stations)", fontsize=10.5)
+fig, axes = plt.subplots(1, 4, figsize=(21.5, 4.9), gridspec_kw={"width_ratios": [1, 1, 1.12, 1.12], "wspace": 0.42})
+axes[0].imshow(np.log1p(TR[ORI](act)), origin="lower", cmap="Blues", extent=ext, aspect="auto"); axes[0].set_title("The dataset on the fitted grid\n(records per cell, ordinary days)", fontsize=10.5)
+axes[1].imshow(np.log1p(count_grid(POIK, W_, S_, DLON, DLAT)), origin="lower", cmap="Oranges", extent=ext, aspect="auto"); axes[1].set_title("OpenStreetMap in the same box\n(places per cell; dots: railway stations)", fontsize=10.5)
 st = osm_in[osm_in.tag.isin(["railway=station", "railway=halt"])]; axes[1].scatter(st.lon, st.lat, s=1.5, color="#0b0b0b", alpha=0.45)
-big = osm_in[(osm_in.tag == "place=city") & osm_in.name_en.notna()].sort_values("population", ascending=False).head(9) if "population" in osm_in else osm_in.iloc[:0]
+big = osm_in[(osm_in.tag == "place=city") & osm_in.name_en.notna()].assign(pop=lambda d: pd.to_numeric(d.population, errors="coerce")).sort_values("pop", ascending=False).head(10); print("largest cities in the box:", dict(zip(big.name_en, big["pop"].astype(int))))
 for ax in axes[:2]:
     ax.grid(False); ax.set(xlabel="longitude", ylabel="latitude", xlim=(W_, E_), ylim=(S_, N_))
     for r_ in big.itertuples(): ax.annotate(r_.name_en, (r_.lon, r_.lat), fontsize=7.5, color="#0b0b0b", ha="center", va="bottom", bbox=dict(boxstyle="round,pad=0.15", fc="#fcfcfb", ec="none", alpha=0.7))
 ax = axes[2]; hm = sc[sc.orientation == ORI].pivot(index="north-south m", columns="east-west m", values="best r").sort_index(ascending=True)
-im = ax.imshow(hm.to_numpy(), origin="lower", cmap="viridis", extent=[SIZES[0] - 5, SIZES[-1] + 5, SIZES[0] - 5, SIZES[-1] + 5]); ax.grid(False); fig.colorbar(im, ax=ax, fraction=0.046, label="best r over all shifts")
+im = ax.imshow(hm.to_numpy(), origin="lower", cmap="viridis", extent=[SIZES[0] - 5, SIZES[-1] + 5, SIZES[0] - 5, SIZES[-1] + 5]); ax.grid(False); fig.colorbar(im, ax=ax, fraction=0.046).ax.set_title("r", fontsize=9)
 for (x_, y_, lab, dx_, dy_) in [(500, 500, "500 m squares\n(as described)", 8, 14), (570, 460, "half mesh", -4, -14), (CW, CH, f"0.005 degrees\n({CW:.0f} by {CH:.0f} m)", -8, 16)]:
     ax.scatter([x_], [y_], s=46, facecolor="none", edgecolor="#fcfcfb", lw=1.6); ax.annotate(lab, (x_, y_), textcoords="offset points", xytext=(dx_, dy_), ha="center", fontsize=8, color="#fcfcfb")
-ax.set(xlabel="cell size east-west (m)", ylabel="cell size north-south (m)"); ax.set_title("Fit by cell size: the cells are not square", fontsize=10.5)
-ax = axes[3]; rS = SURF[(DLON, DLAT)]; im = ax.imshow(rS, origin="lower", cmap="viridis", extent=[-25.5, 25.5, -25.5, 25.5]); ax.grid(False); fig.colorbar(im, ax=ax, fraction=0.046, label="r")
+ax.set(xlabel="cell size east-west (m)", ylabel="cell size north-south (m)"); ax.set_title("Fit by cell size (best over all shifts):\nthe cells are not square", fontsize=10.5)
+ax = axes[3]; rS = SURF[(DLON, DLAT)]; im = ax.imshow(rS, origin="lower", cmap="viridis", extent=[-25.5, 25.5, -25.5, 25.5]); ax.grid(False); fig.colorbar(im, ax=ax, fraction=0.046).ax.set_title("r", fontsize=9)
 ax.set(xlabel="grid moved east (cells)", ylabel="grid moved north (cells)"); ax.set_title(f"Fit by position: one sharp peak (r = {d_['best r']:.2f},\nnext best elsewhere {d_['next best elsewhere']:.2f})", fontsize=10.5)
 save(fig, "f75_grid_on_the_map")
 fig, ax = plt.subplots(figsize=(10.5, 0.27 * len(own) + 1.2)); o_ = own.sort_values("r beyond density"); yy = np.arange(len(o_))
@@ -273,4 +273,32 @@ busy["most common named places"] = [", ".join(f"{k} {int(v)}" for k, v in wide.l
 t33 = busy.assign(**{"people at noon": busy["people at noon"].round(0).astype(int), "where": busy.label, "lat, lon": busy.lat.round(4).astype(str) + ", " + busy.lon.round(4).astype(str)})[["x", "y", "where", "lat, lon", "people at noon", "places", "most common named places"]]
 print(t33.to_string(index=False))
 table_png(t33, "t33_busiest_blocks", "The fifteen busiest cells at noon on an ordinary workday, with their real names (people = distinct people of the dataset seen 12:00-14:00, mean per workday)", 18, widths=[0.035, 0.035, 0.27, 0.12, 0.07, 0.05, 0.42])
-pa = pd.read_parquet(PROC / "person_anchors.parquet"); print("person_anchors columns:", pa.columns.tolist())
+pa = pd.read_parquet(PROC / "person_anchors.parquet").dropna(); dx, dy = (pa.home // 256 - pa.day_anchor // 256).to_numpy(), (pa.home % 256 - pa.day_anchor % 256).to_numpy(); mv = (dx != 0) | (dy != 0)
+used, true = np.hypot(dx, dy)[mv] * 0.5, np.hypot(dx * CH, dy * CW)[mv] / 1000; ratio = true / used
+from scipy.stats import spearmanr
+DIST = {"people with a commute": int(mv.sum()), "median_ratio": round(float(np.median(ratio)), 4), "p5": round(float(np.quantile(ratio, 0.05)), 4), "p95": round(float(np.quantile(ratio, 0.95)), 4), "min": round(float(ratio.min()), 4), "max": round(float(ratio.max()), 4),
+        "pearson": round(float(np.corrcoef(used, true)[0, 1]), 5), "spearman": round(float(spearmanr(used, true)[0]), 5), "median_km_used": round(float(np.median(used)), 2), "median_km_true": round(float(np.median(true)), 2)}
+print("home to daytime place, distance on the true cell size against the 500 m squares used in Parts 1 to 5:", DIST)
+
+# %%
+# outputs: every number of this notebook in one log
+log = {"calendar": {"day_0": str(D0), "start_dates_tried": int(len(fits)), "exact_fits": int((fits.days_that_disagree == 0).sum()), "next_best_disagrees_on": int(fits.days_that_disagree.iloc[1]),
+                    "holidays": cal.to_dict(orient="records"), "typhoon_day": {"day": ty, "date": str(date_of(ty)), "coverage": round(float(days.coverage[ty]), 4), "other_saturdays": round(float(days.coverage[oth].mean()), 4),
+                    "people_seen_ratio": round(float(summ.people[ty] / summ.people[oth].mean()), 4), "records_per_person_ratio": round(float(summ.records[ty] / summ.records[oth].mean()), 4),
+                    "cells_per_person_ratio": round(float(summ.cells[ty] / summ.cells[oth].mean()), 4), "one_cell": [round(float(summ.one_cell[ty]), 4), round(float(summ.one_cell[oth].mean()), 4)],
+                    "by_part_of_day": {f"{a:02d}-{b:02d}h": round(float(prof_ty[2 * a:2 * b].sum() / prof_ot[2 * a:2 * b].sum()), 4) for a, b in [(0, 6), (6, 10), (10, 14), (14, 18), (18, 22), (22, 24)]}},
+                    "emergency_block": {"rest_like_days": [int(d) for d in em_rest], "holiday_like": [int(d) for d in em_hol], "coverage_days_60_73_over_46_59": round(float(days.coverage.loc[60:73].mean() / days.coverage.loc[46:59].mean()), 4),
+                                        "candidate_fortnights": cands.to_dict(orient="records")}},
+       "places": {"categories": len(names), "cells_with_places": int(len(wide)), "places": int(poi.POI_count.sum()), "top": tot.head(15).places.astype(int).to_dict(), "by_family": fam.sum().astype(int).to_dict(),
+                  "rhythm_lift_by_family": liftf.round(3).to_dict(), "rhythm_top_categories": {r: lift.loc[ok, r].sort_values(ascending=False).head(6).round(3).to_dict() for r in lift.columns}},
+       "grid": {"cell_degrees": [DLON, DLAT], "orientation": ORI, "west": W_, "east": E_, "south": S_, "north": N_, "r": round(fit(W_, S_), 4), "next_best_elsewhere": round(float(d_["next best elsewhere"]), 4),
+                "cell_m": [round(float(CW), 1), round(float(CH), 1)], "span_km": [round(200 * CW / 1000, 1), round(200 * CH / 1000, 1)], "placements_tried": int(NPLACE),
+                "r_500m_squares": round(float(at(500, 500)["best r"]), 4), "r_half_mesh": round(float(at(570, 460)["best r"]), 4), "r_free_size": round(float(best["best r"]), 4), "free_size_m": [int(best["east-west m"]), int(best["north-south m"])],
+                "by_orientation_free": sc.groupby("orientation")["best r"].max().round(4).to_dict(), "by_orientation_final": ori8, "sub_cell_shifts": sub.round(4).to_dict(), "map_points_in_grid": int(len(osm_in)),
+                "largest_cities": dict(zip(big.name_en, big["pop"].astype(int).tolist()))},
+       "name_check": {"own": own.round(4).to_dict(orient="index"), "own_is_best": n1, "own_in_best_three": n3, "n": int(len(own)), "tags_compared": int(len(tags)), "mean_own_r": round(float(np.diag(R_own).mean()), 4),
+                      "mean_shuffled_r": round(float(np.mean(perm)), 4), "max_shuffled_r": round(float(np.max(perm)), 4), "own_closest_within_dictionary": int((R_own.argmax(1) == np.arange(len(own))).sum()),
+                      "all_categories": dic.set_index("name").drop(columns=["category"]).to_dict(orient="index")},
+       "cells": {"within_600m_of_a_station": int((geo.station_km <= 0.6).sum()), "stations": int(geo.station.nunique()), "towns": int(geo.town.nunique()), "busiest": t33.to_dict(orient="records")}, "distance_check": DIST}
+(LOGS / "part5_names_log.json").write_text(json.dumps(log, indent=2, default=str, ensure_ascii=False))
+print(json.dumps(log["grid"], default=str)[:700]); print(sorted(p.name for p in FIG.glob("f7[3-6]_*.png")) + ["t33_busiest_blocks.png"])
