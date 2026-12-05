@@ -185,6 +185,7 @@ save(fig, "f71_xgb_importance")
 # every supervised model of the project on the same test people. The Naive Bayes and logistic regression tabs answered a question about
 # days, so both are fitted here to the who-breaks table as well, with their settings chosen on the validation people. The tree, the
 # committee and gradient boosting come from notebooks 04, 09 and 10. Two pretrained models and regularity alone are kept as reference rows
+import warnings; warnings.filterwarnings("ignore", message="Bins whose width")          # a few features pile up at one value, so some bins merge
 from sklearn.naive_bayes import GaussianNB, CategoricalNB
 from sklearn.preprocessing import KBinsDiscretizer, StandardScaler
 from sklearn.linear_model import LogisticRegression
