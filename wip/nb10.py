@@ -214,11 +214,14 @@ vote = pd.Series(ada.estimator_weights_[:len(ada.estimators_)], index=[names[e.t
 cmpf = pd.DataFrame({"gradient boosting, importance": imp, "AdaBoost, share of the vote": vote}).fillna(0)
 print(cmpf.sort_values("gradient boosting, importance", ascending=False).head(12).round(3).to_string()); print(f"features used: {(imp > 0).sum()} of {len(imp)}")
 sub = Xdev.sample(4000, random_state=SEED)
+KM = [0, 0.5, 0.71, 1, 1.41, 2, 3, 5, 8, 12, 20, 35]                        # commute is measured between square centres, so it moves in steps
 def pd1(f):
-    r = partial_dependence(gb, sub, [f], kind="individual", grid_resolution=40, percentiles=(0.02, 0.98), response_method="decision_function")
+    r = partial_dependence(gb, sub, [f], kind="individual", grid_resolution=40, percentiles=(0.02, 0.98), response_method="decision_function",
+                           custom_values={"commute_km": KM} if f == "commute_km" else None)
     return r["grid_values"][0], risk(r["individual"][0]).mean(axis=0)
 PD = {f: pd1(f) for f in ["regularity", "commute_km", "home_share", "cells_per_day"]}
-r2 = partial_dependence(gb, sub, ["regularity", "commute_km"], kind="individual", grid_resolution=24, percentiles=(0.02, 0.98), response_method="decision_function")
+r2 = partial_dependence(gb, sub, ["regularity", "commute_km"], kind="individual", grid_resolution=24, percentiles=(0.02, 0.98), response_method="decision_function",
+                        custom_values={"commute_km": KM})
 gx, gy = r2["grid_values"]; Z = risk(r2["individual"][0]).mean(axis=0)
 fig, axes = plt.subplots(1, 3, figsize=(16, 4.5), gridspec_kw={"width_ratios": [1, 1, 1.15], "wspace": 0.28})
 for ax, f, lab in zip(axes[:2], ["regularity", "commute_km"], ["regularity of the ordinary weeks (0 to 1)", "distance from home to the daytime place (km)"]):
@@ -226,11 +229,13 @@ for ax, f, lab in zip(axes[:2], ["regularity", "commute_km"], ["regularity of th
     q = pd.qcut(Xte[f], 10, duplicates="drop"); a = pd.DataFrame({"x": Xte[f].to_numpy(), "y": yv}).groupby(q.to_numpy(), observed=True).agg(x=("x", "median"), y=("y", "mean"))
     ax.scatter(a.x, a.y * 100, s=28, color="#52514e", zorder=4, label="share who broke, test people by tenths")
     ax.axhline(PI * 100, color="#898781", lw=1, ls="--"); ax.set(xlabel=lab, ylabel="broke (%)", title=f"Risk along {f.replace('_km', '')}"); ax.legend(frameon=False, fontsize=8.5)
-im = axes[2].pcolormesh(gx, gy, Z.T * 100, cmap="OrRd", shading="auto"); axes[2].grid(False)
+    if f == "commute_km": ax.set_xscale("symlog", linthresh=0.5); ax.set_xticks([0, 0.5, 1, 2, 5, 10, 20, 35]); ax.set_xticklabels(["0", "0.5", "1", "2", "5", "10", "20", "35"])
+im = axes[2].pcolormesh(gx, np.arange(len(gy)), Z.T * 100, cmap="OrRd", shading="nearest"); axes[2].grid(False)
+axes[2].set_yticks(np.arange(len(gy))); axes[2].set_yticklabels([f"{v:g}" for v in gy], fontsize=8)
 axes[2].set(xlabel="regularity", ylabel="commute (km)", title="Risk by regularity and commute together"); fig.colorbar(im, ax=axes[2], label="predicted risk (%)")
 save(fig, "f66_gb_shape_of_risk")
-print("risk along regularity:", dict(zip(np.round(PD["regularity"][0][::8], 2), np.round(PD["regularity"][1][::8], 3))))
-print("risk along commute:", dict(zip(np.round(PD["commute_km"][0][::8], 2), np.round(PD["commute_km"][1][::8], 3))))
+print("risk along regularity:", {round(float(a), 2): round(float(b), 3) for a, b in zip(PD["regularity"][0][::6], PD["regularity"][1][::6])})
+print("risk along commute (km):", {float(a): round(float(b), 3) for a, b in zip(*PD["commute_km"])})
 print(f"corners of the two-way surface: irregular and no commute {Z[0, 0]:.3f}, irregular and long commute {Z[0, -1]:.3f}, regular and no commute {Z[-1, 0]:.3f}, regular and long commute {Z[-1, -1]:.3f}")
 
 # %%
