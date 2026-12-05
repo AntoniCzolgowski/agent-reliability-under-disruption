@@ -132,126 +132,138 @@ ax.set_title("Named places in each rhythm type of cell, against their share in a
 save(fig, "f74_rhythms_against_names")
 
 # %%
-# the map. OpenStreetMap places inside a wide box around Nagoya (extracted by code/osm_extract.py) are counted on two candidate grids: the
-# standard Japanese half mesh (cells of 22.5 seconds of longitude by 15 seconds of latitude, close to 500 m) and plain 500 m squares. For
-# each grid, each of the 8 ways to flip and turn the dataset's grid, and every shift of up to 120 cells, the dataset's count of places per
-# cell is correlated with the count from the map. If the grid really lies there, one placement should stand far above all others
-from numpy.lib.stride_tricks import sliding_window_view
-osm = pd.read_parquet(PROC / "osm_points.parquet")
+# the map. The dataset describes its cells as 500 m squares and names no city; two papers place it around Nagoya. OpenStreetMap places in a
+# wide box around Nagoya (code/osm_extract.py) are counted on candidate grids and correlated, cell by cell, with the dataset's own count of
+# places. First the cell size is left free in both directions and every one of the 8 ways to flip and turn the grid is slid over every
+# shift of up to 130 cells; the best size is then refined in degrees and the corner of the grid is located
+from scipy.signal import fftconvolve
+osm = pd.read_parquet(PROC / "osm_points.parquet"); osm["tag"] = osm.key + "=" + osm.value
 POIK = osm[osm.key.isin(["amenity", "shop", "tourism", "leisure", "office", "healthcare", "craft"]) & ~osm.value.isin(["parking", "bench", "vending_machine", "parking_space", "bicycle_parking", "post_box", "toilets", "picnic_table", "information", "artwork", "pitch"])]
 B = np.zeros((200, 200)); g = poi.groupby(["x", "y"]).POI_count.sum(); B[g.index.get_level_values(0) - 1, g.index.get_level_values(1) - 1] = g.to_numpy(); B = np.log1p(B)
 TR = {"x east, y north": lambda a: a.T, "x east, y south": lambda a: a.T[::-1], "x west, y north": lambda a: a.T[:, ::-1], "x west, y south": lambda a: a.T[::-1, ::-1],
       "x north, y east": lambda a: a, "x north, y west": lambda a: a[:, ::-1], "x south, y east": lambda a: a[::-1], "x south, y west": lambda a: a[::-1, ::-1]}   # result is [row = north index, column = east index]
-LONC, LATC, PAD = 136.971202, 35.055019, 120                                 # the published centre, used only to place the search window
-def raster(pts, grid, off=(0.0, 0.0)):
-    if grid == "half mesh": i = np.floor(pts.lon / (22.5 / 3600)).astype(int); j = np.floor(pts.lat / (15 / 3600)).astype(int); ic, jc = int(LONC // (22.5 / 3600)), int(LATC // (15 / 3600))
-    else:
-        i = np.floor((pts.lon - LONC) * np.cos(np.radians(LATC)) * 111320 / 500 + off[0]).astype(int); j = np.floor((pts.lat - LATC) * 110574 / 500 + off[1]).astype(int); ic, jc = 0, 0
-    n = 200 + 2 * PAD; A = np.zeros((n, n)); ii, jj = i - (ic - 100 - PAD), j - (jc - 100 - PAD); ok = (ii >= 0) & (ii < n) & (jj >= 0) & (jj < n)
-    np.add.at(A, (jj[ok], ii[ok]), 1); return A, (ic - 100 - PAD, jc - 100 - PAD)
-def scan(A, Bt):
-    A = np.log1p(A); b = Bt - Bt.mean(); bn = np.sqrt((b ** 2).sum()); out = np.zeros((2 * PAD + 1, 2 * PAD + 1))
+BACK = {"x east, y north": lambda M: M.T, "x east, y south": lambda M: M[::-1].T, "x west, y north": lambda M: M[:, ::-1].T, "x west, y south": lambda M: M[::-1, ::-1].T,
+        "x north, y east": lambda M: M, "x north, y west": lambda M: M[:, ::-1], "x south, y east": lambda M: M[::-1], "x south, y west": lambda M: M[::-1, ::-1]}   # [north, east] back to [x - 1, y - 1]
+LONC, LATC = 136.971202, 35.055019                                           # the centre published in arXiv 2506.05611, used only to place the search window
+KX, KY, PAD = np.cos(np.radians(LATC)) * 111320, 110574, 130
+def count_grid(pts, lon0, lat0, dlon, dlat, pad=0):
+    i = np.floor((pts.lon.to_numpy() - lon0) / dlon).astype(int) + pad; j = np.floor((pts.lat.to_numpy() - lat0) / dlat).astype(int) + pad; m = 200 + 2 * pad
+    ok = (i >= 0) & (i < m) & (j >= 0) & (j < m); M = np.zeros((m, m)); np.add.at(M, (j[ok], i[ok]), 1); return M
+def scan(A, Bt):                                                              # Pearson r of the 200 by 200 grid with every window of A
+    A = np.log1p(A); b = Bt - Bt.mean(); bn = np.sqrt((b ** 2).sum())
     S1 = np.pad(A, ((1, 0), (1, 0))).cumsum(0).cumsum(1); S2 = np.pad(A ** 2, ((1, 0), (1, 0))).cumsum(0).cumsum(1); win = lambda S: S[200:, 200:] - S[:-200, 200:] - S[200:, :-200] + S[:-200, :-200]
-    var = win(S2) - win(S1) ** 2 / 40000
-    from scipy.signal import fftconvolve
-    num = fftconvolve(A, b[::-1, ::-1], mode="valid"); return num / (np.sqrt(np.maximum(var, 1e-9)) * bn)
-rows_s = []; t0 = time.time(); SURF = {}
-for grid, offs in [("half mesh", [(0.0, 0.0)]), ("500 m squares", [(a, b) for a in (0, 0.25, 0.5, 0.75) for b in (0, 0.25, 0.5, 0.75)])]:
-    for off in offs:
-        A, org = raster(POIK, grid, off)
+    return fftconvolve(A, b[::-1, ::-1], mode="valid") / (np.sqrt(np.maximum(win(S2) - win(S1) ** 2 / 40000, 1e-9)) * bn)
+rows_s = []; t0 = time.time(); SIZES = list(range(430, 600, 10))
+for ew in SIZES:
+    for ns in SIZES:
+        A = count_grid(POIK, LONC - (100 + PAD) * ew / KX, LATC - (100 + PAD) * ns / KY, ew / KX, ns / KY, pad=0) if False else count_grid(POIK, LONC - 100 * ew / KX, LATC - 100 * ns / KY, ew / KX, ns / KY, pad=PAD)
         for nm, f in TR.items():
             r = scan(A, f(B)); j, i = np.unravel_index(r.argmax(), r.shape); r2 = r.copy(); r2[max(0, j - 3):j + 4, max(0, i - 3):i + 4] = -1
-            rows_s.append({"grid": grid, "sub-cell shift": off, "orientation": nm, "best r": r[j, i], "next best elsewhere": r2.max(), "row shift": j, "column shift": i, "origin": org}); SURF[(grid, off, nm)] = r
-sc = pd.DataFrame(rows_s).sort_values("best r", ascending=False); print(f"{len(sc)} grids and orientations, {len(sc) * (2 * PAD + 1) ** 2:,} placements in {time.time() - t0:.0f} s")
-print(sc.drop(columns="origin").head(8).round(4).to_string(index=False)); print("best per grid:", sc.groupby("grid")["best r"].max().round(4).to_dict())
-top = sc.iloc[0]; GRID, ORI, OFF = top.grid, top.orientation, top["sub-cell shift"]; I0, J0 = top.origin[0] + int(top["column shift"]), top.origin[1] + int(top["row shift"])
-if GRID == "half mesh":
-    W_, S_ = I0 * 22.5 / 3600, J0 * 15 / 3600; E_, N_ = W_ + 200 * 22.5 / 3600, S_ + 200 * 15 / 3600; DLON, DLAT = 22.5 / 3600, 15 / 3600
-else:
-    DLON, DLAT = 500 / (np.cos(np.radians(LATC)) * 111320), 500 / 110574; W_, S_ = LONC + (I0 - OFF[0]) * DLON, LATC + (J0 - OFF[1]) * DLAT; E_, N_ = W_ + 200 * DLON, S_ + 200 * DLAT
-print(f"chosen: {GRID}, {ORI} | the grid covers longitude {W_:.5f} to {E_:.5f}, latitude {S_:.5f} to {N_:.5f} | centre {(S_ + N_) / 2:.5f}, {(W_ + E_) / 2:.5f} (published centre {LATC}, {LONC})")
-print(f"cell size at this latitude: {DLON * np.cos(np.radians((S_ + N_) / 2)) * 111320:.0f} m east-west by {DLAT * 110574:.0f} m north-south | on mesh lines: west edge {W_ / (22.5 / 3600):.3f}, south edge {S_ / (15 / 3600):.3f} mesh units")
+            rows_s.append({"east-west m": ew, "north-south m": ns, "orientation": nm, "best r": r[j, i], "next best elsewhere": r2.max(), "north shift": j - PAD, "east shift": i - PAD})
+sc = pd.DataFrame(rows_s).sort_values("best r", ascending=False); NPLACE = len(sc) * (2 * PAD + 1) ** 2
+print(f"{len(SIZES) ** 2} cell sizes x 8 orientations x {(2 * PAD + 1) ** 2:,} shifts = {NPLACE:,} placements in {time.time() - t0:.0f} s"); print(sc.head(6).round(4).to_string(index=False))
+best = sc.iloc[0]; ORI = best.orientation; at = lambda ew, ns: sc[(sc["east-west m"] == ew) & (sc["north-south m"] == ns)].iloc[0]
+print("best fit by orientation, any size:", sc.groupby("orientation")["best r"].max().sort_values(ascending=False).round(3).to_dict())
+print(f"500 m squares, as the dataset describes them: r = {at(500, 500)['best r']:.3f} ({at(500, 500).orientation}) | the standard Japanese half mesh, about 570 by 460 m here: r = {at(570, 460)['best r']:.3f} | free size: r = {best['best r']:.3f} at {best['east-west m']} m east-west by {best['north-south m']} m north-south")
+print(f"that size in degrees: {best['east-west m'] / KX:.5f} of longitude by {best['north-south m'] / KY:.5f} of latitude")
+lonc, latc = round(LONC + best["east shift"] * best["east-west m"] / KX, 2), round(LATC + best["north shift"] * best["north-south m"] / KY, 2); Bt = TR[ORI](B)
+DG = [0.0048, 0.0049, 0.00495, 0.005, 0.00505, 0.0051, 0.0052]; deg = []; SURF = {}
+for dlon in DG:
+    for dlat in DG:
+        r = scan(count_grid(POIK, lonc - 100 * dlon, latc - 100 * dlat, dlon, dlat, pad=25), Bt); j, i = np.unravel_index(r.argmax(), r.shape); r2 = r.copy(); r2[max(0, j - 2):j + 3, max(0, i - 2):i + 3] = -1; SURF[(dlon, dlat)] = r
+        deg.append({"cell, degrees of longitude": dlon, "cell, degrees of latitude": dlat, "best r": r[j, i], "next best elsewhere": r2.max(), "north shift": j - 25, "east shift": i - 25})
+deg = pd.DataFrame(deg).sort_values("best r", ascending=False); print(deg.head(5).round(4).to_string(index=False))
+d_ = deg.iloc[0]; DLON, DLAT = float(d_["cell, degrees of longitude"]), float(d_["cell, degrees of latitude"])
+W_, S_ = round(lonc - 100 * DLON + d_["east shift"] * DLON, 6), round(latc - 100 * DLAT + d_["north shift"] * DLAT, 6); E_, N_ = round(W_ + 200 * DLON, 6), round(S_ + 200 * DLAT, 6)
+fit = lambda lon0, lat0, pts=POIK, f=None: float(np.corrcoef(np.log1p(count_grid(pts, lon0, lat0, DLON, DLAT)).ravel(), (Bt if f is None else f(B)).ravel())[0, 1])
+SH = [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1]; sub = pd.DataFrame([[fit(W_ + a * DLON, S_ + b * DLAT) for a in SH] for b in SH], index=SH, columns=SH)
+print("fit when the corner is moved by parts of a cell (rows: north, columns: east):"); print(sub.round(3).to_string())
+ori8 = {nm: round(fit(W_, S_, f=f), 3) for nm, f in TR.items()}; print("the 8 orientations on the final grid:", ori8)
+CW, CH = DLON * np.cos(np.radians((S_ + N_) / 2)) * 111320, DLAT * 110574
+print(f"the grid: cells of {DLON} by {DLAT} degrees, {ORI} | longitude {W_} to {E_}, latitude {S_} to {N_} | r = {fit(W_, S_):.4f}")
+print(f"a cell is {CW:.0f} m east-west by {CH:.0f} m north-south, not 500 by 500: {CW / 500 - 1:+.1%} and {CH / 500 - 1:+.1%}; the grid spans {200 * CW / 1000:.1f} km by {200 * CH / 1000:.1f} km")
+anch = pd.read_parquet(PROC / "who_breaks_table.parquet")
+print("who_breaks_table columns with km:", [c for c in anch.columns if "km" in c])
 
 # %%
-# the same placement, checked category by category. If the names are in the right order and the grid is in the right place, the dataset's
-# Transit Station cells should be where the map has railway stations, its Convenience Store cells where the map has convenience stores,
-# and each named category should match its own map tag better than it matches any other. Places per cell on both sides, correlated
-def to_cell(pts):
-    i = np.floor((pts.lon.to_numpy() - W_) / DLON).astype(int); j = np.floor((pts.lat.to_numpy() - S_) / DLAT).astype(int); ok = (i >= 0) & (i < 200) & (j >= 0) & (j < 200)
-    M = np.zeros((200, 200)); np.add.at(M, (j[ok], i[ok]), 1); return M
-inv = {"x east, y north": lambda M: M.T, "x east, y south": lambda M: M[::-1].T, "x west, y north": lambda M: M[:, ::-1].T, "x west, y south": lambda M: M[::-1, ::-1].T,
-       "x north, y east": lambda M: M, "x north, y west": lambda M: M[:, ::-1], "x south, y east": lambda M: M[::-1], "x south, y west": lambda M: M[::-1, ::-1]}[ORI]      # back to [x - 1, y - 1]
-sel = lambda k, v: osm[(osm.key == k) & osm.value.isin(v if isinstance(v, list) else [v])]
-PAIRS = {"Transit Station": sel("railway", ["station", "halt"]), "Convenience Store": sel("shop", "convenience"), "Park": sel("leisure", "park"), "School": sel("amenity", "school"),
-         "Kindergarten": sel("amenity", ["kindergarten", "childcare"]), "Hotel": sel("tourism", ["hotel", "motel", "guest_house"]), "Post Office": sel("amenity", "post_office"), "Bank": sel("amenity", "bank"),
-         "Hospital": pd.concat([sel("amenity", ["hospital", "clinic", "doctors"]), sel("healthcare", ["hospital", "clinic", "doctor"])]), "Pharmacy": pd.concat([sel("amenity", "pharmacy"), sel("healthcare", "pharmacy")]),
-         "Hair Salon": sel("shop", ["hairdresser", "beauty"]), "Café": sel("amenity", "cafe"), "Pub": sel("amenity", ["pub", "bar", "izakaya"]), "Fast Food": sel("amenity", "fast_food"),
-         "Grocery Store": sel("shop", "supermarket"), "Drug Store": sel("shop", ["chemist", "drugstore"]), "Clothes Store": sel("shop", "clothes"), "Parking Area": sel("amenity", "parking"),
-         "Church": sel("amenity", "place_of_worship"), "Cemetary": pd.concat([sel("amenity", "grave_yard"), sel("landuse", "cemetery")]), "Heavy Industry": pd.concat([sel("landuse", "industrial"), sel("man_made", "works")]),
-         "Community Center": sel("amenity", "community_centre"), "City Hall": sel("amenity", "townhall"), "Real Estate": sel("office", "estate_agent")}
-Y = {n: np.zeros((200, 200)) for n in PAIRS}
-for n in PAIRS: w_ = wide[n]; Y[n][w_.index.get_level_values(0) - 1, w_.index.get_level_values(1) - 1] = w_.to_numpy()
-Mx = {n: inv(to_cell(p)) for n, p in PAIRS.items()}
-cr = lambda a, b: float(np.corrcoef(np.log1p(a).ravel(), np.log1p(b).ravel())[0, 1])
-cm = pd.DataFrame({m: {n: cr(Y[n], Mx[m]) for n in PAIRS} for m in PAIRS}); cm.index.name = "dataset category"
-own = pd.DataFrame({"places in the dataset": {n: int(Y[n].sum()) for n in PAIRS}, "points on the map": {n: len(p) for n, p in PAIRS.items()}, "r with its own tag": np.diag(cm), "best matching tag": cm.idxmax(axis=1), "rank of its own tag": [int((cm.loc[n] > cm.loc[n, n]).sum()) + 1 for n in PAIRS]})
-print(own.round(3).to_string()); print(f"own tag is the best match for {(own['rank of its own tag'] == 1).sum()} of {len(own)} categories, in the top three for {(own['rank of its own tag'] <= 3).sum()}")
-rng = np.random.default_rng(SEED); perm = [float(np.mean([cr(Y[n], Mx[m]) for n, m in zip(PAIRS, rng.permutation(list(PAIRS)))])) for _ in range(200)]
-print(f"mean r of a category with its own tag {np.diag(cm).mean():.3f}; with a randomly assigned tag {np.mean(perm):.3f} (highest of 200 shuffles {np.max(perm):.3f})")
-rS = SURF[(GRID, OFF, ORI)]; jb, ib = int(top["row shift"]), int(top["column shift"])
-fig, axes = plt.subplots(1, 4, figsize=(19, 4.7), gridspec_kw={"width_ratios": [1, 1, 1.05, 1.25], "wspace": 0.3})
-act = np.zeros((200, 200)); ga = an[an.d < 60].groupby(["x", "y"]).size(); act[ga.index.get_level_values(0) - 1, ga.index.get_level_values(1) - 1] = ga.to_numpy()
-north_up = TR[ORI]; ext = [W_, E_, S_, N_]
-axes[0].imshow(np.log1p(north_up(act)), origin="lower", cmap="Blues", extent=ext, aspect="auto"); axes[0].set_title("The dataset: records per cell,\nturned the way the fit says", fontsize=10.5)
-allm = to_cell(POIK); axes[1].imshow(np.log1p(allm), origin="lower", cmap="Oranges", extent=ext, aspect="auto"); axes[1].set_title("OpenStreetMap: places per cell\nin the same box", fontsize=10.5)
-st = PAIRS["Transit Station"]; axes[1].scatter(st.lon, st.lat, s=2, color="#0b0b0b", alpha=0.5); axes[1].set_xlim(W_, E_); axes[1].set_ylim(S_, N_)
-for ax in axes[:2]: ax.grid(False); ax.set(xlabel="longitude", ylabel="latitude")
-ax = axes[2]; w = 25; cut = rS[max(0, jb - w):jb + w + 1, max(0, ib - w):ib + w + 1]; im = ax.imshow(cut, origin="lower", cmap="viridis", extent=[-w, w, -w, w]); ax.grid(False); fig.colorbar(im, ax=ax, fraction=0.046)
-ax.set(xlabel="shift east (cells)", ylabel="shift north (cells)"); ax.set_title(f"Fit of every nearby placement\n(peak r = {top['best r']:.2f}, next best elsewhere {top['next best elsewhere']:.2f})", fontsize=10.5)
-ax = axes[3]; o_ = own.sort_values("r with its own tag"); yy = np.arange(len(o_))
-ax.barh(yy, o_["r with its own tag"], color=[C[0] if r == 1 else "#c3c2b7" for r in o_["rank of its own tag"]]); ax.set_yticks(yy); ax.set_yticklabels(o_.index, fontsize=8); ax.yaxis.grid(False)
-ax.set(xlabel="correlation over the 40,000 cells"); ax.set_title("Each named category against its own map tag\n(blue: its own tag is its best match)", fontsize=10.5)
+# the same grid, checked name by name. A dictionary written down before looking pairs dataset categories with OpenStreetMap tags (Transit
+# Station with railway stations, Church with places of worship, and so on). If the names are in the right order and the grid is in the right
+# place, each category should follow its own tag across the 40,000 cells more closely than it follows any of the other common tags
+osm_in = osm[(osm.lon >= W_) & (osm.lon < E_) & (osm.lat >= S_) & (osm.lat < N_)]; back = BACK[ORI]
+cellmat = lambda pts: back(count_grid(pts, W_, S_, DLON, DLAT))               # [x - 1, y - 1]
+PAIRS = {"Transit Station": ["railway=station", "railway=halt"], "Convenience Store": ["shop=convenience"], "Park": ["leisure=park"], "School": ["amenity=school"], "Kindergarten": ["amenity=kindergarten", "amenity=childcare"],
+         "Hotel": ["tourism=hotel", "tourism=motel", "tourism=guest_house"], "Post Office": ["amenity=post_office"], "Bank": ["amenity=bank"], "Hospital": ["amenity=hospital", "amenity=clinic", "amenity=doctors", "healthcare=hospital", "healthcare=clinic", "healthcare=doctor"],
+         "Pharmacy": ["amenity=pharmacy", "healthcare=pharmacy"], "Hair Salon": ["shop=hairdresser", "shop=beauty"], "Café": ["amenity=cafe"], "Bar": ["amenity=bar", "amenity=pub"], "Japanese restaurant": ["amenity=restaurant"], "Fast Food": ["amenity=fast_food"],
+         "Grocery Store": ["shop=supermarket"], "Drug Store": ["shop=chemist"], "Clothes Store": ["shop=clothes"], "Electronics Store": ["shop=electronics"], "Bakery": ["shop=bakery"], "Laundry": ["shop=laundry", "shop=dry_cleaning"],
+         "Parking Area": ["amenity=parking"], "Church": ["amenity=place_of_worship"], "Cemetary": ["amenity=grave_yard", "landuse=cemetery"], "Heavy Industry": ["landuse=industrial", "man_made=works"], "Community Center": ["amenity=community_centre"],
+         "City Hall": ["amenity=townhall"], "Real Estate": ["office=estate_agent"], "Driving School": ["amenity=driving_school"], "Vet": ["amenity=veterinary"], "Swimming Pool": ["leisure=swimming_pool"], "Fishing": ["leisure=fishing"],
+         "Hot Spring": ["amenity=public_bath"], "Karaoke": ["amenity=karaoke_box"], "Game Arcade": ["leisure=amusement_arcade"], "Casino": ["leisure=adult_gaming_centre", "amenity=gambling", "amenity=casino"]}
+Yall = np.zeros((85, 200, 200)); xi, yi = wide.index.get_level_values(0) - 1, wide.index.get_level_values(1) - 1
+for k, n in enumerate(names): Yall[k, xi, yi] = wide[n].to_numpy()
+zs = lambda M: (lambda L: (L - L.mean(1, keepdims=True)) / L.std(1, keepdims=True))(np.log1p(M.reshape(len(M), -1)))
+tags = osm_in.tag.value_counts(); tags = tags[tags >= 150]; T = np.stack([cellmat(osm_in[osm_in.tag == t]) for t in tags.index]); CM = pd.DataFrame(zs(Yall) @ zs(T).T / 40000, index=names, columns=tags.index)
+print(f"{len(osm_in):,} map points inside the grid, {len(tags)} tags with at least 150 points")
+own = []
+for n, tl in PAIRS.items():
+    pts = osm_in[osm_in.tag.isin(tl)]
+    if len(pts) < 20: print(f"   {n}: only {len(pts)} map points, left out"); continue
+    r = float(zs(Yall[[names.index(n)]]) @ zs(cellmat(pts)[None]).T / 40000); others = CM.loc[n].drop(labels=[t for t in tl if t in CM.columns])
+    own.append({"dataset category": n, "places in the dataset": int(Yall[names.index(n)].sum()), "points on the map": len(pts), "map tags": ", ".join(tl[:2]) + (" ..." if len(tl) > 2 else ""), "r with its own tags": r,
+                "rank among all tags": int((others > r).sum()) + 1, "closest other tag": others.idxmax(), "r with that tag": float(others.max())})
+own = pd.DataFrame(own).set_index("dataset category"); print(own.round(3).to_string())
+n1, n3 = int((own["rank among all tags"] == 1).sum()), int((own["rank among all tags"] <= 3).sum()); print(f"its own tags are the best match for {n1} of {len(own)} categories and among the best three for {n3}")
+rng = np.random.default_rng(SEED); R_own = pd.DataFrame({m: {n: float(zs(Yall[[names.index(n)]]) @ zs(cellmat(osm_in[osm_in.tag.isin(PAIRS[m])])[None]).T / 40000) for n in own.index} for m in own.index})
+perm = [float(np.mean([R_own.loc[n, m] for n, m in zip(own.index, rng.permutation(own.index))])) for _ in range(1000)]
+print(f"mean r of a category with its own tags {np.diag(R_own).mean():.3f}; with the tags of a randomly drawn other category {np.mean(perm):.3f} (highest of 1,000 shuffles {np.max(perm):.3f})")
+dic = pd.DataFrame({"category": range(1, 86), "name": names, "places": Yall.sum((1, 2)).astype(int), "closest map tag": CM.idxmax(axis=1).to_numpy(), "r": CM.max(axis=1).round(3).to_numpy(), "second": [CM.loc[n].nlargest(2).index[1] for n in names], "r second": [round(float(CM.loc[n].nlargest(2).iloc[1]), 3) for n in names]})
+dic.to_csv(SAMPLE / "poi_names_against_map.csv", index=False); print(dic[dic.places >= 2000].sort_values("places", ascending=False).to_string(index=False))
+
+# %%
+# figures of the fit: the dataset and the map side by side on the fitted grid, the fit by cell size and by shift, and the name check
+act = np.zeros((200, 200)); ga = an[an.d < 60].groupby(["x", "y"]).size(); act[ga.index.get_level_values(0) - 1, ga.index.get_level_values(1) - 1] = ga.to_numpy(); ext = [W_, E_, S_, N_]
+fig, axes = plt.subplots(1, 4, figsize=(20, 4.9), gridspec_kw={"width_ratios": [1, 1, 1.12, 1.12], "wspace": 0.28})
+axes[0].imshow(np.log1p(TR[ORI](act)), origin="lower", cmap="Blues", extent=ext, aspect="auto"); axes[0].set_title("The dataset: records per cell on ordinary days,\nplaced on the fitted grid", fontsize=10.5)
+axes[1].imshow(np.log1p(count_grid(POIK, W_, S_, DLON, DLAT)), origin="lower", cmap="Oranges", extent=ext, aspect="auto"); axes[1].set_title("OpenStreetMap: places per cell in the same box\n(dots: railway stations)", fontsize=10.5)
+st = osm_in[osm_in.tag.isin(["railway=station", "railway=halt"])]; axes[1].scatter(st.lon, st.lat, s=1.5, color="#0b0b0b", alpha=0.45)
+big = osm_in[(osm_in.tag == "place=city") & osm_in.name_en.notna()].sort_values("population", ascending=False).head(9) if "population" in osm_in else osm_in.iloc[:0]
+for ax in axes[:2]:
+    ax.grid(False); ax.set(xlabel="longitude", ylabel="latitude", xlim=(W_, E_), ylim=(S_, N_))
+    for r_ in big.itertuples(): ax.annotate(r_.name_en, (r_.lon, r_.lat), fontsize=7.5, color="#0b0b0b", ha="center", va="bottom", bbox=dict(boxstyle="round,pad=0.15", fc="#fcfcfb", ec="none", alpha=0.7))
+ax = axes[2]; hm = sc[sc.orientation == ORI].pivot(index="north-south m", columns="east-west m", values="best r").sort_index(ascending=True)
+im = ax.imshow(hm.to_numpy(), origin="lower", cmap="viridis", extent=[SIZES[0] - 5, SIZES[-1] + 5, SIZES[0] - 5, SIZES[-1] + 5]); ax.grid(False); fig.colorbar(im, ax=ax, fraction=0.046, label="best r over all shifts")
+for (x_, y_, lab, dx_, dy_) in [(500, 500, "500 m squares\n(as described)", 8, 14), (570, 460, "half mesh", -4, -14), (CW, CH, f"0.005 degrees\n({CW:.0f} by {CH:.0f} m)", -8, 16)]:
+    ax.scatter([x_], [y_], s=46, facecolor="none", edgecolor="#fcfcfb", lw=1.6); ax.annotate(lab, (x_, y_), textcoords="offset points", xytext=(dx_, dy_), ha="center", fontsize=8, color="#fcfcfb")
+ax.set(xlabel="cell size east-west (m)", ylabel="cell size north-south (m)"); ax.set_title("Fit by cell size: the cells are not square", fontsize=10.5)
+ax = axes[3]; rS = SURF[(DLON, DLAT)]; im = ax.imshow(rS, origin="lower", cmap="viridis", extent=[-25.5, 25.5, -25.5, 25.5]); ax.grid(False); fig.colorbar(im, ax=ax, fraction=0.046, label="r")
+ax.set(xlabel="grid moved east (cells)", ylabel="grid moved north (cells)"); ax.set_title(f"Fit by position: one sharp peak (r = {d_['best r']:.2f},\nnext best elsewhere {d_['next best elsewhere']:.2f})", fontsize=10.5)
 save(fig, "f75_grid_on_the_map")
+fig, ax = plt.subplots(figsize=(10.5, 0.27 * len(own) + 1.2)); o_ = own.sort_values("r with its own tags"); yy = np.arange(len(o_))
+ax.barh(yy, o_["r with its own tags"], color=[C[0] if r == 1 else (C[3] if r <= 3 else "#c3c2b7") for r in o_["rank among all tags"]], height=0.72); ax.set_yticks(yy); ax.set_yticklabels([f"{n}  ({t})" for n, t in zip(o_.index, o_["map tags"])], fontsize=8); ax.yaxis.grid(False)
+for y_, (r_, k_, t_) in enumerate(zip(o_["r with its own tags"], o_["rank among all tags"], o_["closest other tag"])):
+    if k_ > 1: ax.text(max(r_, 0) + 0.008, y_, f"closer to {t_}", va="center", fontsize=7.5, color="#52514e")
+ax.set(xlabel=f"correlation over the 40,000 cells (blue: its own tags are its best match among {len(tags)} tags, yellow: among the best three)", xlim=(0, max(0.75, o_["r with its own tags"].max() + 0.2)))
+ax.set_title("Each named category of the dataset against the map tags it should follow", fontsize=11); save(fig, "f76_names_on_the_map")
 
 # %%
-# names for the cells. Every cell gets the coordinates of its centre, the nearest railway station and the city or town it lies in (nearest
-# named centre), so later notebooks and the map can speak of real places. Then the busiest blocks of an ordinary workday noon, by name
-xs, ys = np.meshgrid(np.arange(1, 201), np.arange(1, 201), indexing="ij"); idx = np.zeros((200, 200, 2))
-jj, ii = np.meshgrid(np.arange(200), np.arange(200), indexing="ij"); lonN, latN = W_ + (ii + 0.5) * DLON, S_ + (jj + 0.5) * DLAT           # [north index, east index]
-geo = pd.DataFrame({"x": xs.ravel(), "y": ys.ravel(), "lon": inv(lonN).ravel(), "lat": inv(latN).ravel()})
+# names for the cells. Every cell gets the coordinates of its centre, the nearest railway station and the nearest named town centre, so
+# later notebooks and the map can speak of real places. Then the busiest cells of an ordinary workday noon, by name, and what the true
+# cell size does to a distance measured so far as if cells were 500 m squares
 from scipy.spatial import cKDTree
-kx = np.cos(np.radians((S_ + N_) / 2)) * 111.32; ky = 110.574; P = np.c_[geo.lon * kx, geo.lat * ky]
+jj, ii = np.meshgrid(np.arange(200), np.arange(200), indexing="ij"); lonN, latN = W_ + (ii + 0.5) * DLON, S_ + (jj + 0.5) * DLAT                   # [north index, east index]
+xs, ys = np.meshgrid(np.arange(1, 201), np.arange(1, 201), indexing="ij"); geo = pd.DataFrame({"x": xs.ravel(), "y": ys.ravel(), "lon": back(lonN).ravel().round(5), "lat": back(latN).ravel().round(5)})
+kx, ky = np.cos(np.radians((S_ + N_) / 2)) * 111.32, 110.574; P = np.c_[geo.lon * kx, geo.lat * ky]
 def nearest(pts, tag):
-    pts = pts.dropna(subset=["name"]).reset_index(drop=True); d, k = cKDTree(np.c_[pts.lon * kx, pts.lat * ky]).query(P)
-    geo[tag], geo[tag + "_en"], geo[tag + "_km"] = pts.name.to_numpy()[k], pts.name_en.to_numpy()[k], d
-nearest(sel("railway", ["station", "halt"]), "station"); nearest(sel("place", ["city", "town", "village"]), "town"); nearest(sel("place", ["suburb", "quarter", "neighbourhood"]), "quarter")
-geo["label"] = np.where(geo.station_km <= 0.6, geo.station_en.fillna(geo.station) + " Station", "near " + geo.station_en.fillna(geo.station) + " (" + geo.station_km.round(1).astype(str) + " km), " + geo.town_en.fillna(geo.town))
-geo.to_parquet(PROC / "cell_geo.parquet", index=False)
-print(f"cells within 600 m of a station: {(geo.station_km <= 0.6).sum():,} | stations with an English name: {sel('railway', ['station', 'halt']).name_en.notna().mean():.0%} | towns: {geo.town_en.fillna(geo.town).nunique()}")
+    pts = pts[pts.name.notna() | pts.name_en.notna()].reset_index(drop=True); d, k = cKDTree(np.c_[pts.lon * kx, pts.lat * ky]).query(P)
+    geo[tag] = pts.name_en.fillna(pts.name).to_numpy()[k]; geo[tag + "_local"] = pts.name.to_numpy()[k]; geo[tag + "_km"] = d.round(2)
+nearest(osm[osm.tag.isin(["railway=station", "railway=halt"])], "station"); nearest(osm[osm.tag.isin(["place=city", "place=town", "place=village"])], "town")
+geo["label"] = np.where(geo.station_km <= 0.6, geo.station + " Station", "near " + geo.station + " Station (" + geo.station_km.round(1).astype(str) + " km)") + ", " + geo.town
+geo.to_parquet(PROC / "cell_geo.parquet", index=False); geo.sample(400, random_state=SEED).sort_values(["x", "y"]).to_csv(SAMPLE / "cell_geo_sample.csv", index=False)
+print(f"cells within 600 m of a station: {(geo.station_km <= 0.6).sum():,} | stations: {geo.station.nunique():,} | towns: {geo.town.nunique()} | cells by town, largest:", geo.town.value_counts().head(8).to_dict())
 wd = days.index[days.workday & (days.index < 60)]; noon = an[an.d.isin(wd) & an.t.between(24, 27)].drop_duplicates(["d", "uid", "x", "y"]).groupby(["x", "y"]).size().div(len(wd)).rename("people at noon")
-home = pd.read_parquet(PROC / "person_anchors.parquet")
-busy = noon.sort_values(ascending=False).head(15).reset_index().merge(geo[["x", "y", "label", "lat", "lon"]], on=["x", "y"])
-wn = wide.join(fam.add_prefix("family: "))
-busy["places"] = [int(wn.loc[(r.x, r.y), names].sum()) if (r.x, r.y) in wn.index else 0 for r in busy.itertuples()]
-busy["most common named places"] = [", ".join(f"{k} {int(v)}" for k, v in wn.loc[(r.x, r.y), names].sort_values(ascending=False).head(4).items()) if (r.x, r.y) in wn.index else "" for r in busy.itertuples()]
+busy = noon.sort_values(ascending=False).head(15).reset_index().merge(geo[["x", "y", "label", "lat", "lon"]], on=["x", "y"]); has = lambda r: (r.x, r.y) in wide.index
+busy["places"] = [int(wide.loc[(r.x, r.y)].sum()) if has(r) else 0 for r in busy.itertuples()]
+busy["most common named places"] = [", ".join(f"{k} {int(v)}" for k, v in wide.loc[(r.x, r.y)].sort_values(ascending=False).head(4).items()) if has(r) else "" for r in busy.itertuples()]
 t33 = busy.assign(**{"people at noon": busy["people at noon"].round(0).astype(int), "where": busy.label, "lat, lon": busy.lat.round(4).astype(str) + ", " + busy.lon.round(4).astype(str)})[["x", "y", "where", "lat, lon", "people at noon", "places", "most common named places"]]
 print(t33.to_string(index=False))
-table_png(t33, "t33_busiest_blocks", "The fifteen busiest cells at noon on an ordinary workday, with their real names (people = distinct people of the dataset seen 12:00-14:00)", 17, widths=[0.04, 0.04, 0.22, 0.13, 0.08, 0.06, 0.43])
-
-# %%
-# outputs: every number of this notebook in one log
-log = {"calendar": {"day_0": str(D0), "start_dates_tried": int(len(fits)), "exact_fits": int((fits.days_that_disagree == 0).sum()), "next_best_disagrees_on": int(fits.days_that_disagree.iloc[1]),
-                    "holidays": cal.to_dict(orient="records"), "typhoon_day": {"day": ty, "date": str(date_of(ty)), "coverage": round(float(days.coverage[ty]), 4), "other_saturdays": round(float(days.coverage[oth].mean()), 4),
-                    "people_seen_ratio": round(float(summ.people[ty] / summ.people[oth].mean()), 4), "records_per_person_ratio": round(float(summ.records[ty] / summ.records[oth].mean()), 4),
-                    "cells_per_person_ratio": round(float(summ.cells[ty] / summ.cells[oth].mean()), 4), "one_cell": [round(float(summ.one_cell[ty]), 4), round(float(summ.one_cell[oth].mean()), 4)],
-                    "by_part_of_day": {f"{a:02d}-{b:02d}h": round(float(prof_ty[2 * a:2 * b].sum() / prof_ot[2 * a:2 * b].sum()), 4) for a, b in [(0, 6), (6, 10), (10, 14), (14, 18), (18, 22), (22, 24)]}},
-                    "emergency_block": {"rest_like_days": [int(d) for d in em_rest], "holiday_like": [int(d) for d in em_hol], "candidate_fortnights": cands.to_dict(orient="records")}},
-       "places": {"categories": len(names), "cells_with_places": int(len(wide)), "places": int(poi.POI_count.sum()), "top": tot.head(15).places.astype(int).to_dict(), "by_family": fam.sum().astype(int).to_dict(),
-                  "rhythm_lift_by_family": liftf.round(3).to_dict(), "rhythm_top_categories": {r: lift.loc[ok, r].sort_values(ascending=False).head(6).round(3).to_dict() for r in lift.columns}},
-       "grid": {"chosen": GRID, "orientation": ORI, "west": round(float(W_), 6), "east": round(float(E_), 6), "south": round(float(S_), 6), "north": round(float(N_), 6), "best_r": round(float(top["best r"]), 4),
-                "next_best_elsewhere": round(float(top["next best elsewhere"]), 4), "best_per_grid": sc.groupby("grid")["best r"].max().round(4).to_dict(), "placements_tried": int(len(sc) * (2 * PAD + 1) ** 2),
-                "top8": sc.drop(columns="origin").head(8).round(4).astype(str).to_dict(orient="records")},
-       "category_check": {"own": own.round(4).to_dict(orient="index"), "own_is_best": int((own["rank of its own tag"] == 1).sum()), "n": int(len(own)), "mean_own_r": round(float(np.diag(cm).mean()), 4), "mean_shuffled_r": round(float(np.mean(perm)), 4)},
-       "busiest": t33.to_dict(orient="records")}
-(LOGS / "part5_names_log.json").write_text(json.dumps(log, indent=2, default=str))
-print(json.dumps(log["grid"])[:600]); print(sorted(p.name for p in FIG.glob("f7[3-5]_*.png")) + ["t33_busiest_blocks.png"])
+table_png(t33, "t33_busiest_blocks", "The fifteen busiest cells at noon on an ordinary workday, with their real names (people = distinct people of the dataset seen 12:00-14:00, mean per workday)", 18, widths=[0.035, 0.035, 0.27, 0.12, 0.07, 0.05, 0.42])
+pa = pd.read_parquet(PROC / "person_anchors.parquet"); print("person_anchors columns:", pa.columns.tolist())
