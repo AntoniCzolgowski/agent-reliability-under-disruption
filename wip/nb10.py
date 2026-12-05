@@ -135,7 +135,7 @@ def boost_by_hand(X_, y_, w, rounds, lr, depth):
     for r in range(rounds):
         p = sig(F); res = y_ - p
         left.append((r, np.average(np.abs(res), weights=w), np.average(-(y_ * np.log(p) + (1 - y_) * np.log(1 - p)), weights=w)))
-        t = DecisionTreeRegressor(max_depth=depth, criterion="friedman_mse", random_state=SEED).fit(X_, res, sample_weight=w)
+        t = DecisionTreeRegressor(max_depth=depth, random_state=SEED).fit(X_, res, sample_weight=w)
         leaf = t.apply(X_); val = np.zeros(t.tree_.node_count)
         for l in np.unique(leaf):
             m = leaf == l; val[l] = (w[m] * res[m]).sum() / (w[m] * p[m] * (1 - p[m])).sum()
@@ -153,7 +153,7 @@ names = np.asarray(X.columns)
 first = pd.DataFrame([{"round": r + 1, "first question": names[t.tree_.feature[0]], "threshold": round(float(t.tree_.threshold[0]), 3),
                        "leaf values": ", ".join(f"{v:+.2f}" for v in val[t.tree_.children_left == -1])} for r, (t, val) in enumerate(made[:6])])
 print(first.to_string(index=False))
-one = Xte.index[np.argsort(-d_hand)[len(d_hand) // 20]]; x1 = Xte.loc[[one]].to_numpy()
+top5 = np.argsort(-d_hand)[: len(d_hand) // 20]; one = Xte.index[[i for i in top5 if yte.iloc[i] == 1][-1]]; x1 = Xte.loc[[one]].to_numpy()      # someone who broke, at the edge of the top 5%
 path = f0 + np.cumsum([LR * val[t.apply(x1)[0]] for t, val in made])
 print(f"one test person (uid {one}, broke {int(yte.loc[one])}): score {f0:+.3f} before any tree, {path[0]:+.3f} after 1, {path[9]:+.3f} after 10, {path[-1]:+.3f} after {HAND}")
 pd.DataFrame({"round": np.arange(1, HAND + 1), "score": path}).to_csv(SAMPLE / "gb_one_person_sum.csv", index=False)
@@ -218,7 +218,7 @@ def pd1(f):
     r = partial_dependence(gb, sub, [f], kind="individual", grid_resolution=40, percentiles=(0.02, 0.98), response_method="decision_function")
     return r["grid_values"][0], risk(r["individual"][0]).mean(axis=0)
 PD = {f: pd1(f) for f in ["regularity", "commute_km", "home_share", "cells_per_day"]}
-r2 = partial_dependence(gb, sub, [("regularity", "commute_km")], kind="individual", grid_resolution=24, percentiles=(0.02, 0.98), response_method="decision_function")
+r2 = partial_dependence(gb, sub, ["regularity", "commute_km"], kind="individual", grid_resolution=24, percentiles=(0.02, 0.98), response_method="decision_function")
 gx, gy = r2["grid_values"]; Z = risk(r2["individual"][0]).mean(axis=0)
 fig, axes = plt.subplots(1, 3, figsize=(16, 4.5), gridspec_kw={"width_ratios": [1, 1, 1.15], "wspace": 0.28})
 for ax, f, lab in zip(axes[:2], ["regularity", "commute_km"], ["regularity of the ordinary weeks (0 to 1)", "distance from home to the daytime place (km)"]):
