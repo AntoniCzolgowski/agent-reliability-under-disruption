@@ -93,7 +93,9 @@ for nm, tg, bs in [("emergency", EMG, ORD), ("ordinary stretch", np.arange(45, 6
 print("a cell's change among one half of the people against the other half:", SPLIT)
 H = H.join(geo[["x", "y", "lat", "lon", "label", "station", "town"]]); Hp = Hp.join(geo[["x", "y", "label"]]); H["places"] = PL[H.index].sum(1).astype(int); H["top places"] = [", ".join(f"{CATS[k]} {int(PL[c, k])}" for k in np.argsort(-PL[c])[:3] if PL[c, k] > 0) for c in H.index]
 show = lambda d: d.assign(change=(np.expm1(d.change) * 100).round(0).astype(int).astype(str) + "%", expected=d.expected.round(0).astype(int), actual=d.actual.astype(int), z=d.z.round(1))[["x", "y", "label", "expected", "actual", "change", "z", "top places"]]
-big = H[H.hot & (H.expected >= 150)]; print("largest hot losers among busy cells:"); print(show(big.sort_values("change").head(12)).to_string(index=False)); print("largest hot gainers among busy cells:"); print(show(big.sort_values("change", ascending=False).head(12)).to_string(index=False))
+tau2 = max(H.change.var() - (H.noise ** 2).mean(), 0); H["shrunk"] = H.change * tau2 / (tau2 + H.noise ** 2)          # best guess of each cell's own change, pulled toward the city by its chance
+print(f"sd of the cells' own changes once chance is taken out: {np.sqrt(tau2):.3f} (a typical cell moved by about {np.expm1(np.sqrt(tau2)):.0%} for reasons of its own)")
+HOT = H[H.hot].sort_values("change"); print(f"all {len(HOT)} hot cells:"); print(show(HOT).to_string(index=False))
 
 # %%
 # the typhoon Saturday as a yardstick. The same comparison for day 27 against the other ordinary Saturdays shows what a known, short, city-wide
@@ -163,20 +165,22 @@ def cellmap(vals, idx):
 bg = np.where(M[:, ORD].sum(1) > 0, 1.0, np.nan).reshape(200, 200); norm = TwoSlopeNorm(vmin=-1, vcenter=0, vmax=1)
 CITY = geo.reset_index().merge(pd.DataFrame({"town": ["Nagoya", "Toyota", "Gifu", "Okazaki", "Yokkaichi", "Ichinomiya", "Kasugai", "Tsu", "Toyohashi", "Suzuka", "Tokoname", "Handa", "Tajimi", "Kuwana", "Anjo"]}), on="town").sort_values("town_km").drop_duplicates("town")
 fig, axes = plt.subplots(1, 3, figsize=(19.5, 6.3), gridspec_kw={"width_ratios": [1, 1, 1], "wspace": 0.16})
-for ax, (vals, idx, ttl) in zip(axes[[0, 2]], [(np.where(H.hot, H.change, np.nan) / np.log(2), H.index, f"The emergency fortnight: {H.hot.sum():,} hot cells of {len(H):,}\n(visits against the same mix of ordinary days, city trend removed)"),
+for ax, (vals, idx, ttl) in zip(axes[[0, 2]], [(H.shrunk / np.log(2), H.index, f"The emergency fortnight: each cell's own change, chance removed\n({H.hot.sum()} hot cells ringed; city trend of {np.expm1(city_lr):+.0%} taken out)"),
                                                  (Tt.change.where(np.abs(Tt.z) > 2) / np.log(2), Tt.index, f"The typhoon Saturday on the same scale\n(cells beyond chance, against the other Saturdays)")]):
     ax.imshow(bg, origin="lower", extent=EXT, cmap="Greys", vmin=0, vmax=6, aspect="auto"); im = ax.imshow(cellmap(np.asarray(vals), idx), origin="lower", extent=EXT, cmap="RdBu", norm=norm, aspect="auto", interpolation="nearest"); ax.grid(False)
     for r_ in CITY.itertuples(): ax.annotate(r_.town, (r_.lon, r_.lat), fontsize=7.5, ha="center", va="bottom", color="#0b0b0b", bbox=dict(boxstyle="round,pad=0.12", fc="#fcfcfb", ec="none", alpha=0.65))
     ax.set(xlabel="longitude", ylabel="latitude"); ax.set_title(ttl, fontsize=10.5)
+axes[0].scatter(HOT.lon, HOT.lat, s=34, facecolor="none", edgecolor="#0b0b0b", lw=0.9)
 ax = axes[1]; x0, x1, y0, y1 = 122, 146, 66, 96; sub_ = H[(H.x >= x0) & (H.x <= x1) & (H.y >= y0) & (H.y <= y1)]
-ax.imshow(cellmap(np.where(sub_.hot, sub_.change, sub_.change * 0.35) / np.log(2), sub_.index)[x0 - 1:x1, y0 - 1:y1], origin="lower", extent=[y0 - 0.5, y1 + 0.5, x0 - 0.5, x1 + 0.5], cmap="RdBu", norm=norm, aspect=CH / CW, interpolation="nearest"); ax.grid(False)
+ax.imshow(cellmap(sub_.shrunk / np.log(2), sub_.index)[x0 - 1:x1, y0 - 1:y1], origin="lower", extent=[y0 - 0.5, y1 + 0.5, x0 - 0.5, x1 + 0.5], cmap="RdBu", norm=norm, aspect=CH / CW, interpolation="nearest"); ax.grid(False)
+hs = sub_[sub_.hot]; ax.scatter(hs.y, hs.x, s=150, marker="s", facecolor="none", edgecolor="#0b0b0b", lw=1.1)
 lab = sub_[sub_.label.str.contains(" Station, ") & ~sub_.label.str.startswith("near")].sort_values("expected", ascending=False).drop_duplicates("station").head(16)
 for r_ in lab.itertuples(): ax.annotate(r_.station.split(" (")[0], (r_.y, r_.x), fontsize=7, ha="center", va="center", color="#0b0b0b", bbox=dict(boxstyle="round,pad=0.1", fc="#fcfcfb", ec="none", alpha=0.6))
-ax.set(xlabel="y (cells, east)", ylabel="x (cells, north)"); ax.set_title("Central Nagoya, cell by cell\n(strong colour: hot; pale: within chance)", fontsize=10.5)
+ax.set(xlabel="y (cells, east)", ylabel="x (cells, north)"); ax.set_title("Central Nagoya up close\n(same colours, hot cells boxed)", fontsize=10.5)
 cb = fig.colorbar(im, ax=axes, fraction=0.018, pad=0.012, ticks=[-1, -0.585, 0, 0.585, 1]); cb.ax.set_yticklabels(["half", "-33%", "as the city", "+50%", "double"]); save(fig, "f77_hot_zones")
 fig, axes = plt.subplots(1, 3, figsize=(18, 4.8), gridspec_kw={"width_ratios": [1.05, 1.2, 1], "wspace": 0.3})
-ax = axes[0]; bins_ = np.linspace(-6, 6, 61); ax.hist(np.clip(Hp.z, -6, 6), bins_, color="#7d838c", alpha=0.7, label=f"ordinary stretch, days 45-59 ({Hp.hot.mean():.1%} flagged)"); ax.hist(np.clip(H.z, -6, 6), bins_, color=C[1], alpha=0.6, label=f"emergency, days 60-74 ({H.hot.mean():.1%} hot)")
-ax.set(xlabel="change of a cell in units of its own chance wander (clipped at 6)", ylabel="cells"); ax.legend(frameon=False, fontsize=8.5); ax.set_title("How far cells moved, against chance", fontsize=11)
+ax = axes[0]; bins_ = np.linspace(-6, 6, 61); ax.hist(np.clip(Hp.z, -6, 6), bins_, color="#7d838c", alpha=0.7, label=f"ordinary stretch, days 45-59 ({Hp.hot.sum()} flagged)"); ax.hist(np.clip(H.z, -6, 6), bins_, color=C[1], alpha=0.6, label=f"emergency, days 60-74 ({H.hot.sum()} hot)")
+ax.set(xlabel="change of a cell in units of its chance (both kinds; clipped at 6)", ylabel="cells"); ax.set_yscale("log"); ax.legend(frameon=False, fontsize=8.5); ax.set_title("How far cells moved, against chance", fontsize=11)
 ax = axes[1]; kf = KF.sort_values("emergency"); yy = np.arange(len(kf)); ax.barh(yy - 0.2, kf["emergency"] * 100, 0.4, color=C[1], label="emergency fortnight"); ax.barh(yy + 0.2, kf["typhoon Saturday"] * 100, 0.4, color=C[7], alpha=0.55, label="typhoon Saturday")
 ax.set_yticks(yy); ax.set_yticklabels(kf.index, fontsize=9); ax.axvline(0, color="#52514e", lw=0.8); ax.yaxis.grid(False); ax.set(xlabel="visits against the city as a whole (%)"); ax.legend(frameon=False, fontsize=8.5); ax.set_title("Which families of places lost or gained more than the city", fontsize=11)
 ax = axes[2]; ax.scatter(KCb["typhoon Saturday"] * 100, KCb["emergency"] * 100, s=np.sqrt(KCb["expected visits, fortnight"]) / 2.2, color=C[0], alpha=0.6, lw=0)
@@ -247,7 +251,7 @@ log = {"visits": {"two_half_hours_or_more": int(len(V)), "away_from_home": int(l
        "hot": {"city_change_emergency": round(float(np.expm1(city_lr)), 4), "city_change_ordinary_stretch": round(float(np.expm1(city_lr_p)), 4), "cells_tested": int(len(H)), "hot": int(H.hot.sum()), "lost": int((H.hot & (H.change < 0)).sum()),
                "gained": int((H.hot & (H.change > 0)).sum()), "ordinary_flagged": int(Hp.hot.sum()), "ordinary_tested": int(len(Hp)), "sd_change": [round(float(H.change.std()), 4), round(float(Hp.change.std()), 4)],
                "noise": {"between_fortnights": round(float(H["noise between fortnights"].mean()), 4), "from_people": round(float(H["noise from people"].mean()), 4)}, "split_half": SPLIT,
-               "losers": show(big.sort_values("change").head(12)).to_dict(orient="records"), "gainers": show(big.sort_values("change", ascending=False).head(12)).to_dict(orient="records")},
+               "own_change_sd": round(float(np.sqrt(tau2)), 4), "hot_cells": show(HOT).to_dict(orient="records")},
        "typhoon": {"city_change": round(float(np.expm1(city_lr_t)), 4), "cells": int(len(Tt)), "beyond_2sd": round(float((np.abs(Tt.z) > 2).mean()), 4), "cell_corr_with_emergency": round(float(np.corrcoef(both.change, both.change_typhoon)[0, 1]), 4)},
        "kinds": {"families": KF.round(4).to_dict(orient="index"), "categories": KCb.round(4).to_dict(orient="index"), "rank_corr_emergency_typhoon": round(float(KCb["emergency"].corr(KCb["typhoon Saturday"], method="spearman")), 4)},
        "regulars": {"table": RET.to_dict(orient="index"), "fewer_back": round(float(gone), 4), "days_change_of_those_back": round(float(thin), 4), "drift_from_days_0_14": DRIFT, "night_cell_moves": MOVES},
