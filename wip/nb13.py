@@ -63,16 +63,16 @@ def expected(Mx, target, base):
     return E
 def change(Mx, target, base, a=2.0):                                          # log ratio of a cell's visits to the expected, minus the city's own log ratio
     A, E = Mx[:, target].sum(1), expected(Mx, target, base); return np.log((A + a) / (E + a)) - np.log(A.sum() / E.sum()), A, E
-def pseudo(base_pool, like):                                                  # a make-believe target with the same mix of day types as `like`
-    return np.concatenate([rng.choice(base_pool[TYPE[base_pool] == t], (TYPE[like] == t).sum(), replace=False) for t in np.unique(TYPE[like])])
+def pseudo(base_pool, like, g=rng):                                           # a make-believe target with the same mix of day types as `like`
+    return np.concatenate([g.choice(base_pool[TYPE[base_pool] == t], (TYPE[like] == t).sum(), replace=False) for t in np.unique(TYPE[like])])
 from scipy.stats import norm as _norm
 FLAT, UID = Vo.c.to_numpy() * 75 + Vo.d.to_numpy(), Vo.uid.to_numpy(); NU = int(UID.max()) + 1
-def hot_test(Mx, target, pool, R=400, RP=200, min_e=30):
-    L, A, E = change(Mx, target, pool); busy = np.where(E >= min_e)[0]; P = np.zeros((len(busy), R)); Q = np.zeros((len(busy), RP))
+def hot_test(Mx, target, pool, R=400, RP=400, min_e=30):
+    g = np.random.default_rng(SEED); L, A, E = change(Mx, target, pool); busy = np.where(E >= min_e)[0]; P = np.zeros((len(busy), R)); Q = np.zeros((len(busy), RP))
     for r in range(R):
-        T = pseudo(pool, target); P[:, r] = change(Mx, T, np.setdiff1d(pool, T))[0][busy]
+        T = pseudo(pool, target, g); P[:, r] = change(Mx, T, np.setdiff1d(pool, T))[0][busy]
     for r in range(RP):
-        w = rng.poisson(1.0, NU).astype(float); Q[:, r] = change(np.bincount(FLAT, weights=w[UID], minlength=40000 * 75).reshape(40000, 75), target, pool)[0][busy]
+        w = g.poisson(1.0, NU).astype(float); Q[:, r] = change(np.bincount(FLAT, weights=w[UID], minlength=40000 * 75).reshape(40000, 75), target, pool)[0][busy]
     mu, sd_day, sd_ppl = P.mean(1), P.std(1, ddof=1), Q.std(1, ddof=1); sd = np.sqrt(sd_day ** 2 + sd_ppl ** 2); z = (L[busy] - mu) / sd
     p = 2 * _norm.sf(np.abs(z)); o = np.argsort(p); q = np.empty(len(p)); q[o] = np.minimum.accumulate((p[o] * len(p) / np.arange(1, len(p) + 1))[::-1])[::-1]
     return pd.DataFrame({"c": busy, "expected": E[busy], "actual": A[busy], "change": L[busy], "noise between fortnights": sd_day, "noise from people": sd_ppl, "noise": sd, "z": z, "p": p, "q": q}).set_index("c"), float(np.log(A.sum() / E.sum()))
@@ -96,6 +96,8 @@ show = lambda d: d.assign(change=(np.expm1(d.change) * 100).round(0).astype(int)
 tau2 = max(H.change.var() - (H.noise ** 2).mean(), 0); H["shrunk"] = H.change * tau2 / (tau2 + H.noise ** 2)          # best guess of each cell's own change, pulled toward the city by its chance
 print(f"sd of the cells' own changes once chance is taken out: {np.sqrt(tau2):.3f} (a typical cell moved by about {np.expm1(np.sqrt(tau2)):.0%} for reasons of its own)")
 HOT = H[H.hot].sort_values("change"); print(f"all {len(HOT)} hot cells:"); print(show(HOT).to_string(index=False))
+BUSYHOT = HOT[HOT.expected >= 150]; print(f"of these, {len(BUSYHOT)} have 150 or more expected visits, where a change is seen alike by both halves of the people (split-half r above): {', '.join(BUSYHOT.label)}")
+print(f"in the busiest cells (150+ expected visits, {int((H.expected >= 150).sum())} cells) the mean own change is {np.expm1(H.shrunk[H.expected >= 150].mean()):+.1%}; transit-station cells among them {np.expm1(H.shrunk[(H.expected >= 150) & ~H.label.str.startswith('near')].mean()):+.1%}")
 
 # %%
 # the typhoon Saturday as a yardstick. The same comparison for day 27 against the other ordinary Saturdays shows what a known, short, city-wide
@@ -251,7 +253,7 @@ log = {"visits": {"two_half_hours_or_more": int(len(V)), "away_from_home": int(l
        "hot": {"city_change_emergency": round(float(np.expm1(city_lr)), 4), "city_change_ordinary_stretch": round(float(np.expm1(city_lr_p)), 4), "cells_tested": int(len(H)), "hot": int(H.hot.sum()), "lost": int((H.hot & (H.change < 0)).sum()),
                "gained": int((H.hot & (H.change > 0)).sum()), "ordinary_flagged": int(Hp.hot.sum()), "ordinary_tested": int(len(Hp)), "sd_change": [round(float(H.change.std()), 4), round(float(Hp.change.std()), 4)],
                "noise": {"between_fortnights": round(float(H["noise between fortnights"].mean()), 4), "from_people": round(float(H["noise from people"].mean()), 4)}, "split_half": SPLIT,
-               "own_change_sd": round(float(np.sqrt(tau2)), 4), "hot_cells": show(HOT).to_dict(orient="records")},
+               "own_change_sd": round(float(np.sqrt(tau2)), 4), "hot_cells": show(HOT).to_dict(orient="records"), "busy_hot": list(BUSYHOT.label)},
        "typhoon": {"city_change": round(float(np.expm1(city_lr_t)), 4), "cells": int(len(Tt)), "beyond_2sd": round(float((np.abs(Tt.z) > 2).mean()), 4), "cell_corr_with_emergency": round(float(np.corrcoef(both.change, both.change_typhoon)[0, 1]), 4)},
        "kinds": {"families": KF.round(4).to_dict(orient="index"), "categories": KCb.round(4).to_dict(orient="index"), "rank_corr_emergency_typhoon": round(float(KCb["emergency"].corr(KCb["typhoon Saturday"], method="spearman")), 4)},
        "regulars": {"table": RET.to_dict(orient="index"), "fewer_back": round(float(gone), 4), "days_change_of_those_back": round(float(thin), 4), "drift_from_days_0_14": DRIFT, "night_cell_moves": MOVES},
