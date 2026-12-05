@@ -22,5 +22,10 @@ for path in sys.argv[2:]:
             if v is None or (k in KEEP and v not in KEEP[k]): continue
             rows.append((k, v, lat, lon, o.tags.get("name"), o.tags.get("name:en"), "n" if o.is_node() else "w", o.tags.get("population")))
     print(path, len(rows), f"{time.time() - t0:.0f} s", flush=True)
+for path in sys.argv[2:]:                                                     # bus stops, nodes only (the highway key is otherwise every road)
+    for o in osmium.FileProcessor(path, osmium.osm.NODE).with_filter(osmium.filter.TagFilter(("highway", "bus_stop"))):
+        lon, lat = o.location.lon, o.location.lat
+        if W <= lon <= E and S <= lat <= N: rows.append(("highway", "bus_stop", lat, lon, o.tags.get("name"), o.tags.get("name:en"), "n", None))
+    print(path, "bus stops", len(rows), f"{time.time() - t0:.0f} s", flush=True)
 df = pd.DataFrame(rows, columns=["key", "value", "lat", "lon", "name", "name_en", "kind", "population"])
 df.to_parquet(sys.argv[1]); print(df.key.value_counts().to_string()); print("done", len(df), flush=True)

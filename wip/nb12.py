@@ -156,7 +156,7 @@ def scan(A, Bt):                                                              # 
 rows_s = []; t0 = time.time(); SIZES = list(range(430, 600, 10))
 for ew in SIZES:
     for ns in SIZES:
-        A = count_grid(POIK, LONC - (100 + PAD) * ew / KX, LATC - (100 + PAD) * ns / KY, ew / KX, ns / KY, pad=0) if False else count_grid(POIK, LONC - 100 * ew / KX, LATC - 100 * ns / KY, ew / KX, ns / KY, pad=PAD)
+        A = count_grid(POIK, LONC - 100 * ew / KX, LATC - 100 * ns / KY, ew / KX, ns / KY, pad=PAD)
         for nm, f in TR.items():
             r = scan(A, f(B)); j, i = np.unravel_index(r.argmax(), r.shape); r2 = r.copy(); r2[max(0, j - 3):j + 4, max(0, i - 3):i + 4] = -1
             rows_s.append({"east-west m": ew, "north-south m": ns, "orientation": nm, "best r": r[j, i], "next best elsewhere": r2.max(), "north shift": j - PAD, "east shift": i - PAD})
@@ -187,11 +187,12 @@ print("who_breaks_table columns with km:", [c for c in anch.columns if "km" in c
 
 # %%
 # the same grid, checked name by name. A dictionary written down before looking pairs dataset categories with OpenStreetMap tags (Transit
-# Station with railway stations, Church with places of worship, and so on). If the names are in the right order and the grid is in the right
-# place, each category should follow its own tag across the 40,000 cells more closely than it follows any of the other common tags
+# Station with railway stations and bus stops, Church with places of worship, and so on). If the names are in the right order and the grid is
+# in the right place, each category should follow its own tag across the 40,000 cells more closely than it follows any other common tag.
+# Every kind of place is denser in the centre, so the comparison is made after the overall density of places is taken out of both sides
 osm_in = osm[(osm.lon >= W_) & (osm.lon < E_) & (osm.lat >= S_) & (osm.lat < N_)]; back = BACK[ORI]
 cellmat = lambda pts: back(count_grid(pts, W_, S_, DLON, DLAT))               # [x - 1, y - 1]
-PAIRS = {"Transit Station": ["railway=station", "railway=halt"], "Convenience Store": ["shop=convenience"], "Park": ["leisure=park"], "School": ["amenity=school"], "Kindergarten": ["amenity=kindergarten", "amenity=childcare"],
+PAIRS = {"Transit Station": ["railway=station", "railway=halt", "highway=bus_stop"], "Convenience Store": ["shop=convenience"], "Park": ["leisure=park"], "School": ["amenity=school"], "Kindergarten": ["amenity=kindergarten", "amenity=childcare"],
          "Hotel": ["tourism=hotel", "tourism=motel", "tourism=guest_house"], "Post Office": ["amenity=post_office"], "Bank": ["amenity=bank"], "Hospital": ["amenity=hospital", "amenity=clinic", "amenity=doctors", "healthcare=hospital", "healthcare=clinic", "healthcare=doctor"],
          "Pharmacy": ["amenity=pharmacy", "healthcare=pharmacy"], "Hair Salon": ["shop=hairdresser", "shop=beauty"], "Café": ["amenity=cafe"], "Bar": ["amenity=bar", "amenity=pub"], "Japanese restaurant": ["amenity=restaurant"], "Fast Food": ["amenity=fast_food"],
          "Grocery Store": ["shop=supermarket"], "Drug Store": ["shop=chemist"], "Clothes Store": ["shop=clothes"], "Electronics Store": ["shop=electronics"], "Bakery": ["shop=bakery"], "Laundry": ["shop=laundry", "shop=dry_cleaning"],
@@ -200,23 +201,29 @@ PAIRS = {"Transit Station": ["railway=station", "railway=halt"], "Convenience St
          "Hot Spring": ["amenity=public_bath"], "Karaoke": ["amenity=karaoke_box"], "Game Arcade": ["leisure=amusement_arcade"], "Casino": ["leisure=adult_gaming_centre", "amenity=gambling", "amenity=casino"]}
 Yall = np.zeros((85, 200, 200)); xi, yi = wide.index.get_level_values(0) - 1, wide.index.get_level_values(1) - 1
 for k, n in enumerate(names): Yall[k, xi, yi] = wide[n].to_numpy()
-zs = lambda M: (lambda L: (L - L.mean(1, keepdims=True)) / L.std(1, keepdims=True))(np.log1p(M.reshape(len(M), -1)))
-tags = osm_in.tag.value_counts(); tags = tags[tags >= 150]; T = np.stack([cellmat(osm_in[osm_in.tag == t]) for t in tags.index]); CM = pd.DataFrame(zs(Yall) @ zs(T).T / 40000, index=names, columns=tags.index)
+Lg = lambda M: np.log1p(M.reshape(len(M), -1)); std = lambda Z: (Z - Z.mean(1, keepdims=True)) / Z.std(1, keepdims=True)
+dens = np.c_[np.ones(40000), np.log1p(Yall.sum(0)).ravel(), np.log1p(cellmat(POIK)).ravel()]; PINV = np.linalg.pinv(dens)
+zs = lambda M: std(Lg(M)); zr = lambda M: std(Lg(M) - (Lg(M) @ PINV.T) @ dens.T)                       # plain, and with overall density taken out
+tags = osm_in.tag.value_counts(); tags = tags[tags >= 150]; T = np.stack([cellmat(osm_in[osm_in.tag == t]) for t in tags.index])
+CM = pd.DataFrame(zs(Yall) @ zs(T).T / 40000, index=names, columns=tags.index); CP = pd.DataFrame(zr(Yall) @ zr(T).T / 40000, index=names, columns=tags.index)
 print(f"{len(osm_in):,} map points inside the grid, {len(tags)} tags with at least 150 points")
-own = []
+own = []; OWNM = {}
 for n, tl in PAIRS.items():
-    pts = osm_in[osm_in.tag.isin(tl)]
-    if len(pts) < 20: print(f"   {n}: only {len(pts)} map points, left out"); continue
-    r = float(zs(Yall[[names.index(n)]]) @ zs(cellmat(pts)[None]).T / 40000); others = CM.loc[n].drop(labels=[t for t in tl if t in CM.columns])
-    own.append({"dataset category": n, "places in the dataset": int(Yall[names.index(n)].sum()), "points on the map": len(pts), "map tags": ", ".join(tl[:2]) + (" ..." if len(tl) > 2 else ""), "r with its own tags": r,
-                "rank among all tags": int((others > r).sum()) + 1, "closest other tag": others.idxmax(), "r with that tag": float(others.max())})
-own = pd.DataFrame(own).set_index("dataset category"); print(own.round(3).to_string())
-n1, n3 = int((own["rank among all tags"] == 1).sum()), int((own["rank among all tags"] <= 3).sum()); print(f"its own tags are the best match for {n1} of {len(own)} categories and among the best three for {n3}")
-rng = np.random.default_rng(SEED); R_own = pd.DataFrame({m: {n: float(zs(Yall[[names.index(n)]]) @ zs(cellmat(osm_in[osm_in.tag.isin(PAIRS[m])])[None]).T / 40000) for n in own.index} for m in own.index})
-perm = [float(np.mean([R_own.loc[n, m] for n, m in zip(own.index, rng.permutation(own.index))])) for _ in range(1000)]
-print(f"mean r of a category with its own tags {np.diag(R_own).mean():.3f}; with the tags of a randomly drawn other category {np.mean(perm):.3f} (highest of 1,000 shuffles {np.max(perm):.3f})")
-dic = pd.DataFrame({"category": range(1, 86), "name": names, "places": Yall.sum((1, 2)).astype(int), "closest map tag": CM.idxmax(axis=1).to_numpy(), "r": CM.max(axis=1).round(3).to_numpy(), "second": [CM.loc[n].nlargest(2).index[1] for n in names], "r second": [round(float(CM.loc[n].nlargest(2).iloc[1]), 3) for n in names]})
-dic.to_csv(SAMPLE / "poi_names_against_map.csv", index=False); print(dic[dic.places >= 2000].sort_values("places", ascending=False).to_string(index=False))
+    pts = osm_in[osm_in.tag.isin(tl)]; k = names.index(n)
+    if len(pts) < 50: print(f"   {n}: only {len(pts)} map points, left out"); continue
+    OWNM[n] = cellmat(pts)[None]; r = float(zs(Yall[[k]]) @ zs(OWNM[n]).T / 40000); rp = float(zr(Yall[[k]]) @ zr(OWNM[n]).T / 40000); others = CP.loc[n].drop(labels=[t for t in tl if t in CP.columns])
+    own.append({"dataset category": n, "places in the dataset": int(Yall[k].sum()), "points on the map": len(pts), "map tags": ", ".join(tl[:2]) + (" ..." if len(tl) > 2 else ""), "r": r, "r beyond density": rp,
+                "rank among all tags": int((others > rp).sum()) + 1, "closest other tag": others.idxmax(), "r with that tag": float(others.max())})
+own = pd.DataFrame(own).set_index("dataset category"); print(own.drop(columns="map tags").round(3).to_string())
+n1, n3 = int((own["rank among all tags"] == 1).sum()), int((own["rank among all tags"] <= 3).sum()); print(f"beyond density, its own tags are the best match for {n1} of {len(own)} categories and among the best three for {n3}")
+rng = np.random.default_rng(SEED); ZO = np.vstack([zr(Yall[[names.index(n)]]) for n in own.index]); ZM = np.vstack([zr(OWNM[n]) for n in own.index]); R_own = ZO @ ZM.T / 40000
+perm = [float(R_own[np.arange(len(own)), rng.permutation(len(own))].mean()) for _ in range(1000)]
+print(f"mean r beyond density of a category with its own tags {np.diag(R_own).mean():.3f}; with the tags of a randomly drawn category {np.mean(perm):.3f} (highest of 1,000 shuffles {np.max(perm):.3f})")
+print(f"each category against the {len(own)} tag sets of the dictionary: its own is the closest for {int((R_own.argmax(1) == np.arange(len(own))).sum())}")
+top2 = lambda n: CP.loc[n].nlargest(2)
+dic = pd.DataFrame({"category": range(1, 86), "name": names, "family": [fam_of[n] for n in names], "places": Yall.sum((1, 2)).astype(int), "closest map tag beyond density": [top2(n).index[0] for n in names], "r": [round(float(top2(n).iloc[0]), 3) for n in names],
+                    "second": [top2(n).index[1] for n in names], "r second": [round(float(top2(n).iloc[1]), 3) for n in names], "plain r with the closest": [round(float(CM.loc[n, top2(n).index[0]]), 3) for n in names]})
+dic.to_csv(SAMPLE / "poi_names_against_map.csv", index=False); print(dic[dic.places >= 2000].sort_values("places", ascending=False).drop(columns=["category", "family"]).to_string(index=False))
 
 # %%
 # figures of the fit: the dataset and the map side by side on the fitted grid, the fit by cell size and by shift, and the name check
@@ -237,11 +244,11 @@ ax.set(xlabel="cell size east-west (m)", ylabel="cell size north-south (m)"); ax
 ax = axes[3]; rS = SURF[(DLON, DLAT)]; im = ax.imshow(rS, origin="lower", cmap="viridis", extent=[-25.5, 25.5, -25.5, 25.5]); ax.grid(False); fig.colorbar(im, ax=ax, fraction=0.046, label="r")
 ax.set(xlabel="grid moved east (cells)", ylabel="grid moved north (cells)"); ax.set_title(f"Fit by position: one sharp peak (r = {d_['best r']:.2f},\nnext best elsewhere {d_['next best elsewhere']:.2f})", fontsize=10.5)
 save(fig, "f75_grid_on_the_map")
-fig, ax = plt.subplots(figsize=(10.5, 0.27 * len(own) + 1.2)); o_ = own.sort_values("r with its own tags"); yy = np.arange(len(o_))
-ax.barh(yy, o_["r with its own tags"], color=[C[0] if r == 1 else (C[3] if r <= 3 else "#c3c2b7") for r in o_["rank among all tags"]], height=0.72); ax.set_yticks(yy); ax.set_yticklabels([f"{n}  ({t})" for n, t in zip(o_.index, o_["map tags"])], fontsize=8); ax.yaxis.grid(False)
-for y_, (r_, k_, t_) in enumerate(zip(o_["r with its own tags"], o_["rank among all tags"], o_["closest other tag"])):
+fig, ax = plt.subplots(figsize=(10.5, 0.27 * len(own) + 1.2)); o_ = own.sort_values("r beyond density"); yy = np.arange(len(o_))
+ax.barh(yy, o_["r beyond density"], color=[C[0] if r == 1 else (C[3] if r <= 3 else "#c3c2b7") for r in o_["rank among all tags"]], height=0.72); ax.set_yticks(yy); ax.set_yticklabels([f"{n}  ({t})" for n, t in zip(o_.index, o_["map tags"])], fontsize=8); ax.yaxis.grid(False)
+for y_, (r_, k_, t_) in enumerate(zip(o_["r beyond density"], o_["rank among all tags"], o_["closest other tag"])):
     if k_ > 1: ax.text(max(r_, 0) + 0.008, y_, f"closer to {t_}", va="center", fontsize=7.5, color="#52514e")
-ax.set(xlabel=f"correlation over the 40,000 cells (blue: its own tags are its best match among {len(tags)} tags, yellow: among the best three)", xlim=(0, max(0.75, o_["r with its own tags"].max() + 0.2)))
+ax.set(xlabel=f"correlation over the 40,000 cells, overall density of places taken out\n(blue: its own tags are its best match among {len(tags)} tags, yellow: among the best three)", xlim=(min(0, o_["r beyond density"].min() - 0.02), max(0.75, o_["r beyond density"].max() + 0.2)))
 ax.set_title("Each named category of the dataset against the map tags it should follow", fontsize=11); save(fig, "f76_names_on_the_map")
 
 # %%
