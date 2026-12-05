@@ -261,17 +261,18 @@ rb = rc.loc[rc.val_rmse.idxmin()]; RLR, RD, RN = float(rb.lr), int(rb.depth), in
 lin_va = rmse(E.week[e_va], make_pipeline(StandardScaler(), Ridge(alpha=1)).fit(E.loc[e_tr, cols3], E.week[e_tr]).predict(E.loc[e_va, cols3]))
 print(rc.loc[rc.groupby(["lr", "depth"]).val_rmse.idxmin()].round(3).to_string(index=False))
 print(f"chosen for the regression: learning rate {RLR}, depth {RD}, {RN} trees, validation RMSE {rb.val_rmse:.3f} points (the straight-line model on the same people: {lin_va:.3f})")
-rows_k = []
-for k in [1, 2, 3, 5, 7]:
+def by_days(k):
     ck = ["habit", f"fresh_{k}"] + TRAITS; cx = ck + [f"fresh_share_{k}", f"seen_days_{k}"]
     lin = make_pipeline(StandardScaler(), Ridge(alpha=1)).fit(E.loc[e_dev, ck], E.week[e_dev])
     two = LinearRegression().fit(E.loc[e_dev, ["habit", f"fresh_{k}"]], E.week[e_dev])
     g1 = GradientBoostingRegressor(n_estimators=RN, learning_rate=RLR, max_depth=RD, random_state=SEED).fit(E.loc[e_dev, ck], E.week[e_dev])
     g2 = GradientBoostingRegressor(n_estimators=RN, learning_rate=RLR, max_depth=RD, random_state=SEED).fit(E.loc[e_dev, cx].fillna(-1), E.week[e_dev])
-    rows_k.append({"fresh days": k, "habit alone": rmse(E.week[e_te], E.habit[e_te]), "straight line, habit and fresh days": rmse(E.week[e_te], two.predict(E.loc[e_te, ["habit", f"fresh_{k}"]])),
-                   "straight line with traits": rmse(E.week[e_te], lin.predict(E.loc[e_te, ck])), "boosted trees, same inputs": rmse(E.week[e_te], g1.predict(E.loc[e_te, ck])),
-                   "boosted trees, plus days seen": rmse(E.week[e_te], g2.predict(E.loc[e_te, cx].fillna(-1)))})
-    if k == 3: g3, lin3, p_lin3, p_gb3 = g1, lin, lin.predict(E.loc[e_te, ck]), g1.predict(E.loc[e_te, ck])
+    row = {"fresh days": k, "habit alone": rmse(E.week[e_te], E.habit[e_te]), "straight line, habit and fresh days": rmse(E.week[e_te], two.predict(E.loc[e_te, ["habit", f"fresh_{k}"]])),
+           "straight line with traits": rmse(E.week[e_te], lin.predict(E.loc[e_te, ck])), "boosted trees, same inputs": rmse(E.week[e_te], g1.predict(E.loc[e_te, ck])),
+           "boosted trees, plus days seen": rmse(E.week[e_te], g2.predict(E.loc[e_te, cx].fillna(-1)))}
+    return row, g1, lin
+fits = Parallel(n_jobs=5)(delayed(by_days)(k) for k in [1, 2, 3, 5, 7]); rows_k = [f[0] for f in fits]
+g3, lin3 = fits[2][1], fits[2][2]; p_lin3, p_gb3 = lin3.predict(E.loc[e_te, cols3]), g3.predict(E.loc[e_te, cols3])
 rk = pd.DataFrame(rows_k).set_index("fresh days"); print("test RMSE in points of the day, by number of fresh emergency days:"); print(rk.round(2).to_string())
 db = np.array([rmse(E.week[e_te].to_numpy()[b], p_gb3[b]) - rmse(E.week[e_te].to_numpy()[b], p_lin3[b]) for b in [rng.integers(0, e_te.sum(), e_te.sum()) for _ in range(1000)]])
 print(f"after three days, boosted trees minus the straight line: {rk.loc[3, 'boosted trees, same inputs'] - rk.loc[3, 'straight line with traits']:+.3f} points (95% {np.percentile(db, 2.5):+.3f} to {np.percentile(db, 97.5):+.3f})")
