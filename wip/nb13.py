@@ -102,3 +102,107 @@ KC = kind_table(PL, CATS); KCb = KC[KC["expected visits, fortnight"] >= 2000]
 print("categories that lost most in the emergency fortnight:"); print(KCb.sort_values("emergency").head(10).round(3).to_string()); print("categories that gained most:"); print(KCb.sort_values("emergency", ascending=False).head(10).round(3).to_string())
 print("typhoon Saturday, lost most:", KCb.sort_values("typhoon Saturday").head(8)["typhoon Saturday"].round(3).to_dict()); print("typhoon Saturday, gained most:", KCb.sort_values("typhoon Saturday", ascending=False).head(8)["typhoon Saturday"].round(3).to_dict())
 print(f"do the two shocks sort the {len(KCb)} larger categories alike? rank correlation {KCb['emergency'].corr(KCb['typhoon Saturday'], method='spearman'):+.3f}")
+
+# %%
+# gone or thinned out. A cell can lose visits because its regulars stopped coming at all or because they came less often. Regulars are
+# learned on days 0-44 (four or more days with a visit to the cell); how many of them return in the ordinary days 45-59 is the yardstick
+# for the emergency days 60-74. The gap between the two blocks is not known, so some regulars may simply have changed jobs or moved
+vd = Vo[Vo.c.isin(H.index)].groupby(["uid", "c"]).d.agg(early=lambda s: (s < 45).sum(), late=lambda s: ((s >= 45) & (s < 60)).sum(), emg=lambda s: (s >= 60).sum()) if False else None
+k = Vo[Vo.c.isin(H.index)]; key = k.uid.to_numpy().astype(np.int64) * 40000 + k.c.to_numpy(); per = np.where(k.d < 45, 0, np.where(k.d < 60, 1, 2))
+vd = pd.crosstab(key, per).rename(columns={0: "early", 1: "late", 2: "emg"}); vd["c"] = vd.index % 40000; reg = vd[vd.early >= 4]
+ret = lambda d: pd.Series({"regulars": len(d), "back in days 45-59": (d.late > 0).mean(), "back in days 60-74": (d.emg > 0).mean(), "days with a visit, 45-59 (those back)": d.late[d.late > 0].mean(), "days with a visit, 60-74 (those back)": d.emg[d.emg > 0].mean()})
+grp = np.where(H.hot.reindex(reg.c).to_numpy() & (H.change.reindex(reg.c).to_numpy() < 0), "hot, lost", np.where(H.hot.reindex(reg.c).to_numpy(), "hot, gained", "not hot"))
+RET = pd.concat([reg.groupby(grp).apply(ret), ret(reg).to_frame("all cells").T]).round(3); print(RET.to_string())
+gone = 1 - RET.loc["all cells", "back in days 60-74"] / RET.loc["all cells", "back in days 45-59"]; thin = 1 - RET.loc["all cells", "days with a visit, 60-74 (those back)"] / RET.loc["all cells", "days with a visit, 45-59 (those back)"]
+print(f"against the ordinary yardstick: {gone:.1%} fewer regulars came back at all, and those who did came on {thin:.1%} fewer days")
+# does the kind of place or its location say more about the change? boosted trees (Part 5) predict a cell's change from its named places,
+# from where it lies, or from both, scored on whole 10 km tiles of the map held out in turn
+ev = Vo[Vo.d.isin(ORD) & Vo.c.isin(H.index)]; wk = ev.groupby("c").d.agg(lambda s: np.isin(TYPE[s], [1, 2, 3]).mean()); evn = ev.groupby("c").t0.agg(lambda s: (s >= 34).mean())
+X_pl = pd.DataFrame(np.log1p(PL[H.index]), index=H.index, columns=CATS).join(pd.DataFrame(np.log1p(FA[H.index]), index=H.index, columns=FAMS)); X_pl["volume"] = np.log(H.expected); X_pl["weekend share"] = wk; X_pl["evening share"] = evn
+X_lo = pd.DataFrame({"lat": H.lat, "lon": H.lon, "km to Nagoya Station": np.hypot((H.x - 135) * CH, (H.y - 77) * CW) / 1000, "km to a station": geo.station_km.reindex(H.index)})
+tiles = (H.x // 20 * 10 + H.y // 20).to_numpy(); gb = lambda: GradientBoostingRegressor(n_estimators=300, learning_rate=0.05, max_depth=3, subsample=0.8, random_state=SEED)
+def cv_r2(X, y, w=None):
+    pred = cross_val_predict(gb(), X, y, groups=tiles, cv=GroupKFold(5)); return float(1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum()), pred
+yH = H.change.to_numpy(); EXPL = {}
+for nm, X in [("named places and rhythm of the cell", X_pl), ("location only", X_lo), ("both", X_pl.join(X_lo))]: EXPL[nm], _ = cv_r2(X, yH)
+ceil = 1 - (H.noise ** 2).mean() / H.change.var(); print("share of the cell-to-cell differences in change that held-out tiles can be told:", {k_: round(v, 3) for k_, v in EXPL.items()}, f"| share that is not chance: {ceil:.3f}")
+imp = pd.Series(gb().fit(X_pl.join(X_lo), yH).feature_importances_, index=list(X_pl.columns) + list(X_lo.columns)).sort_values(ascending=False); print("what the trees use most:", imp.head(12).round(3).to_dict())
+
+# %%
+# figures: the hot zones on the map, the centre of Nagoya up close, the typhoon Saturday on the same scale, and the kinds of places
+from matplotlib.colors import TwoSlopeNorm
+def cellmap(vals, idx):
+    A = np.full(40000, np.nan); A[idx] = vals; return A.reshape(200, 200)
+bg = np.where(M[:, ORD].sum(1) > 0, 1.0, np.nan).reshape(200, 200); norm = TwoSlopeNorm(vmin=-1, vcenter=0, vmax=1)
+CITY = geo.reset_index().merge(pd.DataFrame({"town": ["Nagoya", "Toyota", "Gifu", "Okazaki", "Yokkaichi", "Ichinomiya", "Kasugai", "Tsu", "Toyohashi", "Suzuka", "Tokoname", "Handa", "Tajimi", "Kuwana", "Anjo"]}), on="town").sort_values("town_km").drop_duplicates("town")
+fig, axes = plt.subplots(1, 3, figsize=(19.5, 6.3), gridspec_kw={"width_ratios": [1, 1, 1], "wspace": 0.16})
+for ax, (vals, idx, ttl) in zip(axes[[0, 2]], [(np.where(H.hot, H.change, np.nan) / np.log(2), H.index, f"The emergency fortnight: {H.hot.sum():,} hot cells of {len(H):,}\n(visits against the same mix of ordinary days, city trend removed)"),
+                                                 (Tt.change.where(np.abs(Tt.z) > 2) / np.log(2), Tt.index, f"The typhoon Saturday on the same scale\n(cells beyond chance, against the other Saturdays)")]):
+    ax.imshow(bg, origin="lower", extent=EXT, cmap="Greys", vmin=0, vmax=6, aspect="auto"); im = ax.imshow(cellmap(np.asarray(vals), idx), origin="lower", extent=EXT, cmap="RdBu", norm=norm, aspect="auto", interpolation="nearest"); ax.grid(False)
+    for r_ in CITY.itertuples(): ax.annotate(r_.town, (r_.lon, r_.lat), fontsize=7.5, ha="center", va="bottom", color="#0b0b0b", bbox=dict(boxstyle="round,pad=0.12", fc="#fcfcfb", ec="none", alpha=0.65))
+    ax.set(xlabel="longitude", ylabel="latitude"); ax.set_title(ttl, fontsize=10.5)
+ax = axes[1]; x0, x1, y0, y1 = 122, 146, 66, 96; sub_ = H[(H.x >= x0) & (H.x <= x1) & (H.y >= y0) & (H.y <= y1)]
+ax.imshow(cellmap(np.where(sub_.hot, sub_.change, sub_.change * 0.35) / np.log(2), sub_.index)[x0 - 1:x1, y0 - 1:y1], origin="lower", extent=[y0 - 0.5, y1 + 0.5, x0 - 0.5, x1 + 0.5], cmap="RdBu", norm=norm, aspect=CH / CW, interpolation="nearest"); ax.grid(False)
+lab = sub_[sub_.label.str.contains(" Station, ") & ~sub_.label.str.startswith("near")].sort_values("expected", ascending=False).drop_duplicates("station").head(16)
+for r_ in lab.itertuples(): ax.annotate(r_.station.split(" (")[0], (r_.y, r_.x), fontsize=7, ha="center", va="center", color="#0b0b0b", bbox=dict(boxstyle="round,pad=0.1", fc="#fcfcfb", ec="none", alpha=0.6))
+ax.set(xlabel="y (cells, east)", ylabel="x (cells, north)"); ax.set_title("Central Nagoya, cell by cell\n(strong colour: hot; pale: within chance)", fontsize=10.5)
+cb = fig.colorbar(im, ax=axes, fraction=0.018, pad=0.012, ticks=[-1, -0.585, 0, 0.585, 1]); cb.ax.set_yticklabels(["half", "-33%", "as the city", "+50%", "double"]); save(fig, "f77_hot_zones")
+fig, axes = plt.subplots(1, 3, figsize=(18, 4.8), gridspec_kw={"width_ratios": [1.05, 1.2, 1], "wspace": 0.3})
+ax = axes[0]; bins_ = np.linspace(-6, 6, 61); ax.hist(np.clip(Hp.z, -6, 6), bins_, color="#7d838c", alpha=0.7, label=f"ordinary stretch, days 45-59 ({Hp.hot.mean():.1%} flagged)"); ax.hist(np.clip(H.z, -6, 6), bins_, color=C[1], alpha=0.6, label=f"emergency, days 60-74 ({H.hot.mean():.1%} hot)")
+ax.set(xlabel="change of a cell in units of its own chance wander (clipped at 6)", ylabel="cells"); ax.legend(frameon=False, fontsize=8.5); ax.set_title("How far cells moved, against chance", fontsize=11)
+ax = axes[1]; kf = KF.sort_values("emergency"); yy = np.arange(len(kf)); ax.barh(yy - 0.2, kf["emergency"] * 100, 0.4, color=C[1], label="emergency fortnight"); ax.barh(yy + 0.2, kf["typhoon Saturday"] * 100, 0.4, color=C[7], alpha=0.55, label="typhoon Saturday")
+ax.set_yticks(yy); ax.set_yticklabels(kf.index, fontsize=9); ax.axvline(0, color="#52514e", lw=0.8); ax.yaxis.grid(False); ax.set(xlabel="visits against the city as a whole (%)"); ax.legend(frameon=False, fontsize=8.5); ax.set_title("Which families of places lost or gained more than the city", fontsize=11)
+ax = axes[2]; ax.scatter(KCb["typhoon Saturday"] * 100, KCb["emergency"] * 100, s=np.sqrt(KCb["expected visits, fortnight"]) / 2.2, color=C[0], alpha=0.6, lw=0)
+for n_ in list(KCb.sort_values("emergency").index[:5]) + list(KCb.sort_values("emergency").index[-5:]) + list(KCb.sort_values("typhoon Saturday").index[:2]): ax.annotate(n_, (KCb.loc[n_, "typhoon Saturday"] * 100, KCb.loc[n_, "emergency"] * 100), fontsize=7.5, xytext=(3, 3), textcoords="offset points", color="#52514e")
+ax.axhline(0, color="#c3c2b7", lw=0.8); ax.axvline(0, color="#c3c2b7", lw=0.8); ax.set(xlabel="typhoon Saturday, against the city (%)", ylabel="emergency fortnight, against the city (%)"); ax.set_title(f"The two shocks sort the categories alike\n(rank correlation {KCb['emergency'].corr(KCb['typhoon Saturday'], method='spearman'):+.2f})", fontsize=11)
+save(fig, "f78_kinds_of_change")
+
+# %%
+# which places lean on each other. Two cells are tied when the same person visits both on one day: the dependence of cell i on cell j is the
+# share of i's visitor-days that also include a visit to j (ordinary days only). The ties are measured, checked for stability between the
+# two halves of the ordinary days, and set against distance
+cells = H.index.to_numpy(); pos = -np.ones(40000, int); pos[cells] = np.arange(len(cells)); nC = len(cells)
+def covisits(v):
+    v = v[pos[v.c.to_numpy()] >= 0]; pid = pd.factorize(v.uid.to_numpy().astype(np.int64) * 100 + v.d.to_numpy())[0]
+    Pm = sp.csr_matrix((np.ones(len(v), np.float32), (pid, pos[v.c.to_numpy()])), shape=(pid.max() + 1, nC)); Cv = np.asarray((Pm.T @ Pm).todense(), dtype=np.float32); Ni = np.diag(Cv).copy(); np.fill_diagonal(Cv, 0); return Cv, Ni
+ordv = Vo[Vo.d.isin(ORD)]; Cv, Ni = covisits(ordv); DEP = Cv / np.maximum(Ni, 1)[:, None]
+xs_, ys_ = (cells // 200).astype(np.float32), (cells % 200).astype(np.float32); KM = np.hypot((xs_[:, None] - xs_[None]) * CH, (ys_[:, None] - ys_[None]) * CW) / 1000
+C1, N1 = covisits(ordv[ordv.d < 30]); C2, N2 = covisits(ordv[ordv.d >= 30]); m_ = (Cv >= 10); stab = float(np.corrcoef((C1 / np.maximum(N1, 1)[:, None])[m_], (C2 / np.maximum(N2, 1)[:, None])[m_])[0, 1])
+tied = Cv > 0; iu = np.triu_indices(nC, 1)
+print(f"{nC:,} cells, {int(tied.sum() / 2):,} pairs share at least one visitor-day ({tied.sum() / (nC * (nC - 1)):.1%} of all pairs) | a visitor-day to a cell also includes {DEP.sum(1).mean():.2f} other busy cells on average | ties in the first and second half of the ordinary days agree at r = {stab:.3f} ({int(m_.sum() / 2):,} pairs with 10 or more shared visitor-days)")
+kb = [0, 0.75, 1.5, 3, 5, 10, 20, 40, 150]; mass = np.array([DEP[(KM >= a) & (KM < b)].sum() for a, b in zip(kb[:-1], kb[1:])]); npair = np.array([((KM >= a) & (KM < b)).sum() for a, b in zip(kb[:-1], kb[1:])]) ; npair[0] -= nC
+DEC = pd.DataFrame({"km": [f"{a}-{b}" for a, b in zip(kb[:-1], kb[1:])], "share of all dependence": mass / mass.sum(), "mean dependence of a pair": mass / npair, "pairs": npair}); print(DEC.round(5).to_string(index=False))
+top10 = np.argsort(-DEP, 1)[:, :10]; near10 = np.argsort(KM + np.eye(nC) * 1e9, 1)[:, :10]; ov = np.mean([len(set(a) & set(b)) for a, b in zip(top10, near10)]) / 10
+dmed = np.array([np.average(KM[i], weights=DEP[i]) if DEP[i].sum() > 0 else np.nan for i in range(nC)])
+print(f"of a cell's ten strongest ties, {ov:.1%} are among its ten nearest busy cells | the dependence-weighted mean distance to a tie is {np.nanmedian(dmed):.1f} km for the median cell | rank correlation of dependence with distance over tied pairs: {pd.Series(DEP[tied]).corr(pd.Series(KM[tied]), method='spearman'):+.3f}")
+
+# %%
+# shared visitors against distance. If ties matter, what happened in the emergency to a cell's tied places should tell what happened to the
+# cell itself better than what happened next door. To keep one person's change from sitting on both sides, people are split in two
+# halves at random: a cell's change is measured in half A and its neighbours' and partners' changes in half B. All scores are on 10 km tiles
+# held out in turn, and the whole test is repeated on the ordinary stretch (days 45-59), where there is no shock to pass on
+halfA = rng.random(int(Vo.uid.max()) + 1) < 0.5
+def half_mats(v):
+    A_, B_ = np.zeros((40000, 75)), np.zeros((40000, 75)); a = halfA[v.uid.to_numpy()]; np.add.at(A_, (v.c.to_numpy()[a], v.d.to_numpy()[a]), 1); np.add.at(B_, (v.c.to_numpy()[~a], v.d.to_numpy()[~a]), 1); return A_, B_
+MA, MB = half_mats(Vo)
+def lag_test(target, base, min_e=12):
+    dA, _, eA = change(MA, target, base); dB, _, eB = change(MB, target, base); ok = (eA[cells] >= min_e) & (eB[cells] >= min_e); ix = np.where(ok)[0]; yA, yB = dA[cells][ix], dB[cells][ix]
+    D_, K_ = DEP[np.ix_(ix, ix)], KM[np.ix_(ix, ix)]; grp = (cells[ix] // 200 // 20 * 10 + cells[ix] % 200 // 20)
+    net = (D_ @ yB) / np.maximum(D_.sum(1), 1e-9); feats = {"shared visitors": net[:, None]}
+    for lam in [0.5, 1, 2, 4, 8]:
+        Kw = np.exp(-K_ / lam); np.fill_diagonal(Kw, 0); feats[f"distance, {lam} km"] = ((Kw @ yB) / Kw.sum(1))[:, None]
+        Kg = Kw * eB[cells][ix][None]; feats[f"distance and size, {lam} km"] = ((Kg @ yB) / Kg.sum(1))[:, None]
+    r2 = lambda X: float(1 - ((yA - cross_val_predict(LinearRegression(), X, yA, groups=grp, cv=GroupKFold(5))) ** 2).sum() / ((yA - yA.mean()) ** 2).sum())
+    sc_ = {k_: r2(X) for k_, X in feats.items()}; bd = max((k_ for k_ in sc_ if k_.startswith("distance, ")), key=sc_.get); bg_ = max((k_ for k_ in sc_ if k_.startswith("distance and size")), key=sc_.get)
+    res = {"cells": int(len(ix)), "the same cell in the other half (ceiling)": float(np.corrcoef(yA, yB)[0, 1] ** 2), "shared visitors": sc_["shared visitors"], bd: sc_[bd], bg_: sc_[bg_],
+           "best distance + shared visitors": r2(np.hstack([feats[bd], feats[bg_], feats["shared visitors"]])), "best distance alone, both forms": r2(np.hstack([feats[bd], feats[bg_]]))}
+    rs = lambda a, b: a - LinearRegression().fit(b, a).predict(b); res["shared visitors beyond distance (partial r)"] = float(np.corrcoef(rs(yA, np.hstack([feats[bd], feats[bg_]])), rs(net, np.hstack([feats[bd], feats[bg_]])))[0, 1])
+    return res, (ix, yA, yB, D_, K_)
+LT, (ix, yA, yB, D_, K_) = lag_test(EMG, ORD); LTp, _ = lag_test(np.arange(45, 60), np.array([d for d in range(45) if d != TY]))
+print("emergency fortnight:", {k_: round(v, 3) if isinstance(v, float) else v for k_, v in LT.items()}); print("ordinary stretch:   ", {k_: round(v, 3) if isinstance(v, float) else v for k_, v in LTp.items()})
+# the same question pair by pair: among cells equally far apart, do strongly tied pairs move together more than weakly tied ones?
+zA, zB = (yA - yA.mean()) / yA.std(), (yB - yB.mean()) / yB.std(); PRD = zA[:, None] * zB[None]; rows_p = []
+for a, b in [(0.3, 1), (1, 2), (2, 4), (4, 8), (8, 16), (16, 40)]:
+    m = (K_ >= a) & (K_ < b); dv = D_[m]; pr = PRD[m]; pos_ = dv > 0; cut = np.quantile(dv[pos_], 0.75) if pos_.any() else 0
+    rows_p.append({"km apart": f"{a}-{b}", "pairs": int(m.sum()), "no shared visitors": pr[~pos_].mean(), "some": pr[pos_ & (dv < cut)].mean(), "strongest quarter of ties": pr[dv >= cut].mean(), "share of pairs tied": pos_.mean()})
+PAIRT = pd.DataFrame(rows_p); print("correlation of a cell's change (half A) with another cell's change (half B), by distance and tie:"); print(PAIRT.round(3).to_string(index=False))
