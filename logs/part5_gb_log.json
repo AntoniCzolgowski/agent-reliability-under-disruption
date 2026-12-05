@@ -1,0 +1,848 @@
+{
+  "people": {
+    "training": 13415,
+    "validation": 3354,
+    "development": 16769,
+    "test": 7135,
+    "features": 34,
+    "broke": {
+      "training": 0.1924,
+      "validation": 0.1923,
+      "test": 0.1886
+    }
+  },
+  "chosen": {
+    "learning_rate": 0.05,
+    "depth": 3,
+    "trees": 121,
+    "val_loss": 0.6519,
+    "val_error": 0.382,
+    "val_error_plain": 0.3366,
+    "val_auc": 0.6638
+  },
+  "best_per_setting": [
+    {
+      "lr": 0.02,
+      "depth": 1,
+      "trees": 1500,
+      "val_loss": 0.6569,
+      "train_loss": 0.6449,
+      "val_error": 0.3883,
+      "val_error_plain": 0.3572,
+      "val_auc": 0.6516
+    },
+    {
+      "lr": 0.02,
+      "depth": 2,
+      "trees": 617,
+      "val_loss": 0.6529,
+      "train_loss": 0.6307,
+      "val_error": 0.3799,
+      "val_error_plain": 0.3408,
+      "val_auc": 0.6601
+    },
+    {
+      "lr": 0.02,
+      "depth": 3,
+      "trees": 648,
+      "val_loss": 0.6523,
+      "train_loss": 0.5951,
+      "val_error": 0.3913,
+      "val_error_plain": 0.3402,
+      "val_auc": 0.6609
+    },
+    {
+      "lr": 0.02,
+      "depth": 5,
+      "trees": 140,
+      "val_loss": 0.656,
+      "train_loss": 0.5967,
+      "val_error": 0.4014,
+      "val_error_plain": 0.3402,
+      "val_auc": 0.6541
+    },
+    {
+      "lr": 0.05,
+      "depth": 1,
+      "trees": 1359,
+      "val_loss": 0.6562,
+      "train_loss": 0.6362,
+      "val_error": 0.3938,
+      "val_error_plain": 0.3623,
+      "val_auc": 0.651
+    },
+    {
+      "lr": 0.05,
+      "depth": 2,
+      "trees": 437,
+      "val_loss": 0.6532,
+      "train_loss": 0.6145,
+      "val_error": 0.3865,
+      "val_error_plain": 0.3476,
+      "val_auc": 0.6576
+    },
+    {
+      "lr": 0.05,
+      "depth": 3,
+      "trees": 121,
+      "val_loss": 0.6519,
+      "train_loss": 0.6239,
+      "val_error": 0.382,
+      "val_error_plain": 0.3366,
+      "val_auc": 0.6638
+    },
+    {
+      "lr": 0.05,
+      "depth": 5,
+      "trees": 52,
+      "val_loss": 0.6561,
+      "train_loss": 0.599,
+      "val_error": 0.3973,
+      "val_error_plain": 0.3384,
+      "val_auc": 0.6528
+    },
+    {
+      "lr": 0.1,
+      "depth": 1,
+      "trees": 648,
+      "val_loss": 0.6561,
+      "train_loss": 0.6365,
+      "val_error": 0.3938,
+      "val_error_plain": 0.3623,
+      "val_auc": 0.6512
+    },
+    {
+      "lr": 0.1,
+      "depth": 2,
+      "trees": 115,
+      "val_loss": 0.653,
+      "train_loss": 0.6321,
+      "val_error": 0.3907,
+      "val_error_plain": 0.3468,
+      "val_auc": 0.6595
+    },
+    {
+      "lr": 0.1,
+      "depth": 3,
+      "trees": 70,
+      "val_loss": 0.652,
+      "train_loss": 0.6182,
+      "val_error": 0.3852,
+      "val_error_plain": 0.3408,
+      "val_auc": 0.6614
+    },
+    {
+      "lr": 0.1,
+      "depth": 5,
+      "trees": 34,
+      "val_loss": 0.6575,
+      "train_loss": 0.5872,
+      "val_error": 0.4007,
+      "val_error_plain": 0.342,
+      "val_auc": 0.6496
+    },
+    {
+      "lr": 0.3,
+      "depth": 1,
+      "trees": 189,
+      "val_loss": 0.6561,
+      "train_loss": 0.6369,
+      "val_error": 0.3944,
+      "val_error_plain": 0.3623,
+      "val_auc": 0.6511
+    },
+    {
+      "lr": 0.3,
+      "depth": 2,
+      "trees": 40,
+      "val_loss": 0.6536,
+      "train_loss": 0.6311,
+      "val_error": 0.3914,
+      "val_error_plain": 0.3536,
+      "val_auc": 0.6566
+    },
+    {
+      "lr": 0.3,
+      "depth": 3,
+      "trees": 13,
+      "val_loss": 0.6545,
+      "train_loss": 0.6348,
+      "val_error": 0.383,
+      "val_error_plain": 0.3363,
+      "val_auc": 0.6591
+    },
+    {
+      "lr": 0.3,
+      "depth": 5,
+      "trees": 4,
+      "val_loss": 0.6603,
+      "train_loss": 0.6325,
+      "val_error": 0.3983,
+      "val_error_plain": 0.3629,
+      "val_auc": 0.6465
+    }
+  ],
+  "val_loss_last_tree": {
+    "0.02/1": 0.6569,
+    "0.02/2": 0.6546,
+    "0.02/3": 0.6595,
+    "0.02/5": 0.7234,
+    "0.05/1": 0.6562,
+    "0.05/2": 0.666,
+    "0.05/3": 0.6946,
+    "0.05/5": 0.8782,
+    "0.1/1": 0.6572,
+    "0.1/2": 0.6883,
+    "0.1/3": 0.7636,
+    "0.1/5": 1.1373,
+    "0.3/1": 0.6638,
+    "0.3/2": 0.8154,
+    "0.3/3": 1.1077,
+    "0.3/5": 2.2229
+  },
+  "by_hand": {
+    "rounds": 121,
+    "auc": 0.6491,
+    "sklearn_auc": 0.6491,
+    "correlation": 0.999863,
+    "left": [
+      {
+        "round": 0,
+        "mean_abs_residual": 0.5,
+        "loss": 0.6931
+      },
+      {
+        "round": 1,
+        "mean_abs_residual": 0.4985,
+        "loss": 0.6902
+      },
+      {
+        "round": 2,
+        "mean_abs_residual": 0.497,
+        "loss": 0.6875
+      },
+      {
+        "round": 4,
+        "mean_abs_residual": 0.4944,
+        "loss": 0.6828
+      },
+      {
+        "round": 9,
+        "mean_abs_residual": 0.4887,
+        "loss": 0.674
+      },
+      {
+        "round": 24,
+        "mean_abs_residual": 0.4773,
+        "loss": 0.6593
+      },
+      {
+        "round": 49,
+        "mean_abs_residual": 0.4659,
+        "loss": 0.6455
+      },
+      {
+        "round": 99,
+        "mean_abs_residual": 0.4543,
+        "loss": 0.6294
+      },
+      {
+        "round": 120,
+        "mean_abs_residual": 0.4508,
+        "loss": 0.6241
+      }
+    ],
+    "first_trees": [
+      {
+        "round": 1,
+        "first question": "regularity",
+        "threshold": 0.726,
+        "leaf values": "-0.72, -0.18, +0.01, +0.86, +0.19, -0.57, +0.85, +0.44"
+      },
+      {
+        "round": 2,
+        "first question": "regularity",
+        "threshold": 0.626,
+        "leaf values": "-0.69, -0.22, -0.00, +0.83, +0.20, -0.46, +0.66, +0.12"
+      },
+      {
+        "round": 3,
+        "first question": "regularity",
+        "threshold": 0.726,
+        "leaf values": "-0.62, -0.19, +0.24, -0.93, -0.23, +0.57, +0.78, +0.39"
+      },
+      {
+        "round": 4,
+        "first question": "regularity",
+        "threshold": 0.626,
+        "leaf values": "-0.64, -0.21, +0.01, +0.79, +0.19, -0.43, +0.65, +0.23"
+      },
+      {
+        "round": 5,
+        "first question": "regularity",
+        "threshold": 0.611,
+        "leaf values": "-0.62, -0.21, +0.12, +0.95, +0.17, -0.40, +0.57, +0.06"
+      },
+      {
+        "round": 6,
+        "first question": "regularity",
+        "threshold": 0.726,
+        "leaf values": "-0.55, -0.17, +0.24, -0.87, -0.20, +0.59, +0.69, +0.33"
+      }
+    ],
+    "one_person": {
+      "uid": 2360,
+      "broke": 1,
+      "start": 0.0,
+      "after_1": 0.0427,
+      "after_10": 0.3146,
+      "after_all": 0.8208
+    }
+  },
+  "test": {
+    "accuracy": {
+      "gradient boosting": 0.6556412053258585,
+      "AdaBoost, stumps": 0.6452697967764541,
+      "tree 1, depth 2": 0.7384723195515066,
+      "tree 2, tuned": 0.5830413454800281,
+      "tree 3, grown fully": 0.7079187105816398,
+      "TabPFN-3.5 (Part 3 check)": 0.6389628591450596
+    },
+    "balanced accuracy": {
+      "gradient boosting": 0.6056080767002644,
+      "AdaBoost, stumps": 0.6014974472516277,
+      "tree 1, depth 2": 0.5719783665131158,
+      "tree 2, tuned": 0.5939396898919583,
+      "tree 3, grown fully": 0.5263501229595403,
+      "TabPFN-3.5 (Part 3 check)": 0.6209889920346447
+    },
+    "AUC": {
+      "gradient boosting": 0.6477706476673364,
+      "AdaBoost, stumps": 0.6452584537411092,
+      "tree 1, depth 2": 0.5996284134715709,
+      "tree 2, tuned": 0.6290425146631273,
+      "tree 3, grown fully": 0.5263501229595403,
+      "TabPFN-3.5 (Part 3 check)": 0.6645099444378422
+    },
+    "gradient boosting minus this, AUC": {
+      "gradient boosting": NaN,
+      "AdaBoost, stumps": 0.0025121939262271464,
+      "tree 1, depth 2": 0.048142234195765465,
+      "tree 2, tuned": 0.018728133004209058,
+      "tree 3, grown fully": 0.12142052470779607,
+      "TabPFN-3.5 (Part 3 check)": -0.016739296770505785
+    },
+    "95% interval": {
+      "gradient boosting": "",
+      "AdaBoost, stumps": "-0.004 to +0.009",
+      "tree 1, depth 2": "+0.036 to +0.061",
+      "tree 2, tuned": "+0.008 to +0.029",
+      "tree 3, grown fully": "+0.103 to +0.140",
+      "TabPFN-3.5 (Part 3 check)": "-0.024 to -0.010"
+    }
+  },
+  "training_part_only_auc": 0.6491,
+  "confusion_tn_fp_fn_tp": {
+    "gradient boosting": [
+      3971,
+      1818,
+      639,
+      707
+    ],
+    "AdaBoost, stumps": [
+      3889,
+      1900,
+      631,
+      715
+    ]
+  },
+  "auc_by_fifth": {
+    "gradient boosting": {
+      "least regular": 0.589,
+      "2nd": 0.5763,
+      "3rd": 0.6658,
+      "4th": 0.6098,
+      "most regular": 0.5875
+    },
+    "AdaBoost, stumps": {
+      "least regular": 0.5893,
+      "2nd": 0.5877,
+      "3rd": 0.6509,
+      "4th": 0.6053,
+      "most regular": 0.5796
+    }
+  },
+  "top20": {
+    "gradient boosting": 0.3351,
+    "AdaBoost, stumps": 0.3336
+  },
+  "calibration": [
+    {
+      "predicted": 0.0821,
+      "broke": 0.0812,
+      "people": 714
+    },
+    {
+      "predicted": 0.1079,
+      "broke": 0.1122,
+      "people": 713
+    },
+    {
+      "predicted": 0.1273,
+      "broke": 0.1064,
+      "people": 714
+    },
+    {
+      "predicted": 0.1453,
+      "broke": 0.1557,
+      "people": 713
+    },
+    {
+      "predicted": 0.1601,
+      "broke": 0.1695,
+      "people": 714
+    },
+    {
+      "predicted": 0.1759,
+      "broke": 0.1641,
+      "people": 713
+    },
+    {
+      "predicted": 0.194,
+      "broke": 0.2314,
+      "people": 713
+    },
+    {
+      "predicted": 0.2256,
+      "broke": 0.2339,
+      "people": 714
+    },
+    {
+      "predicted": 0.2832,
+      "broke": 0.2721,
+      "people": 713
+    },
+    {
+      "predicted": 0.3588,
+      "broke": 0.3599,
+      "people": 714
+    }
+  ],
+  "importance": {
+    "regularity": 0.2735,
+    "commute_km": 0.1476,
+    "home_share": 0.1032,
+    "habit_surprise_30_44": 0.0843,
+    "moving_share": 0.0533,
+    "cells_per_day": 0.0526,
+    "night_share": 0.0525,
+    "records_per_day": 0.0407,
+    "midday_away": 0.0349,
+    "top2_share": 0.021,
+    "span_h": 0.0197,
+    "kind: mid-range movers": 0.0166,
+    "extent_km": 0.0156,
+    "evening_away": 0.0156,
+    "weekend_away_ratio": 0.0117,
+    "daytime_places_log": 0.011,
+    "home_places_log": 0.0092,
+    "step_km": 0.0082,
+    "rg_km": 0.0078,
+    "morning_away": 0.0064,
+    "entropy": 0.0052,
+    "n_anchors": 0.0046,
+    "days_share": 0.0031,
+    "daytime place: peak 17:00": 0.0008,
+    "daytime place: peak 18:00": 0.0005,
+    "kind: regular commuters": 0.0003,
+    "kind: local regulars": 0.0,
+    "kind: far roamers": 0.0,
+    "kind: weekend movers": 0.0,
+    "kind: homebodies": 0.0,
+    "daytime place: peak 12:00": 0.0,
+    "daytime place: peak 08:00": 0.0,
+    "daytime place: peak 20:00": 0.0,
+    "daytime place: quiet cell": 0.0
+  },
+  "adaboost_vote": {
+    "cells_per_day": 0.2107,
+    "commute_km": 0.0674,
+    "days_share": 0.0005,
+    "daytime_places_log": 0.003,
+    "evening_away": 0.0046,
+    "extent_km": 0.0587,
+    "habit_surprise_30_44": 0.0522,
+    "home_places_log": 0.0048,
+    "home_share": 0.104,
+    "kind: mid-range movers": 0.0115,
+    "kind: regular commuters": 0.0064,
+    "midday_away": 0.0173,
+    "moving_share": 0.0521,
+    "night_share": 0.0703,
+    "records_per_day": 0.2054,
+    "regularity": 0.0866,
+    "span_h": 0.0099,
+    "step_km": 0.0141,
+    "top2_share": 0.0071,
+    "weekend_away_ratio": 0.0134
+  },
+  "risk_along": {
+    "regularity": {
+      "grid": [
+        0.042,
+        0.066,
+        0.091,
+        0.115,
+        0.14,
+        0.165,
+        0.189,
+        0.214,
+        0.238,
+        0.263,
+        0.287,
+        0.312,
+        0.337,
+        0.361,
+        0.386,
+        0.41,
+        0.435,
+        0.459,
+        0.484,
+        0.509,
+        0.533,
+        0.558,
+        0.582,
+        0.607,
+        0.631,
+        0.656,
+        0.681,
+        0.705,
+        0.73,
+        0.754,
+        0.779,
+        0.803,
+        0.828,
+        0.853,
+        0.877,
+        0.902,
+        0.926,
+        0.951,
+        0.975,
+        1.0
+      ],
+      "risk": [
+        0.137,
+        0.1371,
+        0.1681,
+        0.1572,
+        0.1572,
+        0.1572,
+        0.1572,
+        0.1572,
+        0.1569,
+        0.1569,
+        0.1587,
+        0.1613,
+        0.1613,
+        0.1615,
+        0.1615,
+        0.1615,
+        0.1615,
+        0.1615,
+        0.1615,
+        0.1615,
+        0.1615,
+        0.1615,
+        0.1615,
+        0.1615,
+        0.1902,
+        0.1902,
+        0.1901,
+        0.1901,
+        0.2073,
+        0.2073,
+        0.2247,
+        0.2247,
+        0.2297,
+        0.2439,
+        0.2454,
+        0.2454,
+        0.2454,
+        0.2454,
+        0.2455,
+        0.2455
+      ]
+    },
+    "commute_km": {
+      "grid": [
+        0.0,
+        0.5,
+        0.71,
+        1.0,
+        1.41,
+        2.0,
+        3.0,
+        5.0,
+        8.0,
+        12.0,
+        20.0,
+        35.0
+      ],
+      "risk": [
+        0.1194,
+        0.1413,
+        0.1738,
+        0.1875,
+        0.1981,
+        0.2144,
+        0.2144,
+        0.2144,
+        0.2168,
+        0.2168,
+        0.2167,
+        0.2194
+      ]
+    },
+    "home_share": {
+      "grid": [
+        0.011,
+        0.032,
+        0.054,
+        0.075,
+        0.097,
+        0.118,
+        0.14,
+        0.161,
+        0.183,
+        0.204,
+        0.226,
+        0.247,
+        0.269,
+        0.29,
+        0.312,
+        0.333,
+        0.355,
+        0.376,
+        0.398,
+        0.419,
+        0.441,
+        0.462,
+        0.484,
+        0.505,
+        0.527,
+        0.548,
+        0.57,
+        0.591,
+        0.613,
+        0.634,
+        0.656,
+        0.677,
+        0.699,
+        0.72,
+        0.742,
+        0.763,
+        0.785,
+        0.806,
+        0.828,
+        0.849
+      ],
+      "risk": [
+        0.1327,
+        0.1485,
+        0.1485,
+        0.1831,
+        0.1889,
+        0.1889,
+        0.189,
+        0.189,
+        0.189,
+        0.189,
+        0.189,
+        0.1889,
+        0.1889,
+        0.1886,
+        0.1883,
+        0.1883,
+        0.1883,
+        0.1883,
+        0.1896,
+        0.187,
+        0.187,
+        0.187,
+        0.1876,
+        0.1876,
+        0.1876,
+        0.1876,
+        0.1967,
+        0.2328,
+        0.2291,
+        0.2291,
+        0.2291,
+        0.2291,
+        0.2291,
+        0.2291,
+        0.2291,
+        0.2284,
+        0.2284,
+        0.2284,
+        0.2284,
+        0.2284
+      ]
+    },
+    "cells_per_day": {
+      "grid": [
+        1.59,
+        1.856,
+        2.121,
+        2.387,
+        2.653,
+        2.918,
+        3.184,
+        3.45,
+        3.715,
+        3.981,
+        4.247,
+        4.512,
+        4.778,
+        5.044,
+        5.309,
+        5.575,
+        5.841,
+        6.106,
+        6.372,
+        6.638,
+        6.903,
+        7.169,
+        7.435,
+        7.7,
+        7.966,
+        8.232,
+        8.497,
+        8.763,
+        9.028,
+        9.294,
+        9.56,
+        9.825,
+        10.091,
+        10.357,
+        10.622,
+        10.888,
+        11.154,
+        11.419,
+        11.685,
+        11.951
+      ],
+      "risk": [
+        0.1934,
+        0.1934,
+        0.1934,
+        0.1934,
+        0.1934,
+        0.1934,
+        0.1934,
+        0.1934,
+        0.1935,
+        0.1935,
+        0.1916,
+        0.1916,
+        0.1914,
+        0.1872,
+        0.1834,
+        0.1834,
+        0.1834,
+        0.1834,
+        0.1834,
+        0.1834,
+        0.1834,
+        0.1834,
+        0.1834,
+        0.1834,
+        0.1834,
+        0.1851,
+        0.1713,
+        0.1713,
+        0.1713,
+        0.1688,
+        0.1629,
+        0.1629,
+        0.1629,
+        0.1629,
+        0.1364,
+        0.1364,
+        0.1364,
+        0.1364,
+        0.1363,
+        0.1363
+      ]
+    }
+  },
+  "risk_corners": {
+    "irregular_no_commute": 0.1035,
+    "irregular_long": 0.1554,
+    "regular_no_commute": 0.1399,
+    "regular_long": 0.2959
+  },
+  "repair": {
+    "chosen": {
+      "learning_rate": 0.02,
+      "depth": 4,
+      "trees": 330,
+      "val_rmse": 10.477,
+      "linear_val_rmse": 10.362
+    },
+    "test_rmse_by_days": {
+      "habit alone": {
+        "1": 15.953,
+        "2": 15.953,
+        "3": 15.953,
+        "5": 15.953,
+        "7": 15.953
+      },
+      "straight line, habit and fresh days": {
+        "1": 12.783,
+        "2": 11.61,
+        "3": 10.796,
+        "5": 9.754,
+        "7": 8.929
+      },
+      "straight line with traits": {
+        "1": 12.627,
+        "2": 11.443,
+        "3": 10.644,
+        "5": 9.59,
+        "7": 8.813
+      },
+      "boosted trees, same inputs": {
+        "1": 12.657,
+        "2": 11.404,
+        "3": 10.624,
+        "5": 9.635,
+        "7": 8.884
+      },
+      "straight line, plus days seen": {
+        "1": 12.537,
+        "2": 11.283,
+        "3": 10.401,
+        "5": 9.256,
+        "7": 8.512
+      },
+      "boosted trees, plus days seen": {
+        "1": 12.42,
+        "2": 11.058,
+        "3": 10.271,
+        "5": 9.228,
+        "7": 8.501
+      }
+    },
+    "boosted_minus_linear_3": [
+      -0.02,
+      -0.084,
+      0.044
+    ],
+    "slope_by_regularity": {
+      "least regular": 0.5913,
+      "3rd": 0.6058,
+      "most regular": 0.5781
+    }
+  }
+}

@@ -1,0 +1,1504 @@
+{
+  "people": {
+    "training": 13415,
+    "validation": 3354,
+    "development": 16769,
+    "test": 7135,
+    "features": 34
+  },
+  "early_stopping_demo": {
+    "learning_rate": 0.05,
+    "depth": 3,
+    "best_trees": 102,
+    "stopped_after": 152,
+    "val_loss_best": 0.653,
+    "val_loss_1500": 0.6929,
+    "train_loss_best": 0.6296,
+    "train_loss_1500": 0.4476,
+    "val_accuracy_stopped": 0.6138,
+    "val_accuracy_1500": 0.5817,
+    "val_auc_stopped": 0.6616,
+    "val_auc_1500": 0.6382
+  },
+  "grid_rate_depth": [
+    {
+      "lr": 0.02,
+      "depth": 1,
+      "trees": 1339,
+      "val_loss": 0.6572,
+      "val_accuracy": 0.6116,
+      "val_accuracy_plain": 0.6425,
+      "val_auc": 0.652,
+      "leaves_per_tree": 2.0,
+      "mean_abs_leaf": 0.0025
+    },
+    {
+      "lr": 0.02,
+      "depth": 2,
+      "trees": 665,
+      "val_loss": 0.6522,
+      "val_accuracy": 0.6168,
+      "val_accuracy_plain": 0.6547,
+      "val_auc": 0.6625,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.0055
+    },
+    {
+      "lr": 0.02,
+      "depth": 3,
+      "trees": 233,
+      "val_loss": 0.6531,
+      "val_accuracy": 0.6239,
+      "val_accuracy_plain": 0.6634,
+      "val_auc": 0.6629,
+      "leaves_per_tree": 7.9657,
+      "mean_abs_leaf": 0.0084
+    },
+    {
+      "lr": 0.02,
+      "depth": 4,
+      "trees": 261,
+      "val_loss": 0.6533,
+      "val_accuracy": 0.6094,
+      "val_accuracy_plain": 0.6571,
+      "val_auc": 0.6598,
+      "leaves_per_tree": 15.1111,
+      "mean_abs_leaf": 0.0115
+    },
+    {
+      "lr": 0.02,
+      "depth": 6,
+      "trees": 112,
+      "val_loss": 0.6582,
+      "val_accuracy": 0.6025,
+      "val_accuracy_plain": 0.6699,
+      "val_auc": 0.6486,
+      "leaves_per_tree": 52.0357,
+      "mean_abs_leaf": 0.0154
+    },
+    {
+      "lr": 0.05,
+      "depth": 1,
+      "trees": 602,
+      "val_loss": 0.657,
+      "val_accuracy": 0.6061,
+      "val_accuracy_plain": 0.6374,
+      "val_auc": 0.6519,
+      "leaves_per_tree": 2.0,
+      "mean_abs_leaf": 0.006
+    },
+    {
+      "lr": 0.05,
+      "depth": 2,
+      "trees": 255,
+      "val_loss": 0.6519,
+      "val_accuracy": 0.6153,
+      "val_accuracy_plain": 0.6524,
+      "val_auc": 0.6628,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.014
+    },
+    {
+      "lr": 0.05,
+      "depth": 3,
+      "trees": 102,
+      "val_loss": 0.653,
+      "val_accuracy": 0.6138,
+      "val_accuracy_plain": 0.6556,
+      "val_auc": 0.6616,
+      "leaves_per_tree": 7.9804,
+      "mean_abs_leaf": 0.0217
+    },
+    {
+      "lr": 0.05,
+      "depth": 4,
+      "trees": 102,
+      "val_loss": 0.6536,
+      "val_accuracy": 0.6011,
+      "val_accuracy_plain": 0.6515,
+      "val_auc": 0.6588,
+      "leaves_per_tree": 15.0882,
+      "mean_abs_leaf": 0.029
+    },
+    {
+      "lr": 0.05,
+      "depth": 6,
+      "trees": 44,
+      "val_loss": 0.6587,
+      "val_accuracy": 0.6033,
+      "val_accuracy_plain": 0.6702,
+      "val_auc": 0.6483,
+      "leaves_per_tree": 52.75,
+      "mean_abs_leaf": 0.0385
+    },
+    {
+      "lr": 0.1,
+      "depth": 1,
+      "trees": 279,
+      "val_loss": 0.6569,
+      "val_accuracy": 0.6082,
+      "val_accuracy_plain": 0.6389,
+      "val_auc": 0.6522,
+      "leaves_per_tree": 2.0,
+      "mean_abs_leaf": 0.0126
+    },
+    {
+      "lr": 0.1,
+      "depth": 2,
+      "trees": 154,
+      "val_loss": 0.6519,
+      "val_accuracy": 0.6162,
+      "val_accuracy_plain": 0.6491,
+      "val_auc": 0.6626,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.0285
+    },
+    {
+      "lr": 0.1,
+      "depth": 3,
+      "trees": 63,
+      "val_loss": 0.6526,
+      "val_accuracy": 0.6172,
+      "val_accuracy_plain": 0.6583,
+      "val_auc": 0.6622,
+      "leaves_per_tree": 7.9524,
+      "mean_abs_leaf": 0.0436
+    },
+    {
+      "lr": 0.1,
+      "depth": 4,
+      "trees": 44,
+      "val_loss": 0.6541,
+      "val_accuracy": 0.6137,
+      "val_accuracy_plain": 0.6565,
+      "val_auc": 0.6577,
+      "leaves_per_tree": 15.4545,
+      "mean_abs_leaf": 0.0584
+    },
+    {
+      "lr": 0.1,
+      "depth": 6,
+      "trees": 17,
+      "val_loss": 0.658,
+      "val_accuracy": 0.604,
+      "val_accuracy_plain": 0.6676,
+      "val_auc": 0.6494,
+      "leaves_per_tree": 54.4118,
+      "mean_abs_leaf": 0.0784
+    },
+    {
+      "lr": 0.3,
+      "depth": 1,
+      "trees": 103,
+      "val_loss": 0.6565,
+      "val_accuracy": 0.6071,
+      "val_accuracy_plain": 0.6371,
+      "val_auc": 0.6527,
+      "leaves_per_tree": 2.0,
+      "mean_abs_leaf": 0.0391
+    },
+    {
+      "lr": 0.3,
+      "depth": 2,
+      "trees": 25,
+      "val_loss": 0.6533,
+      "val_accuracy": 0.6155,
+      "val_accuracy_plain": 0.6565,
+      "val_auc": 0.6609,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.0806
+    },
+    {
+      "lr": 0.3,
+      "depth": 3,
+      "trees": 12,
+      "val_loss": 0.6538,
+      "val_accuracy": 0.6174,
+      "val_accuracy_plain": 0.6586,
+      "val_auc": 0.6605,
+      "leaves_per_tree": 8.0,
+      "mean_abs_leaf": 0.1413
+    },
+    {
+      "lr": 0.3,
+      "depth": 4,
+      "trees": 9,
+      "val_loss": 0.6549,
+      "val_accuracy": 0.6074,
+      "val_accuracy_plain": 0.6434,
+      "val_auc": 0.657,
+      "leaves_per_tree": 15.6667,
+      "mean_abs_leaf": 0.1837
+    },
+    {
+      "lr": 0.3,
+      "depth": 6,
+      "trees": 4,
+      "val_loss": 0.6598,
+      "val_accuracy": 0.5883,
+      "val_accuracy_plain": 0.6488,
+      "val_auc": 0.6419,
+      "leaves_per_tree": 57.0,
+      "mean_abs_leaf": 0.2462
+    }
+  ],
+  "grid_penalties": [
+    {
+      "depth": 2,
+      "gamma": 0,
+      "lam": 0,
+      "trees": 269,
+      "val_loss": 0.6518,
+      "val_accuracy": 0.6165,
+      "val_accuracy_plain": 0.6524,
+      "val_auc": 0.663,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.0161
+    },
+    {
+      "depth": 2,
+      "gamma": 0,
+      "lam": 1,
+      "trees": 255,
+      "val_loss": 0.6519,
+      "val_accuracy": 0.6153,
+      "val_accuracy_plain": 0.6524,
+      "val_auc": 0.6628,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.014
+    },
+    {
+      "depth": 2,
+      "gamma": 0,
+      "lam": 10,
+      "trees": 242,
+      "val_loss": 0.6526,
+      "val_accuracy": 0.6197,
+      "val_accuracy_plain": 0.6538,
+      "val_auc": 0.6614,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.0105
+    },
+    {
+      "depth": 2,
+      "gamma": 0,
+      "lam": 100,
+      "trees": 362,
+      "val_loss": 0.6536,
+      "val_accuracy": 0.6217,
+      "val_accuracy_plain": 0.6532,
+      "val_auc": 0.6588,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.0063
+    },
+    {
+      "depth": 2,
+      "gamma": 0,
+      "lam": 1000,
+      "trees": 515,
+      "val_loss": 0.6538,
+      "val_accuracy": 0.6161,
+      "val_accuracy_plain": 0.6461,
+      "val_auc": 0.658,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.0027
+    },
+    {
+      "depth": 2,
+      "gamma": 1,
+      "lam": 0,
+      "trees": 271,
+      "val_loss": 0.6519,
+      "val_accuracy": 0.6176,
+      "val_accuracy_plain": 0.6532,
+      "val_auc": 0.6628,
+      "leaves_per_tree": 3.9852,
+      "mean_abs_leaf": 0.0158
+    },
+    {
+      "depth": 2,
+      "gamma": 1,
+      "lam": 1,
+      "trees": 238,
+      "val_loss": 0.6519,
+      "val_accuracy": 0.6202,
+      "val_accuracy_plain": 0.6565,
+      "val_auc": 0.6631,
+      "leaves_per_tree": 3.9958,
+      "mean_abs_leaf": 0.0138
+    },
+    {
+      "depth": 2,
+      "gamma": 1,
+      "lam": 10,
+      "trees": 242,
+      "val_loss": 0.6526,
+      "val_accuracy": 0.6197,
+      "val_accuracy_plain": 0.6538,
+      "val_auc": 0.6614,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.0105
+    },
+    {
+      "depth": 2,
+      "gamma": 1,
+      "lam": 100,
+      "trees": 338,
+      "val_loss": 0.6534,
+      "val_accuracy": 0.6231,
+      "val_accuracy_plain": 0.6544,
+      "val_auc": 0.6595,
+      "leaves_per_tree": 3.9734,
+      "mean_abs_leaf": 0.0064
+    },
+    {
+      "depth": 2,
+      "gamma": 1,
+      "lam": 1000,
+      "trees": 515,
+      "val_loss": 0.6538,
+      "val_accuracy": 0.6161,
+      "val_accuracy_plain": 0.6461,
+      "val_auc": 0.658,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.0027
+    },
+    {
+      "depth": 2,
+      "gamma": 3,
+      "lam": 0,
+      "trees": 244,
+      "val_loss": 0.652,
+      "val_accuracy": 0.6195,
+      "val_accuracy_plain": 0.6562,
+      "val_auc": 0.6632,
+      "leaves_per_tree": 3.9713,
+      "mean_abs_leaf": 0.0155
+    },
+    {
+      "depth": 2,
+      "gamma": 3,
+      "lam": 1,
+      "trees": 238,
+      "val_loss": 0.6519,
+      "val_accuracy": 0.6202,
+      "val_accuracy_plain": 0.6565,
+      "val_auc": 0.6631,
+      "leaves_per_tree": 3.9958,
+      "mean_abs_leaf": 0.0138
+    },
+    {
+      "depth": 2,
+      "gamma": 3,
+      "lam": 10,
+      "trees": 242,
+      "val_loss": 0.6526,
+      "val_accuracy": 0.6197,
+      "val_accuracy_plain": 0.6538,
+      "val_auc": 0.6614,
+      "leaves_per_tree": 4.0,
+      "mean_abs_leaf": 0.0105
+    },
+    {
+      "depth": 2,
+      "gamma": 3,
+      "lam": 100,
+      "trees": 292,
+      "val_loss": 0.6537,
+      "val_accuracy": 0.625,
+      "val_accuracy_plain": 0.6556,
+      "val_auc": 0.6591,
+      "leaves_per_tree": 3.9726,
+      "mean_abs_leaf": 0.0066
+    },
+    {
+      "depth": 2,
+      "gamma": 3,
+      "lam": 1000,
+      "trees": 537,
+      "val_loss": 0.6541,
+      "val_accuracy": 0.6142,
+      "val_accuracy_plain": 0.6458,
+      "val_auc": 0.6577,
+      "leaves_per_tree": 3.2961,
+      "mean_abs_leaf": 0.0028
+    },
+    {
+      "depth": 2,
+      "gamma": 10,
+      "lam": 0,
+      "trees": 166,
+      "val_loss": 0.6535,
+      "val_accuracy": 0.6193,
+      "val_accuracy_plain": 0.6589,
+      "val_auc": 0.6617,
+      "leaves_per_tree": 3.9277,
+      "mean_abs_leaf": 0.0144
+    },
+    {
+      "depth": 2,
+      "gamma": 10,
+      "lam": 1,
+      "trees": 168,
+      "val_loss": 0.6532,
+      "val_accuracy": 0.6176,
+      "val_accuracy_plain": 0.6571,
+      "val_auc": 0.662,
+      "leaves_per_tree": 3.9345,
+      "mean_abs_leaf": 0.0131
+    },
+    {
+      "depth": 2,
+      "gamma": 10,
+      "lam": 10,
+      "trees": 164,
+      "val_loss": 0.6537,
+      "val_accuracy": 0.6163,
+      "val_accuracy_plain": 0.6568,
+      "val_auc": 0.6607,
+      "leaves_per_tree": 3.939,
+      "mean_abs_leaf": 0.011
+    },
+    {
+      "depth": 2,
+      "gamma": 10,
+      "lam": 100,
+      "trees": 153,
+      "val_loss": 0.6553,
+      "val_accuracy": 0.6134,
+      "val_accuracy_plain": 0.6541,
+      "val_auc": 0.6583,
+      "leaves_per_tree": 3.8824,
+      "mean_abs_leaf": 0.0078
+    },
+    {
+      "depth": 2,
+      "gamma": 10,
+      "lam": 1000,
+      "trees": 173,
+      "val_loss": 0.6574,
+      "val_accuracy": 0.6102,
+      "val_accuracy_plain": 0.6556,
+      "val_auc": 0.6534,
+      "leaves_per_tree": 3.3353,
+      "mean_abs_leaf": 0.0044
+    },
+    {
+      "depth": 2,
+      "gamma": 30,
+      "lam": 0,
+      "trees": 68,
+      "val_loss": 0.6587,
+      "val_accuracy": 0.6135,
+      "val_accuracy_plain": 0.6714,
+      "val_auc": 0.6559,
+      "leaves_per_tree": 3.6029,
+      "mean_abs_leaf": 0.0123
+    },
+    {
+      "depth": 2,
+      "gamma": 30,
+      "lam": 1,
+      "trees": 67,
+      "val_loss": 0.6589,
+      "val_accuracy": 0.6109,
+      "val_accuracy_plain": 0.6691,
+      "val_auc": 0.6555,
+      "leaves_per_tree": 3.6269,
+      "mean_abs_leaf": 0.0122
+    },
+    {
+      "depth": 2,
+      "gamma": 30,
+      "lam": 10,
+      "trees": 66,
+      "val_loss": 0.6596,
+      "val_accuracy": 0.611,
+      "val_accuracy_plain": 0.6694,
+      "val_auc": 0.6537,
+      "leaves_per_tree": 3.5758,
+      "mean_abs_leaf": 0.0113
+    },
+    {
+      "depth": 2,
+      "gamma": 30,
+      "lam": 100,
+      "trees": 63,
+      "val_loss": 0.6604,
+      "val_accuracy": 0.608,
+      "val_accuracy_plain": 0.6664,
+      "val_auc": 0.6524,
+      "leaves_per_tree": 3.5397,
+      "mean_abs_leaf": 0.0097
+    },
+    {
+      "depth": 2,
+      "gamma": 30,
+      "lam": 1000,
+      "trees": 249,
+      "val_loss": 0.6631,
+      "val_accuracy": 0.6063,
+      "val_accuracy_plain": 0.6637,
+      "val_auc": 0.6482,
+      "leaves_per_tree": 1.6867,
+      "mean_abs_leaf": 0.0036
+    },
+    {
+      "depth": 2,
+      "gamma": 100,
+      "lam": 0,
+      "trees": 79,
+      "val_loss": 0.6686,
+      "val_accuracy": 0.6071,
+      "val_accuracy_plain": 0.6705,
+      "val_auc": 0.6438,
+      "leaves_per_tree": 1.6709,
+      "mean_abs_leaf": 0.0078
+    },
+    {
+      "depth": 2,
+      "gamma": 100,
+      "lam": 1,
+      "trees": 73,
+      "val_loss": 0.6686,
+      "val_accuracy": 0.6071,
+      "val_accuracy_plain": 0.6705,
+      "val_auc": 0.6438,
+      "leaves_per_tree": 1.726,
+      "mean_abs_leaf": 0.0081
+    },
+    {
+      "depth": 2,
+      "gamma": 100,
+      "lam": 10,
+      "trees": 66,
+      "val_loss": 0.6687,
+      "val_accuracy": 0.6071,
+      "val_accuracy_plain": 0.6705,
+      "val_auc": 0.6429,
+      "leaves_per_tree": 1.803,
+      "mean_abs_leaf": 0.0086
+    },
+    {
+      "depth": 2,
+      "gamma": 100,
+      "lam": 100,
+      "trees": 123,
+      "val_loss": 0.6694,
+      "val_accuracy": 0.6051,
+      "val_accuracy_plain": 0.6694,
+      "val_auc": 0.6418,
+      "leaves_per_tree": 1.4309,
+      "mean_abs_leaf": 0.0054
+    },
+    {
+      "depth": 2,
+      "gamma": 100,
+      "lam": 1000,
+      "trees": 177,
+      "val_loss": 0.6739,
+      "val_accuracy": 0.5986,
+      "val_accuracy_plain": 0.6607,
+      "val_auc": 0.6339,
+      "leaves_per_tree": 1.2373,
+      "mean_abs_leaf": 0.0029
+    },
+    {
+      "depth": 6,
+      "gamma": 0,
+      "lam": 0,
+      "trees": 42,
+      "val_loss": 0.6594,
+      "val_accuracy": 0.5955,
+      "val_accuracy_plain": 0.6699,
+      "val_auc": 0.6457,
+      "leaves_per_tree": 56.6667,
+      "mean_abs_leaf": 0.0516
+    },
+    {
+      "depth": 6,
+      "gamma": 0,
+      "lam": 1,
+      "trees": 44,
+      "val_loss": 0.6587,
+      "val_accuracy": 0.6033,
+      "val_accuracy_plain": 0.6702,
+      "val_auc": 0.6483,
+      "leaves_per_tree": 52.75,
+      "mean_abs_leaf": 0.0385
+    },
+    {
+      "depth": 6,
+      "gamma": 0,
+      "lam": 10,
+      "trees": 59,
+      "val_loss": 0.6565,
+      "val_accuracy": 0.6099,
+      "val_accuracy_plain": 0.6685,
+      "val_auc": 0.6532,
+      "leaves_per_tree": 55.339,
+      "mean_abs_leaf": 0.0206
+    },
+    {
+      "depth": 6,
+      "gamma": 0,
+      "lam": 100,
+      "trees": 70,
+      "val_loss": 0.653,
+      "val_accuracy": 0.6106,
+      "val_accuracy_plain": 0.6562,
+      "val_auc": 0.6585,
+      "leaves_per_tree": 59.4286,
+      "mean_abs_leaf": 0.0067
+    },
+    {
+      "depth": 6,
+      "gamma": 0,
+      "lam": 1000,
+      "trees": 153,
+      "val_loss": 0.6547,
+      "val_accuracy": 0.6203,
+      "val_accuracy_plain": 0.6509,
+      "val_auc": 0.6552,
+      "leaves_per_tree": 59.6863,
+      "mean_abs_leaf": 0.0013
+    },
+    {
+      "depth": 6,
+      "gamma": 1,
+      "lam": 0,
+      "trees": 47,
+      "val_loss": 0.6588,
+      "val_accuracy": 0.5962,
+      "val_accuracy_plain": 0.6673,
+      "val_auc": 0.6483,
+      "leaves_per_tree": 50.0213,
+      "mean_abs_leaf": 0.048
+    },
+    {
+      "depth": 6,
+      "gamma": 1,
+      "lam": 1,
+      "trees": 45,
+      "val_loss": 0.6584,
+      "val_accuracy": 0.5998,
+      "val_accuracy_plain": 0.6646,
+      "val_auc": 0.6485,
+      "leaves_per_tree": 52.3556,
+      "mean_abs_leaf": 0.0386
+    },
+    {
+      "depth": 6,
+      "gamma": 1,
+      "lam": 10,
+      "trees": 40,
+      "val_loss": 0.6569,
+      "val_accuracy": 0.603,
+      "val_accuracy_plain": 0.6688,
+      "val_auc": 0.6511,
+      "leaves_per_tree": 59.8,
+      "mean_abs_leaf": 0.0213
+    },
+    {
+      "depth": 6,
+      "gamma": 1,
+      "lam": 100,
+      "trees": 63,
+      "val_loss": 0.6534,
+      "val_accuracy": 0.6066,
+      "val_accuracy_plain": 0.6527,
+      "val_auc": 0.6581,
+      "leaves_per_tree": 52.3175,
+      "mean_abs_leaf": 0.0073
+    },
+    {
+      "depth": 6,
+      "gamma": 1,
+      "lam": 1000,
+      "trees": 162,
+      "val_loss": 0.6548,
+      "val_accuracy": 0.6103,
+      "val_accuracy_plain": 0.6452,
+      "val_auc": 0.6548,
+      "leaves_per_tree": 29.9074,
+      "mean_abs_leaf": 0.002
+    },
+    {
+      "depth": 6,
+      "gamma": 3,
+      "lam": 0,
+      "trees": 44,
+      "val_loss": 0.6587,
+      "val_accuracy": 0.5948,
+      "val_accuracy_plain": 0.6661,
+      "val_auc": 0.6474,
+      "leaves_per_tree": 50.25,
+      "mean_abs_leaf": 0.048
+    },
+    {
+      "depth": 6,
+      "gamma": 3,
+      "lam": 1,
+      "trees": 44,
+      "val_loss": 0.6581,
+      "val_accuracy": 0.6033,
+      "val_accuracy_plain": 0.6702,
+      "val_auc": 0.6485,
+      "leaves_per_tree": 52.0909,
+      "mean_abs_leaf": 0.039
+    },
+    {
+      "depth": 6,
+      "gamma": 3,
+      "lam": 10,
+      "trees": 53,
+      "val_loss": 0.6568,
+      "val_accuracy": 0.6037,
+      "val_accuracy_plain": 0.667,
+      "val_auc": 0.6511,
+      "leaves_per_tree": 53.8302,
+      "mean_abs_leaf": 0.0214
+    },
+    {
+      "depth": 6,
+      "gamma": 3,
+      "lam": 100,
+      "trees": 74,
+      "val_loss": 0.6528,
+      "val_accuracy": 0.6122,
+      "val_accuracy_plain": 0.655,
+      "val_auc": 0.6587,
+      "leaves_per_tree": 40.3378,
+      "mean_abs_leaf": 0.008
+    },
+    {
+      "depth": 6,
+      "gamma": 3,
+      "lam": 1000,
+      "trees": 155,
+      "val_loss": 0.6544,
+      "val_accuracy": 0.6158,
+      "val_accuracy_plain": 0.6446,
+      "val_auc": 0.6559,
+      "leaves_per_tree": 16.729,
+      "mean_abs_leaf": 0.0026
+    },
+    {
+      "depth": 6,
+      "gamma": 10,
+      "lam": 0,
+      "trees": 42,
+      "val_loss": 0.6578,
+      "val_accuracy": 0.6004,
+      "val_accuracy_plain": 0.6655,
+      "val_auc": 0.6493,
+      "leaves_per_tree": 45.3095,
+      "mean_abs_leaf": 0.0464
+    },
+    {
+      "depth": 6,
+      "gamma": 10,
+      "lam": 1,
+      "trees": 48,
+      "val_loss": 0.6568,
+      "val_accuracy": 0.6043,
+      "val_accuracy_plain": 0.6652,
+      "val_auc": 0.6509,
+      "leaves_per_tree": 43.5417,
+      "mean_abs_leaf": 0.0373
+    },
+    {
+      "depth": 6,
+      "gamma": 10,
+      "lam": 10,
+      "trees": 57,
+      "val_loss": 0.6559,
+      "val_accuracy": 0.613,
+      "val_accuracy_plain": 0.664,
+      "val_auc": 0.6538,
+      "leaves_per_tree": 34.8772,
+      "mean_abs_leaf": 0.0212
+    },
+    {
+      "depth": 6,
+      "gamma": 10,
+      "lam": 100,
+      "trees": 66,
+      "val_loss": 0.6528,
+      "val_accuracy": 0.612,
+      "val_accuracy_plain": 0.6422,
+      "val_auc": 0.6592,
+      "leaves_per_tree": 18.1667,
+      "mean_abs_leaf": 0.0092
+    },
+    {
+      "depth": 6,
+      "gamma": 10,
+      "lam": 1000,
+      "trees": 102,
+      "val_loss": 0.6571,
+      "val_accuracy": 0.6058,
+      "val_accuracy_plain": 0.6437,
+      "val_auc": 0.6535,
+      "leaves_per_tree": 7.1176,
+      "mean_abs_leaf": 0.004
+    },
+    {
+      "depth": 6,
+      "gamma": 30,
+      "lam": 0,
+      "trees": 39,
+      "val_loss": 0.6558,
+      "val_accuracy": 0.6065,
+      "val_accuracy_plain": 0.6449,
+      "val_auc": 0.6582,
+      "leaves_per_tree": 10.2564,
+      "mean_abs_leaf": 0.022
+    },
+    {
+      "depth": 6,
+      "gamma": 30,
+      "lam": 1,
+      "trees": 37,
+      "val_loss": 0.6565,
+      "val_accuracy": 0.6068,
+      "val_accuracy_plain": 0.6443,
+      "val_auc": 0.6565,
+      "leaves_per_tree": 10.4054,
+      "mean_abs_leaf": 0.0207
+    },
+    {
+      "depth": 6,
+      "gamma": 30,
+      "lam": 10,
+      "trees": 40,
+      "val_loss": 0.6563,
+      "val_accuracy": 0.6113,
+      "val_accuracy_plain": 0.644,
+      "val_auc": 0.6575,
+      "leaves_per_tree": 8.775,
+      "mean_abs_leaf": 0.0159
+    },
+    {
+      "depth": 6,
+      "gamma": 30,
+      "lam": 100,
+      "trees": 44,
+      "val_loss": 0.6582,
+      "val_accuracy": 0.615,
+      "val_accuracy_plain": 0.6452,
+      "val_auc": 0.6555,
+      "leaves_per_tree": 6.7273,
+      "mean_abs_leaf": 0.0107
+    },
+    {
+      "depth": 6,
+      "gamma": 30,
+      "lam": 1000,
+      "trees": 296,
+      "val_loss": 0.6626,
+      "val_accuracy": 0.608,
+      "val_accuracy_plain": 0.6625,
+      "val_auc": 0.6493,
+      "leaves_per_tree": 1.6385,
+      "mean_abs_leaf": 0.0032
+    },
+    {
+      "depth": 6,
+      "gamma": 100,
+      "lam": 0,
+      "trees": 108,
+      "val_loss": 0.6684,
+      "val_accuracy": 0.6087,
+      "val_accuracy_plain": 0.6685,
+      "val_auc": 0.6479,
+      "leaves_per_tree": 1.5278,
+      "mean_abs_leaf": 0.007
+    },
+    {
+      "depth": 6,
+      "gamma": 100,
+      "lam": 1,
+      "trees": 62,
+      "val_loss": 0.6684,
+      "val_accuracy": 0.6087,
+      "val_accuracy_plain": 0.6685,
+      "val_auc": 0.6478,
+      "leaves_per_tree": 1.9194,
+      "mean_abs_leaf": 0.0097
+    },
+    {
+      "depth": 6,
+      "gamma": 100,
+      "lam": 10,
+      "trees": 49,
+      "val_loss": 0.6687,
+      "val_accuracy": 0.6062,
+      "val_accuracy_plain": 0.6682,
+      "val_auc": 0.6452,
+      "leaves_per_tree": 2.1429,
+      "mean_abs_leaf": 0.0106
+    },
+    {
+      "depth": 6,
+      "gamma": 100,
+      "lam": 100,
+      "trees": 133,
+      "val_loss": 0.6689,
+      "val_accuracy": 0.6093,
+      "val_accuracy_plain": 0.6676,
+      "val_auc": 0.6418,
+      "leaves_per_tree": 1.4286,
+      "mean_abs_leaf": 0.0055
+    },
+    {
+      "depth": 6,
+      "gamma": 100,
+      "lam": 1000,
+      "trees": 177,
+      "val_loss": 0.6739,
+      "val_accuracy": 0.5986,
+      "val_accuracy_plain": 0.6607,
+      "val_auc": 0.6339,
+      "leaves_per_tree": 1.2373,
+      "mean_abs_leaf": 0.0029
+    }
+  ],
+  "chosen": {
+    "learning_rate": 0.05,
+    "depth": 2,
+    "depth_before_penalties": 2,
+    "gamma": 0.0,
+    "lambda": 0.0,
+    "trees": 269,
+    "val_loss": 0.6518,
+    "val_accuracy": 0.6165,
+    "val_auc": 0.663
+  },
+  "test_stopped_early": {
+    "accuracy": 0.6481,
+    "balanced accuracy": 0.6095,
+    "AUC": 0.6485
+  },
+  "test_final": {
+    "accuracy": 0.6523,
+    "balanced accuracy": 0.6087,
+    "AUC": 0.6515
+  },
+  "xgb_minus": {
+    "gradient boosting": [
+      0.0038,
+      -0.0005,
+      0.0081
+    ],
+    "AdaBoost, stumps": [
+      0.0063,
+      0.0008,
+      0.0122
+    ]
+  },
+  "confusion_tn_fp_fn_tp": {
+    "XGBoost": [
+      3929,
+      1860,
+      621,
+      725
+    ],
+    "gradient boosting": [
+      3971,
+      1818,
+      639,
+      707
+    ]
+  },
+  "importance": {
+    "share of gain": {
+      "regularity": 0.2888,
+      "commute_km": 0.1737,
+      "home_share": 0.088,
+      "habit_surprise_30_44": 0.0618,
+      "cells_per_day": 0.058,
+      "moving_share": 0.0481,
+      "night_share": 0.0442,
+      "records_per_day": 0.0376,
+      "midday_away": 0.0256,
+      "entropy": 0.0197,
+      "step_km": 0.0171,
+      "kind: mid-range movers": 0.0171,
+      "extent_km": 0.0169,
+      "top2_share": 0.0168,
+      "span_h": 0.015,
+      "weekend_away_ratio": 0.0148,
+      "morning_away": 0.0146,
+      "daytime_places_log": 0.0126,
+      "evening_away": 0.0092,
+      "rg_km": 0.0072,
+      "days_share": 0.006,
+      "home_places_log": 0.0028,
+      "n_anchors": 0.0016,
+      "daytime place: peak 18:00": 0.0012,
+      "kind: regular commuters": 0.0009,
+      "kind: weekend movers": 0.0004,
+      "kind: local regulars": 0.0,
+      "kind: far roamers": 0.0,
+      "daytime place: peak 08:00": 0.0,
+      "kind: homebodies": 0.0,
+      "daytime place: peak 12:00": 0.0,
+      "daytime place: peak 17:00": 0.0,
+      "daytime place: peak 20:00": 0.0,
+      "daytime place: quiet cell": 0.0
+    },
+    "splits": {
+      "regularity": 62,
+      "commute_km": 87,
+      "home_share": 60,
+      "habit_surprise_30_44": 72,
+      "cells_per_day": 63,
+      "moving_share": 50,
+      "night_share": 54,
+      "records_per_day": 54,
+      "midday_away": 36,
+      "entropy": 25,
+      "step_km": 15,
+      "kind: mid-range movers": 17,
+      "extent_km": 31,
+      "top2_share": 25,
+      "span_h": 35,
+      "weekend_away_ratio": 25,
+      "morning_away": 18,
+      "daytime_places_log": 23,
+      "evening_away": 14,
+      "rg_km": 10,
+      "days_share": 13,
+      "home_places_log": 8,
+      "n_anchors": 5,
+      "daytime place: peak 18:00": 2,
+      "kind: regular commuters": 2,
+      "kind: weekend movers": 1,
+      "kind: local regulars": 0,
+      "kind: far roamers": 0,
+      "daytime place: peak 08:00": 0,
+      "kind: homebodies": 0,
+      "daytime place: peak 12:00": 0,
+      "daytime place: peak 17:00": 0,
+      "daytime place: peak 20:00": 0,
+      "daytime place: quiet cell": 0
+    },
+    "mean push on the score": {
+      "regularity": 0.2303999960422516,
+      "commute_km": 0.2554999887943268,
+      "home_share": 0.07329999655485153,
+      "habit_surprise_30_44": 0.09220000356435776,
+      "cells_per_day": 0.0731000006198883,
+      "moving_share": 0.07249999791383743,
+      "night_share": 0.05820000171661377,
+      "records_per_day": 0.05550000071525574,
+      "midday_away": 0.03720000013709068,
+      "entropy": 0.016899999231100082,
+      "step_km": 0.032099999487400055,
+      "kind: mid-range movers": 0.047600001096725464,
+      "extent_km": 0.03779999911785126,
+      "top2_share": 0.012400000356137753,
+      "span_h": 0.021700000390410423,
+      "weekend_away_ratio": 0.01600000075995922,
+      "morning_away": 0.012799999676644802,
+      "daytime_places_log": 0.01209999993443489,
+      "evening_away": 0.016599999740719795,
+      "rg_km": 0.007499999832361937,
+      "days_share": 0.007300000172108412,
+      "home_places_log": 0.012500000186264515,
+      "n_anchors": 0.0006000000284984708,
+      "daytime place: peak 18:00": 0.0017999999690800905,
+      "kind: regular commuters": 0.003000000026077032,
+      "kind: weekend movers": 0.0010000000474974513,
+      "kind: local regulars": 0.0,
+      "kind: far roamers": 0.0,
+      "daytime place: peak 08:00": 0.0,
+      "kind: homebodies": 0.0,
+      "daytime place: peak 12:00": 0.0,
+      "daytime place: peak 17:00": 0.0,
+      "daytime place: peak 20:00": 0.0,
+      "daytime place: quiet cell": 0.0
+    }
+  },
+  "features_used": 26,
+  "naive_bayes": {
+    "grid": [
+      {
+        "bins": 3,
+        "alpha": 0.1,
+        "val_loss": 0.8539,
+        "val_auc": 0.6087,
+        "val_accuracy": 0.5858
+      },
+      {
+        "bins": 3,
+        "alpha": 1.0,
+        "val_loss": 0.8536,
+        "val_auc": 0.6087,
+        "val_accuracy": 0.5862
+      },
+      {
+        "bins": 3,
+        "alpha": 10.0,
+        "val_loss": 0.8506,
+        "val_auc": 0.6086,
+        "val_accuracy": 0.5873
+      },
+      {
+        "bins": 3,
+        "alpha": 100.0,
+        "val_loss": 0.8328,
+        "val_auc": 0.6071,
+        "val_accuracy": 0.5912
+      },
+      {
+        "bins": 5,
+        "alpha": 0.1,
+        "val_loss": 0.8855,
+        "val_auc": 0.6138,
+        "val_accuracy": 0.5796
+      },
+      {
+        "bins": 5,
+        "alpha": 1.0,
+        "val_loss": 0.8848,
+        "val_auc": 0.6138,
+        "val_accuracy": 0.5803
+      },
+      {
+        "bins": 5,
+        "alpha": 10.0,
+        "val_loss": 0.8791,
+        "val_auc": 0.6139,
+        "val_accuracy": 0.5798
+      },
+      {
+        "bins": 5,
+        "alpha": 100.0,
+        "val_loss": 0.8987,
+        "val_auc": 0.6143,
+        "val_accuracy": 0.5853
+      },
+      {
+        "bins": 8,
+        "alpha": 0.1,
+        "val_loss": 0.8983,
+        "val_auc": 0.6189,
+        "val_accuracy": 0.5907
+      },
+      {
+        "bins": 8,
+        "alpha": 1.0,
+        "val_loss": 0.8973,
+        "val_auc": 0.6189,
+        "val_accuracy": 0.59
+      },
+      {
+        "bins": 8,
+        "alpha": 10.0,
+        "val_loss": 0.8902,
+        "val_auc": 0.6189,
+        "val_accuracy": 0.5943
+      },
+      {
+        "bins": 8,
+        "alpha": 100.0,
+        "val_loss": 1.0699,
+        "val_auc": 0.6178,
+        "val_accuracy": 0.5551
+      }
+    ],
+    "chosen_bins": 8,
+    "chosen_alpha": 0.1,
+    "gaussian_val_auc": 0.5992
+  },
+  "logistic": {
+    "grid": [
+      {
+        "C": 0.0003,
+        "val_loss": 0.6719,
+        "val_auc": 0.6202,
+        "val_accuracy": 0.5903
+      },
+      {
+        "C": 0.001,
+        "val_loss": 0.669,
+        "val_auc": 0.6232,
+        "val_accuracy": 0.5915
+      },
+      {
+        "C": 0.003,
+        "val_loss": 0.6682,
+        "val_auc": 0.6243,
+        "val_accuracy": 0.5963
+      },
+      {
+        "C": 0.01,
+        "val_loss": 0.6684,
+        "val_auc": 0.624,
+        "val_accuracy": 0.5984
+      },
+      {
+        "C": 0.03,
+        "val_loss": 0.6688,
+        "val_auc": 0.6237,
+        "val_accuracy": 0.6007
+      },
+      {
+        "C": 0.1,
+        "val_loss": 0.669,
+        "val_auc": 0.6234,
+        "val_accuracy": 0.5999
+      },
+      {
+        "C": 1.0,
+        "val_loss": 0.6691,
+        "val_auc": 0.6233,
+        "val_accuracy": 0.5965
+      },
+      {
+        "C": 10.0,
+        "val_loss": 0.6691,
+        "val_auc": 0.6233,
+        "val_accuracy": 0.5963
+      }
+    ],
+    "chosen_C": 0.003,
+    "largest_weights": {
+      "regularity": 0.2296,
+      "cells_per_day": -0.2176,
+      "midday_away": 0.2164,
+      "night_share": 0.123,
+      "habit_surprise_30_44": -0.1,
+      "moving_share": -0.0955,
+      "extent_km": -0.0828,
+      "kind: regular commuters": 0.0706
+    }
+  },
+  "all_models": {
+    "Naive Bayes": {
+      "accuracy": 0.5879,
+      "balanced accuracy": 0.5907,
+      "AUC": 0.6226,
+      "AUC low": 0.606,
+      "AUC high": 0.6388,
+      "breaks found in the top 20%": 0.3239,
+      "best minus this": 0.029,
+      "diff low": 0.0167,
+      "diff high": 0.0411,
+      "tn": 3394.0,
+      "fp": 2395.0,
+      "fn": 545.0,
+      "tp": 801.0
+    },
+    "Decision tree (tuned)": {
+      "accuracy": 0.583,
+      "balanced accuracy": 0.5939,
+      "AUC": 0.629,
+      "AUC low": 0.6122,
+      "AUC high": 0.6465,
+      "breaks found in the top 20%": 0.3195,
+      "best minus this": 0.0225,
+      "diff low": 0.0112,
+      "diff high": 0.0335,
+      "tn": 3337.0,
+      "fp": 2452.0,
+      "fn": 523.0,
+      "tp": 823.0
+    },
+    "Logistic regression": {
+      "accuracy": 0.6324,
+      "balanced accuracy": 0.5984,
+      "AUC": 0.6259,
+      "AUC low": 0.609,
+      "AUC high": 0.6428,
+      "breaks found in the top 20%": 0.3432,
+      "best minus this": 0.0256,
+      "diff low": 0.0149,
+      "diff high": 0.0354,
+      "tn": 3780.0,
+      "fp": 2009.0,
+      "fn": 614.0,
+      "tp": 732.0
+    },
+    "AdaBoost": {
+      "accuracy": 0.6453,
+      "balanced accuracy": 0.6015,
+      "AUC": 0.6453,
+      "AUC low": 0.6284,
+      "AUC high": 0.6609,
+      "breaks found in the top 20%": 0.3336,
+      "best minus this": 0.0063,
+      "diff low": 0.0008,
+      "diff high": 0.0122,
+      "tn": 3889.0,
+      "fp": 1900.0,
+      "fn": 631.0,
+      "tp": 715.0
+    },
+    "Gradient boosting": {
+      "accuracy": 0.6556,
+      "balanced accuracy": 0.6056,
+      "AUC": 0.6478,
+      "AUC low": 0.6309,
+      "AUC high": 0.6647,
+      "breaks found in the top 20%": 0.3351,
+      "best minus this": 0.0038,
+      "diff low": -0.0005,
+      "diff high": 0.0081,
+      "tn": 3971.0,
+      "fp": 1818.0,
+      "fn": 639.0,
+      "tp": 707.0
+    },
+    "XGBoost": {
+      "accuracy": 0.6523,
+      "balanced accuracy": 0.6087,
+      "AUC": 0.6515,
+      "AUC low": 0.6351,
+      "AUC high": 0.6678,
+      "breaks found in the top 20%": 0.3343,
+      "best minus this": 0.0,
+      "diff low": 0.0,
+      "diff high": 0.0,
+      "tn": 3929.0,
+      "fp": 1860.0,
+      "fn": 621.0,
+      "tp": 725.0
+    },
+    "reference: regularity alone": {
+      "accuracy": 0.734,
+      "balanced accuracy": 0.5724,
+      "AUC": 0.6014,
+      "AUC low": 0.5843,
+      "AUC high": 0.6187,
+      "breaks found in the top 20%": 0.3195,
+      "best minus this": 0.0502,
+      "diff low": 0.0357,
+      "diff high": 0.064,
+      "tn": 4816.0,
+      "fp": 973.0,
+      "fn": 925.0,
+      "tp": 421.0
+    },
+    "reference: TabICLv2 (pretrained)": {
+      "accuracy": 0.6803,
+      "balanced accuracy": 0.6148,
+      "AUC": 0.6619,
+      "AUC low": 0.6457,
+      "AUC high": 0.6777,
+      "breaks found in the top 20%": 0.3499,
+      "best minus this": -0.0103,
+      "diff low": -0.0179,
+      "diff high": -0.0033,
+      "tn": 4168.0,
+      "fp": 1621.0,
+      "fn": 660.0,
+      "tp": 686.0
+    },
+    "reference: TabPFN-3.5 (pretrained)": {
+      "accuracy": 0.639,
+      "balanced accuracy": 0.621,
+      "AUC": 0.6645,
+      "AUC low": 0.6485,
+      "AUC high": 0.6804,
+      "breaks found in the top 20%": 0.3507,
+      "best minus this": -0.013,
+      "diff low": -0.0198,
+      "diff high": -0.0062,
+      "tn": 3762.0,
+      "fp": 2027.0,
+      "fn": 549.0,
+      "tp": 797.0
+    }
+  },
+  "best_of_six": "XGBoost",
+  "one_day_in": {
+    "accuracy": 0.6968,
+    "balanced accuracy": 0.6644,
+    "AUC": 0.7273,
+    "gain": [
+      0.0757,
+      0.0627,
+      0.0885
+    ],
+    "top20": 0.4257
+  },
+  "auc_by_fifth": {
+    "AdaBoost": {
+      "least regular": 0.5893,
+      "2nd": 0.5877,
+      "3rd": 0.6509,
+      "4th": 0.6053,
+      "most regular": 0.5796
+    },
+    "gradient boosting": {
+      "least regular": 0.589,
+      "2nd": 0.5763,
+      "3rd": 0.6658,
+      "4th": 0.6098,
+      "most regular": 0.5875
+    },
+    "XGBoost": {
+      "least regular": 0.5992,
+      "2nd": 0.5781,
+      "3rd": 0.6676,
+      "4th": 0.614,
+      "most regular": 0.588
+    },
+    "XGBoost, one day in": {
+      "least regular": 0.7157,
+      "2nd": 0.6756,
+      "3rd": 0.6907,
+      "4th": 0.7207,
+      "most regular": 0.7064
+    }
+  },
+  "risk": {
+    "dev_oof_auc": 0.6577,
+    "dev_oof_auc_one_day_in": 0.7259,
+    "calibration_test": [
+      {
+        "predicted": 0.0795,
+        "broke": 0.0756
+      },
+      {
+        "predicted": 0.1064,
+        "broke": 0.1024
+      },
+      {
+        "predicted": 0.126,
+        "broke": 0.1232
+      },
+      {
+        "predicted": 0.1433,
+        "broke": 0.1403
+      },
+      {
+        "predicted": 0.1591,
+        "broke": 0.1779
+      },
+      {
+        "predicted": 0.1762,
+        "broke": 0.1641
+      },
+      {
+        "predicted": 0.1958,
+        "broke": 0.2146
+      },
+      {
+        "predicted": 0.2259,
+        "broke": 0.2577
+      },
+      {
+        "predicted": 0.2841,
+        "broke": 0.2707
+      },
+      {
+        "predicted": 0.3741,
+        "broke": 0.3599
+      }
+    ]
+  }
+}
