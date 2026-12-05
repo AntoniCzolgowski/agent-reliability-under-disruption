@@ -267,9 +267,10 @@ def by_days(k):
     two = LinearRegression().fit(E.loc[e_dev, ["habit", f"fresh_{k}"]], E.week[e_dev])
     g1 = GradientBoostingRegressor(n_estimators=RN, learning_rate=RLR, max_depth=RD, random_state=SEED).fit(E.loc[e_dev, ck], E.week[e_dev])
     g2 = GradientBoostingRegressor(n_estimators=RN, learning_rate=RLR, max_depth=RD, random_state=SEED).fit(E.loc[e_dev, cx].fillna(-1), E.week[e_dev])
+    med = E.loc[e_dev, cx].median(); lin2 = make_pipeline(StandardScaler(), Ridge(alpha=1)).fit(E.loc[e_dev, cx].fillna(med), E.week[e_dev])
     row = {"fresh days": k, "habit alone": rmse(E.week[e_te], E.habit[e_te]), "straight line, habit and fresh days": rmse(E.week[e_te], two.predict(E.loc[e_te, ["habit", f"fresh_{k}"]])),
            "straight line with traits": rmse(E.week[e_te], lin.predict(E.loc[e_te, ck])), "boosted trees, same inputs": rmse(E.week[e_te], g1.predict(E.loc[e_te, ck])),
-           "boosted trees, plus days seen": rmse(E.week[e_te], g2.predict(E.loc[e_te, cx].fillna(-1)))}
+           "straight line, plus days seen": rmse(E.week[e_te], lin2.predict(E.loc[e_te, cx].fillna(med))), "boosted trees, plus days seen": rmse(E.week[e_te], g2.predict(E.loc[e_te, cx].fillna(-1)))}
     return row, g1, lin
 fits = Parallel(n_jobs=5)(delayed(by_days)(k) for k in [1, 2, 3, 5, 7]); rows_k = [f[0] for f in fits]
 g3, lin3 = fits[2][1], fits[2][2]; p_lin3, p_gb3 = lin3.predict(E.loc[e_te, cols3]), g3.predict(E.loc[e_te, cols3])
@@ -291,7 +292,8 @@ ax = axes[0]; ks = rk.index.to_numpy()
 ax.plot(ks, rk["habit alone"], color="#898781", lw=1.6, ls="--", label="habit alone, never updated")
 ax.plot(ks, rk["straight line with traits"], color=C[0], lw=2.2, marker="o", label="straight line (notebook 08)")
 ax.plot(ks, rk["boosted trees, same inputs"], color=C[1], lw=2.2, marker="o", label="boosted trees, same inputs")
-ax.plot(ks, rk["boosted trees, plus days seen"], color=C[3], lw=1.6, marker="o", ms=4, label="boosted trees, plus how many of those days were seen")
+ax.plot(ks, rk["straight line, plus days seen"], color=C[0], lw=1.4, ls=":", marker="o", ms=3, label="straight line, plus how many of those days were seen")
+ax.plot(ks, rk["boosted trees, plus days seen"], color=C[1], lw=1.4, ls=":", marker="o", ms=3, label="boosted trees, plus how many of those days were seen")
 ax.set(xlabel="fresh emergency days the agent has seen", ylabel="test RMSE (points of the day)", title="How well each update rule predicts the second emergency week"); ax.set_xticks(ks); ax.legend(frameon=False, fontsize=8.5)
 ax = axes[1]
 for (f_, c_), col in zip(curves.items(), [C[4], C[6], C[2]]): ax.plot(grid * 100, c_ * 100, color=col, lw=2.2, label=f"{f_} fifth (slope {slopes[f_]:.2f})")
