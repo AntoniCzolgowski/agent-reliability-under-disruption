@@ -152,14 +152,14 @@ ref = GradientBoostingClassifier(n_estimators=HAND, learning_rate=LR, max_depth=
 d_ref = ref.decision_function(Xte)
 print(f"{HAND} rounds by hand in {time.time() - t0:.0f} s | test AUC {roc_auc_score(yte, d_hand):.4f} against scikit-learn's {roc_auc_score(yte, d_ref):.4f}, "
       f"correlation of the two scores {np.corrcoef(d_hand, d_ref)[0, 1]:.6f}, largest difference {np.abs(d_hand - d_ref).max():.4f}")
-print(left.iloc[[0, 1, 2, 4, 9, 24, 49, 99, HAND - 1]].round(4).to_string(index=False))
+print(left.iloc[sorted({i for i in [0, 1, 2, 4, 9, 24, 49, 99] if i < HAND} | {HAND - 1})].round(4).to_string(index=False))
 names = np.asarray(X.columns)
 first = pd.DataFrame([{"round": r + 1, "first question": names[t.tree_.feature[0]], "threshold": round(float(t.tree_.threshold[0]), 3),
                        "leaf values": ", ".join(f"{v:+.2f}" for v in val[t.tree_.children_left == -1])} for r, (t, val) in enumerate(made[:6])])
 print(first.to_string(index=False))
 top5 = np.argsort(-d_hand)[: len(d_hand) // 20]; one = Xte.index[[i for i in top5 if yte.iloc[i] == 1][-1]]; x1 = Xte.loc[[one]].to_numpy()      # someone who broke, at the edge of the top 5%
 path = f0 + np.cumsum([LR * val[t.apply(x1)[0]] for t, val in made])
-print(f"one test person (uid {one}, broke {int(yte.loc[one])}): score {f0:+.3f} before any tree, {path[0]:+.3f} after 1, {path[9]:+.3f} after 10, {path[-1]:+.3f} after {HAND}")
+print(f"one test person (uid {one}, broke {int(yte.loc[one])}): score {f0:+.3f} before any tree, {path[0]:+.3f} after 1, {path[min(9, HAND - 1)]:+.3f} after {min(10, HAND)}, {path[-1]:+.3f} after {HAND}")
 pd.DataFrame({"round": np.arange(1, HAND + 1), "score": path}).to_csv(SAMPLE / "gb_one_person_sum.csv", index=False)
 
 # %%
