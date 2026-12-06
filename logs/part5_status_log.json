@@ -1,0 +1,164 @@
+{
+  "hypothesis": "written before the test was run: on the typhoon Saturday, trips to high-status areas fell less than trips of the same length, from the same home area, to areas of lower status (status protects). The opposite sign would mean the storm pushed people toward ordinary places",
+  "chosen_visits": 1644606,
+  "areas": 1000,
+  "status_correlations": {
+    "net attraction": 0.247,
+    "origins": 0.864,
+    "km to Nagoya Station": -0.3
+  },
+  "top_status": [
+    [
+      "Nagoya, Nagoya",
+      5.42
+    ],
+    [
+      "Hisaya-odori, Nagoya",
+      5.04
+    ],
+    [
+      "Kanayama, Nagoya",
+      4.12
+    ],
+    [
+      "Meitetsu Gifu, Gifu",
+      3.04
+    ],
+    [
+      "Imaike, Nagoya",
+      2.85
+    ],
+    [
+      "Jingū-mae, Nagoya",
+      2.79
+    ],
+    [
+      "Arakogawa-koen, Tobishima",
+      2.73
+    ],
+    [
+      "Otōbashi, Nagoya",
+      2.63
+    ],
+    [
+      "Nagoya, Nagoya",
+      2.62
+    ],
+    [
+      "Kintetsu-Yokkaichi, Yokkaichi",
+      2.51
+    ],
+    [
+      "Ena, Ena",
+      2.44
+    ],
+    [
+      "Minato Kuyakusho, Nagoya",
+      2.42
+    ],
+    [
+      "Shin-Toyohashi, Toyohashi",
+      2.42
+    ],
+    [
+      "Toyotashi, Toyota",
+      2.41
+    ],
+    [
+      "Komaki, Komaki",
+      2.35
+    ]
+  ],
+  "typhoon": {
+    "pairs": 56521,
+    "trips expected": 22152.85714285714,
+    "trips seen": 8308,
+    "status": 0.1094201469061575,
+    "status 2.5%": -0.052450165281426125,
+    "status 97.5%": 0.24289102001453924,
+    "size": -0.10098448041772023,
+    "size 2.5%": -0.31948019207206185,
+    "size 97.5%": 0.16431684923221818
+  },
+  "placebo_saturdays": [
+    0.0976,
+    0.1004,
+    -0.0317,
+    0.0196,
+    0.1322,
+    0.0188,
+    -0.0019
+  ],
+  "bands": {
+    "under 3 km": {
+      "pairs": 6476,
+      "status": 0.17123591009639355,
+      "trips change": -0.4034219915666558
+    },
+    "3 to 10 km": {
+      "pairs": 17955,
+      "status": 0.17520276453011638,
+      "trips change": -0.6547837114273637
+    },
+    "10 km or more": {
+      "pairs": 32090,
+      "status": 0.15530522324691567,
+      "trips change": -0.7934823323760769
+    }
+  },
+  "emergency": {
+    "pairs": 169920,
+    "trips expected": 308460.2745196324,
+    "trips seen": 239416,
+    "status": -0.01869779404065874,
+    "status 2.5%": -0.062139444060708024,
+    "status 97.5%": 0.031526877565078035
+  },
+  "who_went": {
+    "ordinary Saturdays": {
+      "trips": 22152.8571,
+      "share_to_top_tenth": 0.2786,
+      "median_km": 6.2338,
+      "start_hour": 11.2044
+    },
+    "typhoon Saturday": {
+      "trips": 9814.0,
+      "share_to_top_tenth": 0.2471,
+      "median_km": 4.0251,
+      "start_hour": 9.6218
+    }
+  },
+  "hi_trip_km": {
+    "ordinary": 7.472566178597228,
+    "typhoon": 5.911511388807434
+  },
+  "assistants": {
+    "gemma-4-31b": {
+      "model": "google/gemma-4-31B-it",
+      "runs": 3,
+      "complete rankings": 3,
+      "seconds": 141.0,
+      "rank agreement between orderings": 0.895,
+      "status rank vs data": 0.466,
+      "typhoon guess vs real (rank corr)": 0.49,
+      "mean guess": -0.503,
+      "mean absolute miss": 0.157
+    },
+    "qwen3.6-35b-a3b": {
+      "model": "Qwen/Qwen3.6-35B-A3B",
+      "runs": 3,
+      "complete rankings": 3,
+      "seconds": 674.0,
+      "rank agreement between orderings": 0.904,
+      "status rank vs data": 0.489,
+      "typhoon guess vs real (rank corr)": 0.168,
+      "mean guess": -0.717,
+      "mean absolute miss": 0.132
+    }
+  },
+  "data_predictors": {
+    "status vs real typhoon change (rank corr)": -0.336,
+    "km to Nagoya Station vs real typhoon change": -0.151,
+    "mean real change": -0.63
+  }
+}

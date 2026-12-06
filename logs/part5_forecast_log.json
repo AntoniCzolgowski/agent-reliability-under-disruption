@@ -1,0 +1,1235 @@
+{
+  "cells": 1000,
+  "share_of_visits": 0.287,
+  "busy_hot_cells": [
+    "Central Japan International Airport Station, Tokoname",
+    "Central Japan International Airport Station, Tokoname",
+    "Rink\u016b Tokoname Station, Tokoname",
+    "near Kamezaki Station (1.4 km), Takahama",
+    "near Owari Yokosuka Station (2.2 km), Tokai",
+    "near Kinj\u014d-fut\u014d Station (2.5 km), Tobishima",
+    "Toyotashi Station, Toyota",
+    "Taiko-dori Station, Nagoya",
+    "Nagoya Station, Nagoya",
+    "Kokusai Center (International Center) Station, Nagoya",
+    "Hisaya-odori Station, Nagoya"
+  ],
+  "ladder": {
+    "habit, all past days": {
+      "ordinary fortnight": 0.2247,
+      "emergency fortnight": 0.3789,
+      "emergency minus ordinary": 0.1542,
+      "bias, emergency": 0.2288,
+      "error, busy hot cells": 0.7179
+    },
+    "Chronos-2, told the kind of day": {
+      "ordinary fortnight": 0.229,
+      "emergency fortnight": 0.4736,
+      "emergency minus ordinary": 0.2446,
+      "bias, emergency": 0.2731,
+      "error, busy hot cells": 0.7153
+    },
+    "agents replaying their own days, mean of 20 runs": {
+      "ordinary fortnight": 0.2292,
+      "emergency fortnight": 0.3827,
+      "emergency minus ordinary": 0.1535,
+      "bias, emergency": 0.2297,
+      "error, busy hot cells": 0.721
+    },
+    "gradient boosting": {
+      "ordinary fortnight": 0.2313,
+      "emergency fortnight": 0.3482,
+      "emergency minus ordinary": 0.1168,
+      "bias, emergency": 0.1502,
+      "error, busy hot cells": 0.6446
+    },
+    "habit, last four weeks": {
+      "ordinary fortnight": 0.2322,
+      "emergency fortnight": 0.3874,
+      "emergency minus ordinary": 0.1552,
+      "bias, emergency": 0.2188,
+      "error, busy hot cells": 0.6978
+    },
+    "TabPFN-3.5": {
+      "ordinary fortnight": 0.2333,
+      "emergency fortnight": 0.352,
+      "emergency minus ordinary": 0.1187,
+      "bias, emergency": 0.1637,
+      "error, busy hot cells": 0.6558
+    },
+    "Chronos-2, series alone": {
+      "ordinary fortnight": 0.2483,
+      "emergency fortnight": 0.6524,
+      "emergency minus ordinary": 0.4041,
+      "bias, emergency": 0.3402,
+      "error, busy hot cells": 0.8162
+    },
+    "XGBoost": {
+      "ordinary fortnight": 0.2572,
+      "emergency fortnight": 0.3474,
+      "emergency minus ordinary": 0.0901,
+      "bias, emergency": 0.1469,
+      "error, busy hot cells": 0.54
+    },
+    "agents replaying their own days, one run": {
+      "ordinary fortnight": 0.2963,
+      "emergency fortnight": 0.4463,
+      "emergency minus ordinary": 0.1501,
+      "bias, emergency": 0.2276,
+      "error, busy hot cells": 0.6972
+    }
+  },
+  "repair": [
+    {
+      "test": "ordinary fortnight",
+      "told": 0,
+      "forecaster": "habit, all past days",
+      "correction": "none",
+      "error (WAPE)": 0.2247,
+      "bias": 0.0151,
+      "log error": 0.243
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 0,
+      "forecaster": "habit, last four weeks",
+      "correction": "none",
+      "error (WAPE)": 0.2322,
+      "bias": 0.0145,
+      "log error": 0.2516
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 0,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "none",
+      "error (WAPE)": 0.2963,
+      "bias": 0.0127,
+      "log error": 0.3164
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 0,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "none",
+      "error (WAPE)": 0.2292,
+      "bias": 0.0147,
+      "log error": 0.2479
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 0,
+      "forecaster": "gradient boosting",
+      "correction": "none",
+      "error (WAPE)": 0.2313,
+      "bias": -0.05,
+      "log error": 0.2517
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 0,
+      "forecaster": "XGBoost",
+      "correction": "none",
+      "error (WAPE)": 0.2572,
+      "bias": -0.0299,
+      "log error": 0.256
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 0,
+      "forecaster": "TabPFN-3.5",
+      "correction": "none",
+      "error (WAPE)": 0.2333,
+      "bias": -0.0502,
+      "log error": 0.2532
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 0,
+      "forecaster": "Chronos-2, told the kind of day",
+      "correction": "none",
+      "error (WAPE)": 0.229,
+      "bias": -0.0035,
+      "log error": 0.2488
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 0,
+      "forecaster": "Chronos-2, series alone",
+      "correction": "none",
+      "error (WAPE)": 0.2483,
+      "bias": 0.0118,
+      "log error": 0.2657
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "habit, all past days",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2229,
+      "bias": -0.0265,
+      "log error": 0.2424
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "habit, all past days",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2223,
+      "bias": -0.0271,
+      "log error": 0.2418
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "habit, last four weeks",
+      "correction": "city ratio",
+      "error (WAPE)": 0.23,
+      "bias": -0.0264,
+      "log error": 0.251
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "habit, last four weeks",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2294,
+      "bias": -0.0272,
+      "log error": 0.2504
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2926,
+      "bias": -0.0309,
+      "log error": 0.319
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2919,
+      "bias": -0.0321,
+      "log error": 0.3186
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2269,
+      "bias": -0.0224,
+      "log error": 0.2469
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2263,
+      "bias": -0.023,
+      "log error": 0.2462
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "gradient boosting",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2311,
+      "bias": -0.0435,
+      "log error": 0.2512
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "gradient boosting",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2298,
+      "bias": -0.0454,
+      "log error": 0.2503
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "XGBoost",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2574,
+      "bias": -0.0364,
+      "log error": 0.2566
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "XGBoost",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2389,
+      "bias": -0.0534,
+      "log error": 0.2545
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "TabPFN-3.5",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2331,
+      "bias": -0.0466,
+      "log error": 0.2529
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "TabPFN-3.5",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2323,
+      "bias": -0.0482,
+      "log error": 0.2521
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "Chronos-2, told the kind of day",
+      "correction": "reads the days",
+      "error (WAPE)": 0.23,
+      "bias": -0.0052,
+      "log error": 0.2506
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "Chronos-2, series alone",
+      "correction": "reads the days",
+      "error (WAPE)": 0.247,
+      "bias": 0.0018,
+      "log error": 0.265
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "habit, all past days",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2234,
+      "bias": 0.0006,
+      "log error": 0.2424
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "habit, all past days",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2217,
+      "bias": 0.0002,
+      "log error": 0.2409
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "habit, last four weeks",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2309,
+      "bias": 0.0006,
+      "log error": 0.251
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "habit, last four weeks",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2289,
+      "bias": 0.0,
+      "log error": 0.2495
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2945,
+      "bias": -0.0065,
+      "log error": 0.3175
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2936,
+      "bias": -0.0075,
+      "log error": 0.3169
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "city ratio",
+      "error (WAPE)": 0.228,
+      "bias": 0.0019,
+      "log error": 0.2472
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2264,
+      "bias": 0.0017,
+      "log error": 0.2457
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "gradient boosting",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2314,
+      "bias": -0.0169,
+      "log error": 0.2504
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "gradient boosting",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2281,
+      "bias": -0.0194,
+      "log error": 0.2483
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "XGBoost",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2572,
+      "bias": -0.016,
+      "log error": 0.2551
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "XGBoost",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2326,
+      "bias": -0.0332,
+      "log error": 0.2513
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "TabPFN-3.5",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2329,
+      "bias": -0.0209,
+      "log error": 0.2517
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "TabPFN-3.5",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2299,
+      "bias": -0.023,
+      "log error": 0.2494
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "Chronos-2, told the kind of day",
+      "correction": "reads the days",
+      "error (WAPE)": 0.2294,
+      "bias": -0.0068,
+      "log error": 0.2499
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "Chronos-2, series alone",
+      "correction": "reads the days",
+      "error (WAPE)": 0.2445,
+      "bias": -0.0026,
+      "log error": 0.2625
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "habit, all past days",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2235,
+      "bias": 0.0014,
+      "log error": 0.2424
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "habit, all past days",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2223,
+      "bias": 0.0011,
+      "log error": 0.2407
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "habit, last four weeks",
+      "correction": "city ratio",
+      "error (WAPE)": 0.231,
+      "bias": 0.0012,
+      "log error": 0.251
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "habit, last four weeks",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2297,
+      "bias": 0.0006,
+      "log error": 0.2495
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "city ratio",
+      "error (WAPE)": 0.295,
+      "bias": -0.0012,
+      "log error": 0.3172
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2945,
+      "bias": -0.0019,
+      "log error": 0.3169
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "city ratio",
+      "error (WAPE)": 0.228,
+      "bias": 0.0024,
+      "log error": 0.2473
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2272,
+      "bias": 0.0023,
+      "log error": 0.2456
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "gradient boosting",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2317,
+      "bias": -0.0118,
+      "log error": 0.2504
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "gradient boosting",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2285,
+      "bias": -0.0149,
+      "log error": 0.248
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "XGBoost",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2573,
+      "bias": -0.0128,
+      "log error": 0.255
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "XGBoost",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2336,
+      "bias": -0.0286,
+      "log error": 0.2512
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "TabPFN-3.5",
+      "correction": "city ratio",
+      "error (WAPE)": 0.2329,
+      "bias": -0.0201,
+      "log error": 0.2517
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "TabPFN-3.5",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2298,
+      "bias": -0.0228,
+      "log error": 0.2492
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "Chronos-2, told the kind of day",
+      "correction": "reads the days",
+      "error (WAPE)": 0.2289,
+      "bias": -0.0003,
+      "log error": 0.2482
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "Chronos-2, series alone",
+      "correction": "reads the days",
+      "error (WAPE)": 0.2438,
+      "bias": 0.0011,
+      "log error": 0.2615
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 0,
+      "forecaster": "habit, all past days",
+      "correction": "none",
+      "error (WAPE)": 0.3789,
+      "bias": 0.2288,
+      "log error": 0.3611
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 0,
+      "forecaster": "habit, last four weeks",
+      "correction": "none",
+      "error (WAPE)": 0.3874,
+      "bias": 0.2188,
+      "log error": 0.3686
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 0,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "none",
+      "error (WAPE)": 0.4463,
+      "bias": 0.2276,
+      "log error": 0.4185
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 0,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "none",
+      "error (WAPE)": 0.3827,
+      "bias": 0.2297,
+      "log error": 0.3635
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 0,
+      "forecaster": "gradient boosting",
+      "correction": "none",
+      "error (WAPE)": 0.3482,
+      "bias": 0.1502,
+      "log error": 0.3398
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 0,
+      "forecaster": "XGBoost",
+      "correction": "none",
+      "error (WAPE)": 0.3474,
+      "bias": 0.1469,
+      "log error": 0.3404
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 0,
+      "forecaster": "TabPFN-3.5",
+      "correction": "none",
+      "error (WAPE)": 0.352,
+      "bias": 0.1637,
+      "log error": 0.3421
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 0,
+      "forecaster": "Chronos-2, told the kind of day",
+      "correction": "none",
+      "error (WAPE)": 0.4736,
+      "bias": 0.2731,
+      "log error": 0.4634
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 0,
+      "forecaster": "Chronos-2, series alone",
+      "correction": "none",
+      "error (WAPE)": 0.6524,
+      "bias": 0.3402,
+      "log error": 0.5979
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "habit, all past days",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3126,
+      "bias": 0.007,
+      "log error": 0.3196
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "habit, all past days",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.303,
+      "bias": 0.0045,
+      "log error": 0.3147
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "habit, last four weeks",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3247,
+      "bias": 0.0079,
+      "log error": 0.3317
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "habit, last four weeks",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.3153,
+      "bias": 0.0052,
+      "log error": 0.3269
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3738,
+      "bias": 0.0069,
+      "log error": 0.3882
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.3697,
+      "bias": 0.006,
+      "log error": 0.3861
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3151,
+      "bias": 0.0082,
+      "log error": 0.3221
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.3054,
+      "bias": 0.0055,
+      "log error": 0.3172
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "gradient boosting",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3128,
+      "bias": -0.0147,
+      "log error": 0.3188
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "gradient boosting",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.3034,
+      "bias": -0.0177,
+      "log error": 0.3141
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "XGBoost",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3139,
+      "bias": -0.0156,
+      "log error": 0.3195
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "XGBoost",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2993,
+      "bias": -0.0175,
+      "log error": 0.3114
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "TabPFN-3.5",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3123,
+      "bias": -0.0087,
+      "log error": 0.3183
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "TabPFN-3.5",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.3032,
+      "bias": -0.0112,
+      "log error": 0.3137
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "Chronos-2, told the kind of day",
+      "correction": "reads the days",
+      "error (WAPE)": 0.46,
+      "bias": 0.2656,
+      "log error": 0.4533
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "Chronos-2, series alone",
+      "correction": "reads the days",
+      "error (WAPE)": 0.6346,
+      "bias": 0.3135,
+      "log error": 0.5888
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "habit, all past days",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3144,
+      "bias": 0.0268,
+      "log error": 0.3206
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "habit, all past days",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2932,
+      "bias": 0.023,
+      "log error": 0.3085
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "habit, last four weeks",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3268,
+      "bias": 0.0277,
+      "log error": 0.3327
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "habit, last four weeks",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.3057,
+      "bias": 0.0235,
+      "log error": 0.3206
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3761,
+      "bias": 0.0202,
+      "log error": 0.3888
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.3651,
+      "bias": 0.0173,
+      "log error": 0.3832
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3172,
+      "bias": 0.0278,
+      "log error": 0.3232
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2958,
+      "bias": 0.024,
+      "log error": 0.311
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "gradient boosting",
+      "correction": "city ratio",
+      "error (WAPE)": 0.314,
+      "bias": 0.0058,
+      "log error": 0.3192
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "gradient boosting",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2931,
+      "bias": 0.0009,
+      "log error": 0.3073
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "XGBoost",
+      "correction": "city ratio",
+      "error (WAPE)": 0.315,
+      "bias": 0.0041,
+      "log error": 0.32
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "XGBoost",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2863,
+      "bias": 0.0011,
+      "log error": 0.3016
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "TabPFN-3.5",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3138,
+      "bias": 0.0123,
+      "log error": 0.3189
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "TabPFN-3.5",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2936,
+      "bias": 0.0083,
+      "log error": 0.3073
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "Chronos-2, told the kind of day",
+      "correction": "reads the days",
+      "error (WAPE)": 0.4286,
+      "bias": 0.2417,
+      "log error": 0.4305
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "Chronos-2, series alone",
+      "correction": "reads the days",
+      "error (WAPE)": 0.62,
+      "bias": 0.3222,
+      "log error": 0.5715
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "habit, all past days",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3165,
+      "bias": 0.0431,
+      "log error": 0.3219
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "habit, all past days",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2883,
+      "bias": 0.0394,
+      "log error": 0.3046
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "habit, last four weeks",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3291,
+      "bias": 0.0441,
+      "log error": 0.3339
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "habit, last four weeks",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.301,
+      "bias": 0.0397,
+      "log error": 0.3166
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3801,
+      "bias": 0.0394,
+      "log error": 0.3902
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "agents replaying their own days, one run",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.3645,
+      "bias": 0.0365,
+      "log error": 0.3815
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3195,
+      "bias": 0.0443,
+      "log error": 0.3246
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "agents replaying their own days, mean of 20 runs",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2911,
+      "bias": 0.0406,
+      "log error": 0.3071
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "gradient boosting",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3158,
+      "bias": 0.0237,
+      "log error": 0.3201
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "gradient boosting",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2878,
+      "bias": 0.0186,
+      "log error": 0.3032
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "XGBoost",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3167,
+      "bias": 0.0217,
+      "log error": 0.321
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "XGBoost",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2801,
+      "bias": 0.019,
+      "log error": 0.2963
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "TabPFN-3.5",
+      "correction": "city ratio",
+      "error (WAPE)": 0.3159,
+      "bias": 0.0301,
+      "log error": 0.32
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "TabPFN-3.5",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2884,
+      "bias": 0.0258,
+      "log error": 0.3032
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "Chronos-2, told the kind of day",
+      "correction": "reads the days",
+      "error (WAPE)": 0.4049,
+      "bias": 0.2151,
+      "log error": 0.4101
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "Chronos-2, series alone",
+      "correction": "reads the days",
+      "error (WAPE)": 0.6169,
+      "bias": 0.355,
+      "log error": 0.56
+    }
+  ],
+  "kappa": {
+    "habit, all past days": 160,
+    "habit, last four weeks": 160,
+    "agents replaying their own days, one run": 320,
+    "agents replaying their own days, mean of 20 runs": 160,
+    "gradient boosting": 160,
+    "XGBoost": 80,
+    "TabPFN-3.5": 160
+  },
+  "best_after_k": [
+    {
+      "test": "emergency fortnight",
+      "told": 0,
+      "forecaster": "XGBoost",
+      "correction": "none",
+      "error (WAPE)": 0.3474,
+      "bias": 0.1469
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 1,
+      "forecaster": "XGBoost",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2993,
+      "bias": -0.0175
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 3,
+      "forecaster": "XGBoost",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2863,
+      "bias": 0.0011
+    },
+    {
+      "test": "emergency fortnight",
+      "told": 5,
+      "forecaster": "XGBoost",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2801,
+      "bias": 0.019
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 0,
+      "forecaster": "habit, all past days",
+      "correction": "none",
+      "error (WAPE)": 0.2247,
+      "bias": 0.0151
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 1,
+      "forecaster": "habit, all past days",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2223,
+      "bias": -0.0271
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 3,
+      "forecaster": "habit, all past days",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2217,
+      "bias": 0.0002
+    },
+    {
+      "test": "ordinary fortnight",
+      "told": 5,
+      "forecaster": "habit, all past days",
+      "correction": "cell ratio",
+      "error (WAPE)": 0.2223,
+      "bias": 0.0011
+    }
+  ],
+  "hot_cell_change_corr": {
+    "habit, last four weeks | told 0": -0.0349,
+    "habit, last four weeks | told 3": 0.3795,
+    "habit, last four weeks | told 5": 0.5188,
+    "gradient boosting | told 0": 0.0354,
+    "gradient boosting | told 3": 0.5438,
+    "gradient boosting | told 5": 0.6542,
+    "XGBoost | told 0": 0.0672,
+    "XGBoost | told 3": 0.6255,
+    "XGBoost | told 5": 0.712,
+    "Chronos-2, told the kind of day | told 0": 0.1244,
+    "Chronos-2, told the kind of day | told 3": 0.2103,
+    "Chronos-2, told the kind of day | told 5": 0.2162
+  },
+  "trees": {
+    "ordinary fortnight": {
+      "training rows": 78000,
+      "gb importance": {
+        "h": 0.003,
+        "kind": 0.027,
+        "habit": 0.716,
+        "recent habit": 0.181,
+        "last 7 days": 0.008,
+        "level": 0.018,
+        "workday habit": 0.013,
+        "Sunday habit": 0.034
+      }
+    },
+    "emergency fortnight": {
+      "training rows": 191000,
+      "gb importance": {
+        "h": 0.002,
+        "kind": 0.01,
+        "habit": 0.818,
+        "recent habit": 0.131,
+        "last 7 days": 0.006,
+        "level": 0.01,
+        "workday habit": 0.009,
+        "Sunday habit": 0.014
+      }
+    }
+  },
+  "map_paths": {
+    "people": 4000,
+    "days": [
+      60,
+      65,
+      66
+    ]
+  }
+}
