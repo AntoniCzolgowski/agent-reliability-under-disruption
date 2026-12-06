@@ -204,7 +204,7 @@ ax.barh(yy + 0.2, [lad.loc[m, "ordinary fortnight"] * 100 for m in CORE], 0.38, 
 ax.barh(yy - 0.2, [lad.loc[m, "emergency fortnight"] * 100 for m in CORE], 0.38, color=[COLS[m] for m in CORE], label="emergency fortnight (days 60-74)")
 for y_, m in zip(yy, CORE): ax.text(lad.loc[m, "emergency fortnight"] * 100 + 0.6, y_ - 0.2, f"{lad.loc[m, 'emergency fortnight']:.0%} (bias {lad.loc[m, 'bias, emergency']:+.0%})", va="center", fontsize=8, color="#52514e")
 ax.set_yticks(yy); ax.set_yticklabels([m.replace("agents replaying their own days, mean of 20 runs", "agents replaying own days (20 runs)") for m in CORE], fontsize=9); ax.yaxis.grid(False)
-ax.set(xlabel="error: absolute misses over real visits, days 6-15 of the fortnight (%)", xlim=(0, max(lad.loc[CORE, "emergency fortnight"]) * 100 + 14)); ax.legend(frameon=False, fontsize=8.5, loc="lower right"); ax.set_title("Nothing told: every forecaster misses the emergency", fontsize=11)
+ax.set(xlabel="error: absolute misses over real visits, days 6-15 of the fortnight (%)", xlim=(0, max(lad.loc[CORE, "emergency fortnight"]) * 100 + 14)); ax.legend(frameon=False, fontsize=8.5, loc="upper right"); ax.set_title("Nothing told: every forecaster misses the emergency", fontsize=11)
 ax = axes[1]; SHOW = [("habit, all past days", "cell ratio"), ("agents replaying their own days, mean of 20 runs", "cell ratio"), ("XGBoost", "cell ratio"), ("Chronos-2, told the kind of day", "reads the days")]
 for m, corr in SHOW:
     if m not in COLS: continue
@@ -216,8 +216,8 @@ ax.plot(tg, Y[ih][:, tg].sum(0), color="#0b0b0b", lw=2.6, label="real visits")
 for m in ["habit, all past days", "XGBoost", "Chronos-2, told the kind of day"]:
     if m in PRED["emergency fortnight"]: ax.plot(tg, PRED["emergency fortnight"][m][ih].sum(0), color=COLS[m], lw=1.6, label=m)
 ax.plot(tg[3:], repaired(PRED["emergency fortnight"]["habit, all past days"], "emergency fortnight", 3, kap["habit, all past days"])[ih][:, 3:].sum(0), color="#7d838c", ls="--", lw=1.8, label="habit, corrected after 3 days")
-ax.axvspan(59.5, 62.5, color="#e8f0fb", lw=0); ax.text(61, ax.get_ylim()[1] * 0.97, "seen", ha="center", fontsize=8, color="#52514e", va="top")
-ax.set_xticks(tg); ax.set_xticklabels([f"{d}\n{'MTWTFSS'[(d - 60) % 7]}" for d in tg], fontsize=7.5); ax.set(ylabel="visits a day"); ax.legend(frameon=False, fontsize=8, loc="lower left"); ax.set_title(f"The {len(HOTB)} busy hot cells (airport, Nagoya Station, ports, Toyota)", fontsize=11)
+ax.axvspan(59.5, 62.5, color="#e8f0fb", lw=0)
+ax.set_xticks(tg); ax.set_xticklabels([f"{d}\n{'MTWTFSS'[(d - 60) % 7]}" for d in tg], fontsize=7.5); ax.set(ylabel="visits a day"); lo_, hi_ = ax.get_ylim(); ax.set_ylim(lo_, hi_ + (hi_ - lo_) * 0.35); ax.legend(frameon=False, fontsize=8, loc="upper center", ncol=2); ax.set_title(f"The {len(HOTB)} busy hot cells, day by day\n(shaded: the 3 days the corrected habit has seen)", fontsize=11)
 save(fig, "f79_forecast_ladder")
 best3 = lambda m, t: REP[(REP.test == t) & (REP.forecaster == m) & (REP.told == 3)]["error (WAPE)"].min()
 T34 = pd.DataFrame({"forecaster": CORE, "ordinary fortnight": [f"{lad.loc[m, 'ordinary fortnight']:.1%}" for m in CORE], "emergency fortnight": [f"{lad.loc[m, 'emergency fortnight']:.1%}" for m in CORE],
