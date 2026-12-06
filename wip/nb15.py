@@ -10,7 +10,6 @@ import os, json, time, subprocess
 from pathlib import Path
 import numpy as np, pandas as pd, matplotlib.pyplot as plt, scipy.sparse as sp
 from scipy.stats import spearmanr
-from sklearn.linear_model import PoissonRegressor
 ROOT, REPO = Path("/projects/ancz7294/yjmob"), Path("/projects/ancz7294/agent-reliability-under-disruption")
 PROC = ROOT / "data/processed"; FIG, SAMPLE, LOGS = REPO / "site/src/assets/figures", REPO / "data/samples", REPO / "logs"
 SEED = 20260917; rng = np.random.default_rng(SEED)
@@ -88,18 +87,27 @@ def pair_table(target_days, base_days, scale):
     t_ = pd.Series(np.isin(v.d, target_days)).groupby(key).sum(); b_ = pd.Series(np.isin(v.d, base_days)).groupby(key).sum() * scale; km = v.groupby(key).km.median()
     P_ = pd.DataFrame({"y": t_, "e": b_, "km": km}); P_ = P_[P_.e > 0].reset_index(names="key"); P_["orig"], P_["dest"] = P_.key // 2500, P_.key % 2500; return P_
 KMB = [0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 200]
-def design(P_):
-    Xd = pd.get_dummies(pd.cut(P_.km, KMB, right=False), drop_first=True).astype(float).to_numpy(); bb = B.set_index("block").loc[P_.dest]
-    Xk = fs.set_index(B.block).loc[P_.dest][FAMN[1:]].to_numpy(); Xo = sp.csr_matrix((np.ones(len(P_)), (np.arange(len(P_)), pd.factorize(P_.orig)[0])))
-    Xs = np.c_[bb.status.to_numpy(), np.log(bb["visits in"].to_numpy()) - np.log(B["visits in"]).mean()]
-    return sp.hstack([sp.csr_matrix(Xs), sp.csr_matrix(Xd), sp.csr_matrix(Xk), Xo]).tocsr()
-def fit(P_, Xs=None):
-    X = design(P_) if Xs is None else Xs; m = PoissonRegressor(alpha=1e-6, max_iter=3000, tol=1e-8).fit(X, P_.y / P_.e, sample_weight=P_.e); return m.coef_
+def design(P_):                                                               # destination status and size, distance bands, destination mix (home areas are handled in fit)
+    Xd = pd.get_dummies(pd.cut(P_.km, KMB, right=False)).astype(float).to_numpy()[:, 1:]; bb = B.set_index("block").loc[P_.dest]
+    Xk = fs.set_index(B.block).loc[P_.dest][FAMN[1:]].to_numpy(); Xs = np.c_[bb.status.to_numpy(), np.log(bb["visits in"].to_numpy()) - np.log(B["visits in"]).mean()]
+    return np.c_[Xs, Xd, Xk]
+def fit(P_, X=None, it=40):
+    # Poisson regression of trips on the design, with one free term for each home area, offset by the expected trips. The home-area terms
+    # are profiled out exactly (each equals log of the area's trips over its fitted expected trips), which leaves a conditional logit in the
+    # few remaining coefficients, solved by Newton steps
+    X = design(P_) if X is None else X; g = pd.factorize(P_.orig)[0]; y, e = P_.y.to_numpy(float), P_.e.to_numpy(float); Yg = np.bincount(g, weights=y); keep = Yg[g] > 0
+    X, g, y, e = X[keep], pd.factorize(g[keep])[0], y[keep], e[keep]; Yg = np.bincount(g, weights=y); X = X - X.mean(0); b = np.zeros(X.shape[1]); ridge = 1e-6 * np.eye(X.shape[1])
+    for _ in range(it):
+        eta = X @ b; w = e * np.exp(eta - eta.max()); Sg = np.bincount(g, weights=w); p = w / Sg[g]
+        xb = np.stack([np.bincount(g, weights=p * X[:, j]) for j in range(X.shape[1])], 1); r = y - Yg[g] * p; grad = X.T @ r
+        Hm = (X * (Yg[g] * p)[:, None]).T @ X - (xb * Yg[:, None]).T @ xb + ridge; step = np.linalg.solve(Hm, grad); b += step
+        if np.abs(step).max() < 1e-9: break
+    return b
 def status_test(target_days, base_days, scale, R=200):
     P_ = pair_table(target_days, base_days, scale); X = design(P_); b0 = fit(P_, X); origs = P_.orig.unique(); g = np.random.default_rng(SEED); boots = []
     by_o = {o: np.where(P_.orig.to_numpy() == o)[0] for o in origs}
     for _ in range(R):
-        pick = g.choice(origs, len(origs)); ix = np.concatenate([by_o[o] for o in pick]); Pb = P_.iloc[ix].copy(); Pb["orig"] = np.repeat(np.arange(len(pick)), [len(by_o[o]) for o in pick]); boots.append(fit(Pb)[:2])
+        pick = g.choice(origs, len(origs)); ix = np.concatenate([by_o[o] for o in pick]); Pb = P_.iloc[ix].copy(); Pb["orig"] = np.repeat(np.arange(len(pick)), [len(by_o[o]) for o in pick]); boots.append(fit(Pb, X[ix])[:2])
     boots = np.array(boots); return P_, {"pairs": int(len(P_)), "trips expected": float(P_.e.sum()), "trips seen": int(P_.y.sum()), "status": float(b0[0]), "status 2.5%": float(np.percentile(boots[:, 0], 2.5)), "status 97.5%": float(np.percentile(boots[:, 0], 97.5)),
                                          "size": float(b0[1]), "size 2.5%": float(np.percentile(boots[:, 1], 2.5)), "size 97.5%": float(np.percentile(boots[:, 1], 97.5))}
 t0 = time.time(); PT, RES_T = status_test([TY], SAT, 1 / len(SAT)); print(f"{time.time() - t0:.0f} s")
@@ -128,7 +136,7 @@ def pair_table_multi(targets):
     P_ = pd.concat(parts).groupby(["key", "orig", "dest"], as_index=False).agg(y=("y", "sum"), e=("e", "sum"), km=("km", "median")); return P_
 PE = pair_table_multi(list(range(60, 75))); XE = design(PE); bE = fit(PE, XE); origsE = PE.orig.unique(); byE = {o: np.where(PE.orig.to_numpy() == o)[0] for o in origsE}; gE = np.random.default_rng(SEED); bootE = []
 for _ in range(200):
-    pick = gE.choice(origsE, len(origsE)); ix = np.concatenate([byE[o] for o in pick]); Pb = PE.iloc[ix].copy(); Pb["orig"] = np.repeat(np.arange(len(pick)), [len(byE[o]) for o in pick]); bootE.append(fit(Pb)[0])
+    pick = gE.choice(origsE, len(origsE)); ix = np.concatenate([byE[o] for o in pick]); Pb = PE.iloc[ix].copy(); Pb["orig"] = np.repeat(np.arange(len(pick)), [len(byE[o]) for o in pick]); bootE.append(fit(Pb, XE[ix])[0])
 RES_E = {"pairs": int(len(PE)), "trips expected": float(PE.e.sum()), "trips seen": int(PE.y.sum()), "status": float(bE[0]), "status 2.5%": float(np.percentile(bootE, 2.5)), "status 97.5%": float(np.percentile(bootE, 97.5))}
 print(f"emergency fortnight: {RES_E['trips seen']:,} trips against {RES_E['trips expected']:,.0f} expected ({RES_E['trips seen'] / RES_E['trips expected'] - 1:+.1%}) | one sd more status: {np.expm1(RES_E['status']):+.1%} "
       f"({np.expm1(RES_E['status 2.5%']):+.1%} to {np.expm1(RES_E['status 97.5%']):+.1%})")
