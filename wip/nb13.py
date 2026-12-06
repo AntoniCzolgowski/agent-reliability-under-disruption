@@ -167,20 +167,31 @@ def cellmap(vals, idx):
     A = np.full(40000, np.nan); A[idx] = vals; return A.reshape(200, 200)
 bg = np.where(M[:, ORD].sum(1) > 0, 1.0, np.nan).reshape(200, 200); norm = TwoSlopeNorm(vmin=-1, vcenter=0, vmax=1)
 CITY = geo.reset_index().merge(pd.DataFrame({"town": ["Nagoya", "Toyota", "Gifu", "Okazaki", "Yokkaichi", "Ichinomiya", "Kasugai", "Tsu", "Toyohashi", "Suzuka", "Tokoname", "Handa", "Tajimi", "Kuwana", "Anjo"]}), on="town").sort_values("town_km").drop_duplicates("town")
-fig, axes = plt.subplots(1, 3, figsize=(19.5, 6.3), gridspec_kw={"width_ratios": [1, 1, 1], "wspace": 0.16})
-for ax, (vals, idx, ttl) in zip(axes[[0, 2]], [(H.shrunk / np.log(2), H.index, f"The emergency fortnight: each cell's own change, chance removed\n({H.hot.sum()} hot cells ringed; city trend of {np.expm1(city_lr):+.0%} taken out)"),
-                                                 (Tt.change.where(np.abs(Tt.z) > 2) / np.log(2), Tt.index, f"The typhoon Saturday on the same scale\n(cells beyond chance, against the other Saturdays)")]):
-    ax.imshow(bg, origin="lower", extent=EXT, cmap="Greys", vmin=0, vmax=6, aspect="auto"); im = ax.imshow(cellmap(np.asarray(vals), idx), origin="lower", extent=EXT, cmap="RdBu", norm=norm, aspect="auto", interpolation="nearest"); ax.grid(False)
-    for r_ in CITY.itertuples(): ax.annotate(r_.town, (r_.lon, r_.lat), fontsize=7.5, ha="center", va="bottom", color="#0b0b0b", bbox=dict(boxstyle="round,pad=0.12", fc="#fcfcfb", ec="none", alpha=0.65))
-    ax.set(xlabel="longitude", ylabel="latitude"); ax.set_title(ttl, fontsize=10.5)
-axes[0].scatter(HOT.lon, HOT.lat, s=34, facecolor="none", edgecolor="#0b0b0b", lw=0.9)
-ax = axes[1]; x0, x1, y0, y1 = 122, 146, 66, 96; sub_ = H[(H.x >= x0) & (H.x <= x1) & (H.y >= y0) & (H.y <= y1)]
-ax.imshow(cellmap(sub_.shrunk / np.log(2), sub_.index)[x0 - 1:x1, y0 - 1:y1], origin="lower", extent=[y0 - 0.5, y1 + 0.5, x0 - 0.5, x1 + 0.5], cmap="RdBu", norm=norm, aspect=CH / CW, interpolation="nearest"); ax.grid(False)
-hs = sub_[sub_.hot]; ax.scatter(hs.y, hs.x, s=150, marker="s", facecolor="none", edgecolor="#0b0b0b", lw=1.1)
-lab = sub_[sub_.label.str.contains(" Station, ") & ~sub_.label.str.startswith("near")].sort_values("expected", ascending=False).drop_duplicates("station").head(16)
-for r_ in lab.itertuples(): ax.annotate(r_.station.split(" (")[0], (r_.y, r_.x), fontsize=7, ha="center", va="center", color="#0b0b0b", bbox=dict(boxstyle="round,pad=0.1", fc="#fcfcfb", ec="none", alpha=0.6))
+fig, axes = plt.subplots(1, 3, figsize=(20, 6.4), gridspec_kw={"width_ratios": [1, 1, 1.05], "wspace": 0.2})
+L2 = 0.6; norm = TwoSlopeNorm(vmin=-L2, vcenter=0, vmax=L2); ax = axes[0]
+ax.imshow(bg, origin="lower", extent=EXT, cmap="Greys", vmin=0, vmax=6, aspect="auto"); im = ax.imshow(cellmap(H.shrunk.to_numpy() / np.log(2), H.index), origin="lower", extent=EXT, cmap="RdBu", norm=norm, aspect="auto", interpolation="nearest"); ax.grid(False)
+for r_ in CITY.itertuples(): ax.annotate(r_.town, (r_.lon, r_.lat), fontsize=7.5, ha="center", va="bottom", color="#0b0b0b", bbox=dict(boxstyle="round,pad=0.12", fc="#fcfcfb", ec="none", alpha=0.65))
+ax.scatter(HOT.lon, HOT.lat, s=36, facecolor="none", edgecolor="#0b0b0b", lw=0.9); ax.set(xlabel="longitude", ylabel="latitude")
+ax.set_title(f"The emergency fortnight: each cell's own change, chance removed\n({len(HOT)} hot cells ringed; city trend of {np.expm1(city_lr):+.0%} taken out)", fontsize=10.5)
+ax = axes[1]; x0, x1, y0, y1 = 124, 144, 68, 94; sub_ = H[(H.x >= x0) & (H.x <= x1) & (H.y >= y0) & (H.y <= y1)]
+ax.imshow(cellmap(sub_.shrunk.to_numpy() / np.log(2), sub_.index)[x0 - 1:x1, y0 - 1:y1], origin="lower", extent=[y0 - 0.5, y1 + 0.5, x0 - 0.5, x1 + 0.5], cmap="RdBu", norm=norm, aspect=CH / CW, interpolation="nearest"); ax.grid(False)
+hs = sub_[sub_.hot]; ax.scatter(hs.y, hs.x, s=190, marker="s", facecolor="none", edgecolor="#0b0b0b", lw=1.2)
+cand = pd.concat([hs, sub_[~sub_.label.str.startswith("near")].sort_values("expected", ascending=False)]).drop_duplicates("station"); placed = []
+for r_ in cand.itertuples():
+    if any(abs(r_.x - p[0]) < 2.2 and abs(r_.y - p[1]) < 4.5 for p in placed) or len(placed) >= 11: continue
+    placed.append((r_.x, r_.y)); ax.annotate(r_.station.split(" (")[0], (r_.y, r_.x), xytext=(0, 9), textcoords="offset points", fontsize=7.3, ha="center", va="bottom", color="#0b0b0b", bbox=dict(boxstyle="round,pad=0.1", fc="#fcfcfb", ec="none", alpha=0.75))
 ax.set(xlabel="y (cells, east)", ylabel="x (cells, north)"); ax.set_title("Central Nagoya up close\n(same colours, hot cells boxed)", fontsize=10.5)
-cb = fig.colorbar(im, ax=axes, fraction=0.018, pad=0.012, ticks=[-1, -0.585, 0, 0.585, 1]); cb.ax.set_yticklabels(["half", "-33%", "as the city", "+50%", "double"]); save(fig, "f77_hot_zones")
+cb = fig.colorbar(im, ax=axes[:2], fraction=0.025, pad=0.015, ticks=[-0.6, -0.3, 0, 0.3, 0.6]); cb.ax.set_yticklabels(["-34%", "-19%", "as the city", "+23%", "+52%"])
+ax = axes[2]; GRP = {"Centrair airport and Rinku Tokoname": [(72, 64), (72, 63), (77, 66)], "Nagoya Station, Kokusai Center, Hisaya-odori": [(135, 77), (135, 78), (135, 82)], "ports of Kinjo-futo, Takahama, Tokai": [(111, 65), (82, 94), (105, 74)],
+                     "Toyotashi Station": [(118, 132)], "Taiko-dori Station": [(134, 76)]}
+def daily_ratio(cc):
+    s = M[[(x - 1) * 200 + y - 1 for x, y in cc]].sum(0) if cc is not None else M.sum(0); base = np.array([s[ORD[TYPE[ORD] == t]].mean() for t in range(4)]); return s[EMG] / base[TYPE[EMG]]
+lab_d = [f"{d}\n{'MTWTFSS'[(d - 60) % 7]}" for d in EMG]
+ax.plot(EMG, daily_ratio(None) * 100, color="#0b0b0b", lw=2.2, label="the whole city"); 
+for (nm, cc), col in zip(GRP.items(), [C[7], C[1], C[6], C[3], C[0]]): ax.plot(EMG, daily_ratio(cc) * 100, color=col, lw=1.8, marker="o", ms=3, label=nm)
+ax.axhline(100, color="#c3c2b7", lw=1); ax.set_xticks(EMG); ax.set_xticklabels(lab_d, fontsize=7.5); ax.set_yscale("log"); ax.set_yticks([25, 50, 75, 100, 150, 200, 250]); ax.set_yticklabels(["25", "50", "75", "100", "150", "200", "250"])
+ax.set(xlabel="emergency day (weekday)", ylabel="visits, % of the usual for that kind of day"); ax.legend(frameon=False, fontsize=8, loc="upper left"); ax.set_title("The busy hot cells stayed changed for the whole fortnight", fontsize=10.5)
+save(fig, "f77_hot_zones")
 fig, axes = plt.subplots(1, 3, figsize=(18, 4.8), gridspec_kw={"width_ratios": [1.05, 1.2, 1], "wspace": 0.3})
 ax = axes[0]; bins_ = np.linspace(-6, 6, 61); ax.hist(np.clip(Hp.z, -6, 6), bins_, color="#7d838c", alpha=0.7, label=f"ordinary stretch, days 45-59 ({Hp.hot.sum()} flagged)"); ax.hist(np.clip(H.z, -6, 6), bins_, color=C[1], alpha=0.6, label=f"emergency, days 60-74 ({H.hot.sum()} hot)")
 ax.set(xlabel="change of a cell in units of its chance (both kinds; clipped at 6)", ylabel="cells"); ax.set_yscale("log"); ax.legend(frameon=False, fontsize=8.5); ax.set_title("How far cells moved, against chance", fontsize=11)
