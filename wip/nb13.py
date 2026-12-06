@@ -167,7 +167,7 @@ def cellmap(vals, idx):
     A = np.full(40000, np.nan); A[idx] = vals; return A.reshape(200, 200)
 bg = np.where(M[:, ORD].sum(1) > 0, 1.0, np.nan).reshape(200, 200); norm = TwoSlopeNorm(vmin=-1, vcenter=0, vmax=1)
 CITY = geo.reset_index().merge(pd.DataFrame({"town": ["Nagoya", "Toyota", "Gifu", "Okazaki", "Yokkaichi", "Ichinomiya", "Kasugai", "Tsu", "Toyohashi", "Suzuka", "Tokoname", "Handa", "Tajimi", "Kuwana", "Anjo"]}), on="town").sort_values("town_km").drop_duplicates("town")
-fig, axes = plt.subplots(1, 3, figsize=(20, 6.4), gridspec_kw={"width_ratios": [1, 1, 1.05], "wspace": 0.2})
+fig, axes = plt.subplots(1, 3, figsize=(20, 7), gridspec_kw={"width_ratios": [1, 1, 1.05], "wspace": 0.22})
 L2 = 0.6; norm = TwoSlopeNorm(vmin=-L2, vcenter=0, vmax=L2); ax = axes[0]
 ax.imshow(bg, origin="lower", extent=EXT, cmap="Greys", vmin=0, vmax=6, aspect="auto"); im = ax.imshow(cellmap(H.shrunk.to_numpy() / np.log(2), H.index), origin="lower", extent=EXT, cmap="RdBu", norm=norm, aspect="auto", interpolation="nearest"); ax.grid(False)
 for r_ in CITY.itertuples(): ax.annotate(r_.town, (r_.lon, r_.lat), fontsize=7.5, ha="center", va="bottom", color="#0b0b0b", bbox=dict(boxstyle="round,pad=0.12", fc="#fcfcfb", ec="none", alpha=0.65))
@@ -176,12 +176,12 @@ ax.set_title(f"The emergency fortnight: each cell's own change, chance removed\n
 ax = axes[1]; x0, x1, y0, y1 = 124, 144, 68, 94; sub_ = H[(H.x >= x0) & (H.x <= x1) & (H.y >= y0) & (H.y <= y1)]
 ax.imshow(cellmap(sub_.shrunk.to_numpy() / np.log(2), sub_.index)[x0 - 1:x1, y0 - 1:y1], origin="lower", extent=[y0 - 0.5, y1 + 0.5, x0 - 0.5, x1 + 0.5], cmap="RdBu", norm=norm, aspect=CH / CW, interpolation="nearest"); ax.grid(False)
 hs = sub_[sub_.hot]; ax.scatter(hs.y, hs.x, s=190, marker="s", facecolor="none", edgecolor="#0b0b0b", lw=1.2)
-cand = pd.concat([hs, sub_[~sub_.label.str.startswith("near")].sort_values("expected", ascending=False)]).drop_duplicates("station"); placed = []
-for r_ in cand.itertuples():
-    if any(abs(r_.x - p[0]) < 2.2 and abs(r_.y - p[1]) < 4.5 for p in placed) or len(placed) >= 11: continue
-    placed.append((r_.x, r_.y)); ax.annotate(r_.station.split(" (")[0], (r_.y, r_.x), xytext=(0, 9), textcoords="offset points", fontsize=7.3, ha="center", va="bottom", color="#0b0b0b", bbox=dict(boxstyle="round,pad=0.1", fc="#fcfcfb", ec="none", alpha=0.75))
+for (x_, y_, nm, dx_, dy_) in [(135, 77, "Nagoya Station", -38, 30), (135, 78, "Kokusai Center", 10, 42), (134, 76, "Taiko-dori", -36, -30), (135, 82, "Hisaya-odori", 22, 30), (144, 70, "Owari-Hoshinomiya", 40, -14),
+                                 (134, 82, "Sakae", 18, -26), (129, 81, "Kanayama", 26, -18), (138, 90, "Nagoya Dome", 0, 16), (125, 87, "Aratama-bashi", 0, -16)]:
+    if x0 <= x_ <= x1 and y0 <= y_ <= y1: ax.annotate(nm, (y_, x_), xytext=(dx_, dy_), textcoords="offset points", fontsize=7.6, ha="center", va="center", color="#0b0b0b", bbox=dict(boxstyle="round,pad=0.15", fc="#fcfcfb", ec="none", alpha=0.85), arrowprops=dict(arrowstyle="-", color="#52514e", lw=0.7))
+ax.set_xticks(range(70, 95, 5)); ax.set_yticks(range(125, 145, 5))
 ax.set(xlabel="y (cells, east)", ylabel="x (cells, north)"); ax.set_title("Central Nagoya up close\n(same colours, hot cells boxed)", fontsize=10.5)
-cb = fig.colorbar(im, ax=axes[:2], fraction=0.025, pad=0.015, ticks=[-0.6, -0.3, 0, 0.3, 0.6]); cb.ax.set_yticklabels(["-34%", "-19%", "as the city", "+23%", "+52%"])
+cb = fig.colorbar(im, ax=axes[:2], orientation="horizontal", fraction=0.04, pad=0.11, aspect=50, ticks=[-0.6, -0.3, 0, 0.3, 0.6]); cb.ax.set_xticklabels(["-34%", "-19%", "as the city", "+23%", "+52%"]); cb.set_label("a cell's own change in visits, beyond the city trend and beyond chance")
 ax = axes[2]; GRP = {"Centrair airport and Rinku Tokoname": [(72, 64), (72, 63), (77, 66)], "Nagoya Station, Kokusai Center, Hisaya-odori": [(135, 77), (135, 78), (135, 82)], "ports of Kinjo-futo, Takahama, Tokai": [(111, 65), (82, 94), (105, 74)],
                      "Toyotashi Station": [(118, 132)], "Taiko-dori Station": [(134, 76)]}
 def daily_ratio(cc):
