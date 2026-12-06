@@ -11,11 +11,13 @@ os.environ.setdefault("HF_HOME", str(ROOT.parent / ".cache/huggingface")); os.en
 os.environ["TABPFN_NO_BROWSER"] = "1"; os.environ["TORCH_DISABLE_NATIVE_JIT"] = "1"
 cached = Path.home() / ".cache/tabpfn/auth_token"
 if not os.environ.get("TABPFN_TOKEN") and cached.is_file(): os.environ["TABPFN_TOKEN"] = cached.read_text().strip()
-import numpy as np, pandas as pd, matplotlib.pyplot as plt, torch
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+try: import torch; DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+except ImportError: DEVICE = "cpu"
 from sklearn.ensemble import GradientBoostingRegressor
 from xgboost import XGBRegressor
 REPO = Path("/projects/ancz7294/agent-reliability-under-disruption"); PROC = ROOT / "data/processed"; FIG, SAMPLE, LOGS = REPO / "site/src/assets/figures", REPO / "data/samples", REPO / "logs"
-SEED = 20260917; rng = np.random.default_rng(SEED); DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+SEED = 20260917; rng = np.random.default_rng(SEED)
 C = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
 plt.rcParams.update({"figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb", "axes.edgecolor": "#c3c2b7",
     "axes.grid": True, "grid.color": "#e1e0d9", "grid.linewidth": 0.6, "axes.spines.top": False, "axes.spines.right": False,
