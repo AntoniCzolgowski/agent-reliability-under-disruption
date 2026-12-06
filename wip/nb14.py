@@ -69,19 +69,17 @@ for t, (o, tg) in TESTS.items(): PRED[t]["habit, all past days"] = habit(o, tg);
 pos = -np.ones(40000, int); pos[CELLS] = np.arange(len(CELLS))
 pdays = an.groupby(["uid", "d"]).size().reset_index()[["uid", "d"]]
 def agents(origin, target, runs=20, keep_days=()):
-    hist = pdays[(pdays.d <= origin) & (pdays.d != TY)].copy(); hist["k"] = TYPE[hist.d]; people = np.sort(hist.uid.unique()); pi = np.searchsorted(people, hist.uid.to_numpy())
-    DK = {}
-    for k in range(4):                                                        # each person's own past days of each kind, as a padded table
-        h = hist[hist.k == k]; p_ = np.searchsorted(people, h.uid.to_numpy()); n_ = np.bincount(p_, minlength=len(people)); o_ = np.argsort(p_, kind="stable"); rk = np.arange(len(h)) - np.repeat(np.cumsum(n_) - n_, n_)
-        T_ = np.full((len(people), max(n_.max(), 1)), -1); T_[p_[o_], rk] = h.d.to_numpy()[o_]; DK[k] = (T_, n_)
+    # every person seen in the history replays one past day of the same kind, drawn at random from all such days of the history; on a drawn day
+    # when the person left no record, the agent makes no visits, so agents are absent as often as the people were
+    hdays = np.array([d for d in range(origin + 1) if d != TY]); people = np.sort(pdays[pdays.d <= origin].uid.unique())
     vi = Vo[(Vo.d <= origin) & (pos[Vo.c.to_numpy()] >= 0)]; key = vi.uid.to_numpy().astype(np.int64) * 75 + vi.d.to_numpy(); order = np.argsort(key, kind="stable"); key, cc = key[order], pos[vi.c.to_numpy()][order]
     P = np.zeros((runs, len(CELLS), len(target))); g = np.random.default_rng(SEED); kept = []
     for r in range(runs):
         for j, d in enumerate(target):
-            T_, n_ = DK[TYPE[d]]; ok = n_ > 0; pick = np.full(len(people), -1); pick[ok] = T_[ok, (g.random(ok.sum()) * n_[ok]).astype(int)]
-            want = people[ok].astype(np.int64) * 75 + pick[ok]; lo, hi = np.searchsorted(key, want, "left"), np.searchsorted(key, want, "right"); cnt = hi - lo
+            dk = hdays[TYPE[hdays] == TYPE[d]]; pick = dk[(g.random(len(people)) * len(dk)).astype(int)]
+            want = people.astype(np.int64) * 75 + pick; lo, hi = np.searchsorted(key, want, "left"), np.searchsorted(key, want, "right"); cnt = hi - lo
             idx = np.arange(cnt.sum()) - np.repeat(np.cumsum(cnt) - cnt, cnt) + np.repeat(lo, cnt); P[r, :, j] = np.bincount(cc[idx], minlength=len(CELLS))
-            if r == 0 and d in keep_days: kept.append(pd.DataFrame({"uid": people[ok], "d": d, "source_day": pick[ok]}))
+            if r == 0 and d in keep_days: kept.append(pd.DataFrame({"uid": people, "d": d, "source_day": pick}))
     return P, (pd.concat(kept) if kept else None)
 t0 = time.time()
 for t, (o, tg) in TESTS.items():
