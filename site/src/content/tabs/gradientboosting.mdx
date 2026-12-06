@@ -1,0 +1,135 @@
+---
+title: "GradientBoosting"
+description: "Who breaks, asked a third time, now by a running sum of small trees: how the sum is built, how the learning rate and the depth were chosen as trees are added, how it compares with AdaBoost, and what the same method does with the first emergency days."
+---
+
+import Figure from "../../components/Figure.astro";
+import o15 from "../../assets/figures/o15_gb_running_sum.png";
+import o16 from "../../assets/figures/o16_gb_learning_rate.png";
+import t24 from "../../assets/figures/t24_gb_columns.png";
+import t25 from "../../assets/figures/t25_gb_sets.png";
+import t26 from "../../assets/figures/t26_gb_training_rows.png";
+import t27 from "../../assets/figures/t27_gb_test_rows.png";
+import f64 from "../../assets/figures/f64_gb_trees_added.png";
+import f65 from "../../assets/figures/f65_gb_confusion.png";
+import f66 from "../../assets/figures/f66_gb_shape_of_risk.png";
+import f67 from "../../assets/figures/f67_gb_repair.png";
+
+<p class="lede">The trees and AdaBoost asked whose routine an emergency would break and found a faint answer in ordinary weeks. Gradient boosting asks again with a running sum of small trees, each fitted to what the sum still gets wrong. Written out from scratch, it gives exactly the ranking of scikit-learn's version. It ranks people as well as AdaBoost and better than the best single tree, leans on the same two warning signs, regularity and the commute, and shows how they combine: the predicted risk of breaking is about two and a half times higher for a regular person with a long commute than for an irregular person whose daytime place is home. Asked a second question, how an agent should update its forecast after a few emergency days, it adds nothing to a straight line, which is a finding in itself.</p>
+
+## Overview
+
+**Gradient boosting** builds a model as a sum of many small trees, added one at a time. AdaBoost, on the previous tab, also adds weak models in sequence, but it steers each new one by reweighting the people the committee got wrong. Gradient boosting steers by something more direct: it measures, for every person, how far the current model still is from the truth, and fits the next tree to exactly that gap. The prediction is then a **running sum**:
+
+score(x) = start + learning rate × tree 1(x) + learning rate × tree 2(x) + ... + learning rate × tree M(x)
+
+For a yes-or-no question such as "did this person's routine break?", the score is on the scale of log odds, and the predicted risk is the logistic function of the score, as in logistic regression. The **start** is the same for everyone: the log odds of the base rate. Each tree is a small regression tree with a few leaves, and each leaf holds a number that is added to the score of the people who land in it.
+
+What each tree is fitted to comes from the **loss**. Here the loss is log loss, which is small when a person who broke gets a high risk and a person who held gets a low one. The **negative gradient** of the loss with respect to a person's score says in which direction, and how strongly, that score should move to make the loss smaller. For log loss it has a very plain form: **y − p**, the label (1 for broke, 0 for held) minus the current predicted risk. It is called the **residual**: what the model has not yet explained. A person who broke but has a risk of 0.2 has a residual of +0.8 and pulls hard. A person who held with a risk of 0.1 has a residual of −0.1 and barely pulls at all. Each new tree is a regression tree fitted to these residuals, so it groups people whose scores need to move the same way, and its leaf values say how far. Adding the tree moves every score a little downhill on the loss, which is why the method is described as gradient descent, done one tree at a time over people rather than over the weights of one formula (Friedman, 2001).
+
+Figure 1 runs this on sixteen made-up people. Everyone starts at the base rate, the residuals are what is left, the first tree splits where the residuals change sign most clearly, and the running sum bends toward the people who broke as trees are added.
+
+<Figure n={1} title="Gradient boosting as a running sum of trees fitted to residuals" src={o15} alt="Three panels on sixteen toy people with regularity on the horizontal axis. Left: orange dots at 1 for broke and blue dots at 0 for held, a black line at the base rate of 0.31 and dotted lines from each person to it. Middle: bars for each person's residual, positive and orange for broke, negative and blue for held, and the first tree as a black step that splits at regularity 0.86, lowering scores to the left and raising them to the right. Right: the predicted risk after 0, 1, 5, 20 and 40 trees, starting flat at 0.31 and becoming a staircase that rises near the people who broke.">
+Sixteen toy people: each tree is fitted to y − p, the part of the label the sum has not yet explained, and is added with a learning rate of 0.3. After 40 trees the staircase follows single people, a first sign of overfitting.
+</Figure>
+
+The **learning rate** shrinks every tree before it is added. A small learning rate makes each correction small, so many more trees are needed, but the steps are careful and the result usually generalises better. A large learning rate fits fast and starts to chase single people early. **Overfitting** shows up as the number of trees grows: the loss on the training people keeps falling for as long as trees are added, while the loss on people the model has never seen falls, flattens and then climbs again. The right number of trees is where that second curve is lowest. The **depth** of each tree sets how many features one tree can combine: depth 1 is a stump with one question, depth 3 can express a three-way interaction such as "regular, with a long commute, rarely at home". Figure 2 shows both effects on a toy problem.
+
+<Figure n={2} title="The learning rate and overfitting" src={o16} alt="Two panels. Left: log loss against the number of trees on a log scale for three learning rates, 0.02, 0.1 and 0.5, solid lines for new people and dashed for training people. Dashed lines fall steadily; the solid line for 0.5 is lowest after 3 trees and then climbs steeply, the one for 0.1 is lowest after 12 trees, the one for 0.02 after 71 trees and stays nearly flat. Right: the log loss of one person who broke as a curve falling with the score, and dots marking the score after each of four trees for learning rates 0.5 and 2.5: small dots creep down the curve, large circles jump far along it.">
+On a toy problem, smaller learning rates need more trees and start to overfit later (left). Every tree moves a person's score by the learning rate times their residual, downhill on the loss (right).
+</Figure>
+
+Gradient boosting is the method most often used for tables like the one in this project, and two later refinements of it, XGBoost and LightGBM, have won a large share of the tabular prediction competitions of the last ten years. **This tab uses it for two questions already asked by simpler models**: whose routine breaks in the emergency, asked by the trees and by AdaBoost, and how an agent should update its forecast once it has seen a few emergency days, asked by linear regression. The question each time is whether a running sum of small trees finds something the earlier models missed.
+
+## Data
+
+The main task is the one of the DecTrees and AdaBoost tabs, with the same people and the same label: did a person's routine break in the emergency? "Broke" means the person's habit model, learned from their ordinary days, was far more surprised by their emergency fortnight than chance allows (19.1% of the 23,904 labelled people). The 34 features all come from days 0 to 44, so nothing from the emergency leaks into them (Table 1).
+
+<Figure label="Table" n={1} title="The 34 columns and how each is handled" src={t24} alt="Table image with seven rows. How far and how widely the person moves, 6 columns such as rg_km, entropy and step_km, used as measured. Where the day is spent, 8 columns such as home_share and midday_away, used as measured. How regular the weeks are, 2 columns, regularity and habit_surprise_30_44, used as measured. How the phone records, 3 columns. Home and daytime place, 3 columns including commute_km. Kind of mover, a category with six 0/1 columns. Rhythm of the daytime place, a category with six 0/1 columns.">
+Twenty-two measured columns are used as they are. The two categories become twelve 0/1 columns.
+</Figure>
+
+Scikit-learn's gradient boosting reads numbers only. The two categories, the kind of mover and the rhythm of the daytime place, were therefore **one-hot encoded**, each category becoming its own 0/1 column (shown step by step on the XGBoost tab). The measured columns need no scaling: a tree only asks whether a value is above or below a threshold, so the units do not matter.
+
+Gradient boosting needs a set of people it does not train on to decide when to stop adding trees. The 16,769 development people of the earlier tabs were therefore split once more, at random and with the same share who broke in each part: four fifths for training and one fifth for **validation** (Table 2). The 7,135 evaluation people stay the test set, used once at the end, and nobody is in two sets.
+
+<Figure label="Table" n={2} title="Training, validation and test sets" src={t25} alt="Table image with three rows. Training: 13,415 people, four fifths of the development people, 19.2 percent broke, used for fitting the trees. Validation: 3,354 people, the other fifth, 19.2 percent broke, used for choosing the learning rate, the depth and the number of trees. Test: 7,135 evaluation people, 18.9 percent broke, used for scoring the fixed model once.">
+The same development and test people as on the AdaBoost tab, with a validation fifth set aside from the development people. Nobody appears in two sets.
+</Figure>
+
+<Figure label="Table" n={3} title="The training set" src={t26} alt="Table image with five training people and the columns uid, regularity, commute_km, home_share, cells_per_day, records_per_day, kind: commuters, place: peak 12:00 and broke. For example person 13163 has regularity 0.258, no commute, home share 0.125 and broke; person 23435 has regularity 0.867, no commute and held.">
+Five of the 13,415 training people, seven of the 34 columns and the label. The two one-hot columns shown are 1 only for people in that kind or rhythm.
+</Figure>
+
+<Figure label="Table" n={4} title="The test set" src={t27} alt="Table image with five test people in the same columns as Table 3: uid, regularity, commute_km, home_share, cells_per_day, records_per_day, two of the 0/1 columns and broke.">
+Five of the 7,135 test people, in the same columns. These people were not used for any choice.
+</Figure>
+
+The second task, on agents updating their forecasts, uses the table of the Regression tab: for every person, the share of the day spent away from home in their habit, in the first fresh emergency days they have seen, and in the second emergency week, which is the target.
+
+Links: a sample of 500 labelled people with all 34 features, the label and the split is [`data/samples/who_breaks_sample.csv`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/data/samples/who_breaks_sample.csv). The score of one test person, tree by tree, is [`data/samples/gb_one_person_sum.csv`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/data/samples/gb_one_person_sum.csv). The features are built from the cleaned record table in the release [Processed tables, Part 1](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/releases/tag/data-v1).
+
+## Code
+
+Python 3.11 with pandas, NumPy, scikit-learn 1.9 (GradientBoostingClassifier, GradientBoostingRegressor, partial_dependence) and Matplotlib, run on the Alpine cluster at the University of Colorado Boulder.
+
+- [`notebooks/10_one_small_tree_at_a_time.ipynb`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/notebooks/10_one_small_tree_at_a_time.ipynb): the validation split, the tuning of the learning rate and the depth as trees are added, gradient boosting written from scratch and checked against scikit-learn, the test comparison with AdaBoost and the trees, the shape of the risk, and the update rule for agents, with Figures 3 to 6 and Tables 1 to 4.
+- [`code/overview_images_part5.py`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/code/overview_images_part5.py) draws Figures 1 and 2.
+- Every number on this tab is in [`logs/part5_gb_log.json`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/logs/part5_gb_log.json).
+
+## Results
+
+### Choosing the learning rate and the depth as trees are added
+
+Four learning rates (0.02, 0.05, 0.1 and 0.3) and four depths (1, 2, 3 and 5) were each run for 1,500 trees on the training people, and every model was scored on the validation people after each tree, from the same fit (Figure 3). The rows were weighted so that the people who broke, one in five, count as much as those who held, as on the earlier tabs, so a validation error of 50% is what guessing scores. The setting was chosen by the **validation error as trees are added**, smoothed over 11 neighbouring tree counts so that one lucky tree count does not decide.
+
+<Figure n={3} title="Loss and error as trees are added" src={f64} alt="Three panels with the number of trees on a log scale. Left: log loss at depth 3 for four learning rates, solid for validation and dashed for training; the dashed lines fall steadily, the solid lines reach a low point near 0.652 and then rise, steeply for learning rate 0.3 and gently for 0.02, with the chosen point marked. Middle: the same at learning rate 0.1 for depths 1, 2, 3 and 5: depth 5 rises soonest, depth 1 is still falling at 1,500 trees. Right: validation error at depth 3 for the four learning rates, faint for each tree count and bold when smoothed, starting near 40 percent, lowest near 38 percent, then climbing to 40 to 46 percent; the chosen point is marked at 28 trees for learning rate 0.1.">
+Training loss falls for as long as trees are added, while validation loss and validation error reach a low point and then rise, faster for larger learning rates and deeper trees. The chosen setting sits at the low point of the smoothed validation error.
+</Figure>
+
+Every curve shows the overfitting described in the Overview. On the training people the loss keeps falling. On the validation people it falls, flattens and climbs again. At depth 3, the validation loss reaches a low of 0.652 to 0.655 at every learning rate, but after 1,500 trees it has climbed to 0.660 with a learning rate of 0.02, 0.695 with 0.05, 0.764 with 0.1 and 1.108 with 0.3. Larger learning rates reach the low point in fewer trees and leave it faster. Depth behaves the same way: depth 5 starts to overfit soonest, while stumps (depth 1) are still improving slowly at 1,500 trees. Validation error is noisier than loss, because a person's prediction only counts once it crosses the line between broke and held, but it moves in the same direction: from 40% with one tree to about 38% at its best, and back to 40 to 46% after 1,500 trees.
+
+The lowest smoothed validation error was reached with **a learning rate of 0.1, depth 3 and 28 trees**: validation error 38.1% with both groups weighted equally, validation loss 0.655 and validation AUC 0.662. The lowest validation loss would have chosen 121 trees at a learning rate of 0.05, with an error of 38.2%: the two criteria agree on the depth and on a modest number of trees, and the differences between the best settings are smaller than the noise between tree counts. Depth 3 means each tree can combine three questions, so the sum can express interactions such as "regular and with a long commute" that a stump cannot.
+
+### Gradient boosting from scratch
+
+To check that the method is exactly what the Overview describes, gradient boosting was written out by hand in a few lines: start every person at the log odds of the base rate, compute every residual y − p, fit a small regression tree to the residuals, give each leaf the Newton step (the sum of residuals in the leaf over the sum of p(1 − p)), add the tree times the learning rate, and repeat. With the chosen settings, the hand-written sum and scikit-learn's GradientBoostingClassifier give the same test AUC, 0.6472, and their scores for the 7,135 test people agree to the fourth decimal (correlation 1.000000). The average size of the residuals shrinks from 0.500, where everyone starts at even odds after the weighting, to 0.464 after 28 trees, while the training loss falls from 0.693 to 0.644. The first trees all ask about regularity first (thresholds 0.726, 0.626, 0.626, 0.760, 0.611), and their leaves move scores by up to about ±0.9.
+
+One test person who broke shows the running sum at work: their score starts at 0 (even odds), is +0.09 after the first tree, +0.54 after ten trees and +0.74 after all 28, which puts them among the riskiest 5% of test people. The score after every tree is in [`data/samples/gb_one_person_sum.csv`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/data/samples/gb_one_person_sum.csv).
+
+### On the test people, against AdaBoost
+
+With the settings fixed, the model was refitted on all 16,769 development people and scored once on the 7,135 test people, next to AdaBoost refitted with the settings of the AdaBoost tab (Figure 4). Gradient boosting reaches an **accuracy of 65.9%**, a balanced accuracy of 59.9% and a test AUC of 0.648. AdaBoost reaches 64.5%, 60.1% and 0.645. Always answering "held" would score 81.1% accuracy and find nobody, which is why the rows are weighted and why AUC, the chance that a random person who broke is ranked above a random person who held, is the fairer comparison.
+
+<Figure n={4} title="Confusion matrices on the test people" src={f65} alt="Two confusion matrices for 7,135 test people, rows actual held and broke, columns predicted held and broke. Gradient boosting: 4,020 held predicted held (69 percent of the row), 1,769 held predicted broke, 667 broke predicted held (50 percent), 679 broke predicted broke (50 percent); accuracy 65.9 percent, balanced 59.9 percent, AUC 0.648. AdaBoost: 3,889 and 1,900, 631 and 715; accuracy 64.5 percent, balanced 60.1 percent, AUC 0.645.">
+Both models find about half of the people whose routine broke and flag about a third of those whose routine held. Gradient boosting flags slightly fewer people overall, which raises its accuracy, and finds slightly fewer breaks.
+</Figure>
+
+The two boosting methods rank people almost equally well. Gradient boosting's AUC is higher by 0.002, with a 95% interval from −0.004 to +0.009 over 2,000 paired resamples of the test people, so the difference is within noise. Both beat the tuned single tree of the DecTrees tab (gradient boosting by +0.019, interval +0.008 to +0.029), and both stay behind the pretrained TabPFN model of Part 3 (by −0.017, interval −0.024 to −0.009). Checking the 20% of test people with the highest predicted risk would find 33.3% of all broken routines with gradient boosting and 33.4% with AdaBoost, against 20% for a random fifth. Within each fifth of regularity the two models are also close (AUC 0.58 to 0.67). The comparison shows that how the boosting is done, reweighting people as AdaBoost does or fitting residuals as gradient boosting does, matters much less here than what the 34 features of the ordinary weeks contain. Gradient boosting gets there with 28 trees of depth 3, AdaBoost with 1,500 stumps.
+
+The predicted risks are also well calibrated: by tenths of predicted risk, the share who really broke runs from 7.4% in the lowest tenth to 35.9% in the highest, close to the predicted 10.0% and 33.8%. That matters for a simulation that would use the risk as a probability rather than only as a ranking.
+
+### The shape of the risk
+
+Gradient boosting uses 22 of the 34 features, and most of its splits fall on four: **regularity** (34% of the total importance), the **commute** (18%), the share of records at home (13%) and how surprised the habit model already was in days 30 to 44 (8%). These are the warning signs of the DecTrees tab. What the sum of trees adds is their shape (Figure 5). Holding everything else as it is and giving everyone the same value, the predicted risk is flat at about 16% for regularity up to 0.6 and then climbs to about 25% for the most regular people. Along the commute it rises from 13% for people whose daytime place is their home square to 21% once the daytime place is 2 km or more away, and stays flat after that: it is having a commute at all, not its length, that matters.
+
+<Figure n={5} title="The shape of the risk" src={f66} alt="Three panels. Left: predicted risk along regularity, flat near 16 percent until 0.6 and then rising in steps to about 25 percent, with dots for the share who broke among test people in tenths of regularity, from about 13 to 30 percent. Middle: predicted risk along the commute on a stretched scale, rising from 12 percent at 0 km to about 21 percent at 2 km and flat beyond, with dots for tenths of commute. Right: a heat map of predicted risk with regularity across and commute up, light in the lower left near 12 percent and darkest in the upper right near 29 percent.">
+Risk rises once regularity passes about 0.6 and once the daytime place is away from home, and the two together give the highest risk. A commute of 2 km matters as much as one of 35 km.
+</Figure>
+
+Together the two signs multiply rather than add. An irregular person whose daytime place is their home square has a predicted risk of 12%, an irregular person with a long commute 17%, a regular person with no commute 15%, and a regular person with a long commute 29%, nearly two and a half times the first. For people who build simulations, the combination is the profile to watch: the stand-ins that look most reliable in ordinary weeks, people with fixed hours and a workplace away from home, are the ones an emergency is most likely to make wrong.
+
+### A second question: how an agent should update
+
+The Regression tab asked how an agent should combine a person's habit with the first fresh days of an emergency to predict their second emergency week, and answered with a straight line. Gradient boosting can learn any shape, so it was given the same inputs and tuned in the same way, on validation people (learning rate 0.02, depth 4, 330 trees). On the test people its error after one, two, three, five and seven fresh days is 12.66, 11.40, 10.62, 9.63 and 8.88 points of the day, against 12.63, 11.44, 10.64, 9.59 and 8.81 for the straight line, and 15.95 for the habit never updated (Figure 6). After three days the boosted rule is better by 0.02 points, with a 95% interval from −0.08 to +0.04: no difference.
+
+<Figure n={6} title="The update rule, straight or boosted" src={f67} alt="Two panels. Left: test RMSE in points of the day against the number of fresh emergency days, 1, 2, 3, 5 and 7: a flat dashed line at 15.95 for the habit never updated, the straight line and the boosted trees nearly on top of each other falling from 12.6 to 8.8, and two dotted lines slightly lower for both models when they are also told how many of those days were seen. Right: what the boosted model predicts for the share of days 67 to 74 away from home against how far the first three days sat from the habit, for the least regular, middle and most regular fifths, three nearly parallel rising lines with slopes 0.59, 0.61 and 0.58.">
+The flexible boosted rule and the straight line make the same errors, and both gain a little when told how many of the fresh days were actually observed. The boosted rule turns out to be nearly a straight line itself, with the same slope for regular and irregular people.
+</Figure>
+
+The reason is visible in what the boosted model learned. Plotted against how far the first three days sat from the habit, its prediction is close to a straight line with a slope of about 0.6, and the slope is the same for the least regular, middle and most regular fifths (0.59, 0.61, 0.58). The straight line puts a weight of 0.68 on the same quantity. Both models improve a little, by about 0.3 points after three days, when they are also told how many of those fresh days were actually recorded, because a share computed from one recorded day is less certain than one computed from three. So the question of how an agent should take in fresh evidence has a simple answer on this data: a weighted average of habit and recent days, with the recent days counted heavily, is as good as any flexible rule.
+
+### What this means
+
+Gradient boosting confirms the AdaBoost tab from another direction. Two ways of building a committee of trees reach the same quality, a modest one, which says that the limit lies in the ordinary weeks rather than in the method: what a person's routine looks like before an emergency only partly foretells whether it will break. The sum of trees makes the warning signs easier to read than a committee of stumps: risk rises with regularity beyond about 0.6, rises once the daytime place is away from home, and is highest for the two together. For anyone building a simulated city, that profile marks the stand-ins to refresh first when a disruption begins. And when they are refreshed, the second result says how: weigh the first fresh days heavily and simply, since a more elaborate rule learned no better one.
+

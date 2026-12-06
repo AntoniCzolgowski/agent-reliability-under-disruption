@@ -1,0 +1,145 @@
+---
+title: "XGBoost"
+description: "Who breaks, asked by XGBoost: the regularized objective, early stopping on validation people, two settings and two penalties tuned with validation accuracy, what the trees rely on, and one table with every supervised model of the project on the same test people."
+---
+
+import Figure from "../../components/Figure.astro";
+import o17 from "../../assets/figures/o17_xgb_objective.png";
+import o18 from "../../assets/figures/o18_xgb_early_stopping.png";
+import t28 from "../../assets/figures/t28_xgb_onehot.png";
+import t29 from "../../assets/figures/t29_xgb_sets.png";
+import t30 from "../../assets/figures/t30_xgb_training_rows.png";
+import t31 from "../../assets/figures/t31_xgb_test_rows.png";
+import t32 from "../../assets/figures/t32_all_models.png";
+import f68 from "../../assets/figures/f68_xgb_early_stopping.png";
+import f69 from "../../assets/figures/f69_xgb_settings.png";
+import f70 from "../../assets/figures/f70_xgb_confusion.png";
+import f71 from "../../assets/figures/f71_xgb_importance.png";
+import f72 from "../../assets/figures/f72_all_models.png";
+
+<p class="lede">XGBoost adds three things to gradient boosting: a price on complex trees, early stopping on people it does not train on, and speed. On the question of whose routine breaks, early stopping does exactly what it promises, keeping the model at its best validation point instead of letting it decay, and the penalties turn deliberately deep trees into compact ones that work as well as shallow trees. The final model has the highest test AUC and balanced accuracy of the six supervised models on this site, but by margins inside the noise: every committee of trees lands within 0.005 of the others. The table of all models makes the project's supervised lesson plain. The limit is in what ordinary weeks reveal, and one day of the emergency is worth more than any choice of method.</p>
+
+## Overview
+
+**XGBoost** (extreme gradient boosting, Chen and Guestrin, 2016) is gradient boosting with three changes that matter in practice. It is still a running sum of small trees, each fitted to what the trees before it left unexplained, as on the GradientBoosting tab. What changes is how a tree is built and when the sum stops growing.
+
+The first change is a **regularized objective**. Plain gradient boosting grows each tree to reduce the loss and nothing else. XGBoost adds a price for complexity to the quantity every tree tries to make small:
+
+objective = sum over people of loss(y, score) + sum over trees of ( γ × number of leaves + ½ λ × sum of squared leaf values )
+
+Two settings set that price. **Lambda (λ)** penalises large leaf values. With it, the best value of a leaf becomes w = −G / (H + λ), where G is the sum of the gradients of the people in the leaf and H the sum of their second derivatives (for log loss, the sum of p(1 − p), which grows with the number of people in the leaf). A leaf with many people barely notices λ. A leaf with a handful of people is pulled toward zero, so a few unusual people cannot push the score far (Figure 1, left). **Gamma (γ)** is a cost per leaf. A split is kept only if the loss it removes, its **gain**, is larger than γ. Splits that explain little are never made, which prunes the tree as it grows (Figure 1, right).
+
+<Figure n={1} title="The regularized objective" src={o17} alt="Two panels. Left: leaf value against the number of people in the leaf, measured by the hessian H, for lambda 0, 1, 10 and 100, all leaves with the same average residual. With lambda 0 the value is flat at 0.30; larger lambdas pull small leaves toward zero, lambda 100 keeps even a leaf of 60 near 0.11. Right: the gain of one toy split for lambda 0, 1, 10 and 100, bars of 1.13, 1.08, 0.77 and 0.20, with dashed and dotted lines at gamma 0.5 and 1.0: the split survives gamma 1.0 only with lambda 0 or 1, and gamma 0.5 with lambda up to 10.">
+With toy numbers, lambda pulls the value of small leaves toward zero (left). A split is kept only when its gain beats gamma, and a larger lambda lowers every gain (right).
+</Figure>
+
+The second change is **early stopping**. A part of the training data is held out as a **validation set**, and after every tree the loss on those people is measured. When the validation loss has not improved for a chosen number of trees, here 50, training stops and the model goes back to the tree with the best validation loss (Figure 2). The number of trees is then not a setting chosen by hand: the validation people decide it, every time the model is fitted. This guards against the overfitting seen on the GradientBoosting tab, where the validation loss climbs once the trees start to chase single people.
+
+<Figure n={2} title="Early stopping" src={o18} alt="Log loss against the number of trees from 0 to 300. A blue training curve falls the whole way. An orange validation curve falls, is lowest at tree 100 and then rises slowly; it is solid up to tree 150 and dotted after. A dashed line marks tree 100 as the best, the model kept, and a grey band from tree 100 to 150 is labelled 50 more trees, no new best: stop.">
+With toy numbers, trees are added while the validation loss keeps improving. After 50 trees with no new best, training stops and the best tree count is kept.
+</Figure>
+
+The third change is speed. XGBoost sorts each feature once, proposes split points from summaries of the data, uses both the first and second derivatives of the loss (a Newton step, which the from-scratch version on the GradientBoosting tab also uses), and grows trees on all processor cores. On this table one fit of hundreds of trees takes about a second, which is what makes a grid of penalties affordable.
+
+XGBoost works with numbers only. The categories of this project, the kind of mover and the rhythm of a person's daytime place, are turned into 0/1 columns before training, a step shown in the Data section.
+
+**This tab asks whether these refinements change the answer to "whose routine breaks?"**, and it closes the supervised part of the project with one table: every supervised model of the site, scored on the same test people.
+
+## Data
+
+The task, the people and the label are those of the GradientBoosting tab: did a person's routine break in the emergency fortnight, from 34 features of days 0 to 44. Two of the inputs are categories rather than numbers: the **kind of mover** (six kinds from the Clustering tab, such as regular commuters and homebodies) and the **rhythm of the daytime place** (six rhythms, by the hour the place is busiest). XGBoost reads only numbers, so each category becomes its own 0/1 column: 1 for the people in that category, 0 for everyone else (Table 1). Twelve such columns replace the two categories. This **one-hot** step was redone here from the words and checked to give exactly the columns used by the earlier tabs. One-hot encoding keeps the categories unordered: numbering the kinds 1 to 6 would tell the trees that a homebody is "more" than a commuter, which means nothing.
+
+<Figure label="Table" n={1} title="From categories to numbers" src={t28} alt="Table image with six people, their kind of mover and daytime place as text, and five of the twelve 0/1 columns: regular commuters, homebodies, weekend movers, place peak 12:00 and place peak 18:00. Person 13979, a weekend mover whose daytime place peaks at 18:00, has 1 in weekend movers and in place peak 18:00 and 0 elsewhere; person 1232, a homebody with a place peaking at 17:00, has 1 in homebodies only among the columns shown.">
+Each category becomes its own 0/1 column, with exactly one 1 per category for each person. Five of the twelve columns are shown.
+</Figure>
+
+The sets are the same as on the GradientBoosting tab (Table 2): 13,415 training people fit the trees, 3,354 validation people tell early stopping when to stop and choose the settings, and 7,135 test people score the fixed model once. All 34 columns are numeric after the one-hot step, and nobody is in two sets.
+
+<Figure label="Table" n={2} title="Training, validation and test sets" src={t29} alt="Table image with three rows: training, 13,415 people, 19.2 percent broke, fits the trees; validation, 3,354 people, 19.2 percent broke, early stopping and the choice of settings; test, 7,135 people, 18.9 percent broke, scored once.">
+The validation people are used after every tree, to stop, and to compare settings. The test people are used once.
+</Figure>
+
+<Figure label="Table" n={3} title="The training set" src={t30} alt="Table image with five training people, a few of the 34 numeric columns including regularity, commute_km, home_share and two one-hot columns, and the label broke.">
+Five training people, some of the 34 numeric columns and the label. Every column is a number after the one-hot step.
+</Figure>
+
+<Figure label="Table" n={4} title="The test set" src={t31} alt="Table image with five test people in the same columns as Table 3.">
+Five test people in the same columns. None of them was used to fit, stop or tune the model.
+</Figure>
+
+Links: a sample of 500 labelled people with all 34 features, the label and the split is [`data/samples/who_breaks_sample.csv`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/data/samples/who_breaks_sample.csv). The features are built from the cleaned record table in the release [Processed tables, Part 1](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/releases/tag/data-v1).
+
+## Code
+
+Python 3.11 with pandas, NumPy, XGBoost 3.2 (XGBClassifier with early stopping), scikit-learn 1.9 (the Naive Bayes and logistic regression rows of the comparison) and Matplotlib, run on the Alpine cluster at the University of Colorado Boulder.
+
+- [`notebooks/11_knowing_when_to_stop.ipynb`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/notebooks/11_knowing_when_to_stop.ipynb): the one-hot step, early stopping, the choice of learning rate and depth and then of gamma and lambda with validation accuracy, the test confusion matrix, feature importance, the table of every supervised model, and one day of the emergency, with Figures 3 to 7 and Tables 1 to 5.
+- [`code/overview_images_part5.py`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/code/overview_images_part5.py) draws Figures 1 and 2.
+- Every number on this tab is in [`logs/part5_xgb_log.json`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/logs/part5_xgb_log.json).
+
+## Results
+
+### Early stopping
+
+Figure 3 shows early stopping on the real task, with a learning rate of 0.05 and trees of depth 3 grown for up to 1,500 rounds. The validation loss is lowest after 102 trees (0.653). Training continued for 50 more trees without a new best and stopped after 152, keeping the model of tree 102. Without the stop, the loss on the training people would have kept falling, from 0.630 at tree 102 to 0.448 at tree 1,500, while the validation loss rose to 0.693, the loss of a coin. The validation accuracy, with both groups weighted equally, would have fallen from 61.4% to 58.2% and the AUC from 0.662 to 0.638. Every fit on this tab uses the same stop, so the number of trees is never chosen by hand.
+
+<Figure n={3} title="Early stopping on the validation people" src={f68} alt="Log loss against the number of trees on a log scale, up to 1,500. The training curve falls the whole way, from 0.69 to about 0.45. The validation curve falls to about 0.653, is flat from about 50 to 300 trees and rises to 0.69 by 1,500. A dashed line marks the best point at 102 trees and a grey band the next 50 trees, after which training stopped.">
+The training loss keeps falling as trees are added, while the validation loss bottoms out after 102 trees and then climbs. Early stopping keeps tree 102 and never grows the trees that would only fit the training people.
+</Figure>
+
+### Tuning the step size, the depth and the two penalties with validation accuracy
+
+The settings were chosen in two rounds, each fit with early stopping, by **validation accuracy** with both groups weighted equally (Figure 4). The first round crossed four learning rates (0.02, 0.05, 0.1, 0.3) with five depths (1, 2, 3, 4, 6). Validation accuracy ranges from 58.8% (learning rate 0.3, depth 6, stopped after only 4 trees) to 62.4% (learning rate 0.02, depth 3, 233 trees), and depths 2 and 3 are best at every learning rate. Deeper trees overfit sooner, even with early stopping: at depth 6 the best stopping point comes after 4 to 112 trees and the accuracy stays near 60%.
+
+<Figure n={4} title="Validation accuracy for the settings" src={f69} alt="Three panels. Left: a heat map of validation accuracy for learning rates 0.02 to 0.3 against depths 1 to 6, each cell with the accuracy and the number of trees early stopping kept; highest 62.4 percent at learning rate 0.02 and depth 3 with 233 trees, lowest 58.8 percent at learning rate 0.3 and depth 6 with 4 trees. Middle: a heat map for depth-6 trees at learning rate 0.02, gamma 0 to 100 against lambda 0 to 1,000, from 59.8 to 61.8 percent, the best at gamma 10 and lambda 100 with 170 trees. Right: leaves per depth-6 tree against gamma for five lambdas, from about 52 to 60 leaves at gamma 0 down to 1 or 2 at gamma 100, falling fastest for lambda 1,000.">
+Moderate depths and small steps give the best validation accuracy, and deep trees on their own do worse. On depth-6 trees the penalties prune each tree from about 55 leaves to under 20 and raise validation accuracy by about 1.5 points.
+</Figure>
+
+The second round tried XGBoost's own penalties, gamma (0, 1, 3, 10, 30, 100) and lambda (0, 1, 10, 100, 1,000), at the chosen learning rate on two depths: the chosen depth 3 and, on purpose, depth 6, where an unpenalised tree has about 52 leaves and plenty to prune. On depth-6 trees the penalties do what the Overview describes. Raising gamma removes the splits that gain little, and the trees shrink from 52 to 60 leaves to about 17 at gamma 10 and lambda 100, and to one or two leaves at gamma 100. A large lambda shrinks small leaves and prunes faster still (Figure 4, right). The pruned deep trees are better: validation accuracy rises from 60.3% without penalties to 61.8% at gamma 10 and lambda 100, and validation loss improves from 0.658 to 0.652. On depth-3 trees, with only eight leaves to begin with, the penalties change less.
+
+The best validation accuracy over both rounds belongs to **depth 3, learning rate 0.02, gamma 3 and lambda 10**, with 335 trees kept by early stopping: validation accuracy 62.6%, validation loss 0.652 and validation AUC 0.662. The spread across all these settings is small, a few points of accuracy, and much of it is the noise of 3,354 validation people. The tuning mainly confirms that the model should be built from many small, shrunken trees.
+
+### On the test people
+
+With the settings fixed, two versions were scored once on the 7,135 test people. The model that early stopping trained on the training part alone reaches an accuracy of 65.0%, a balanced accuracy of 61.0% and an AUC of 0.647. The same settings refitted on all 16,769 development people, which is how every other model on the site was trained, reach an **accuracy of 65.3%**, a balanced accuracy of 60.8% and an **AUC of 0.649** (Figure 5).
+
+<Figure n={5} title="Confusion matrices on the test people" src={f70} alt="Two confusion matrices for 7,135 test people, rows actual held and broke, columns predicted. XGBoost: 3,937 held predicted held, 1,852 held predicted broke, 626 broke predicted held, 720 broke predicted broke; accuracy 65.3 percent, balanced 60.8 percent, AUC 0.649. Gradient boosting: 4,020 and 1,769, 667 and 679; accuracy 65.9 percent, balanced 59.9 percent, AUC 0.648.">
+XGBoost finds 720 of the 1,346 people whose routine broke, 41 more than gradient boosting, at the price of 83 more false alarms among those who held. Their rankings of people are almost the same.
+</Figure>
+
+XGBoost and gradient boosting rank people almost identically: the difference in AUC is +0.002, with a 95% interval from −0.002 to +0.005, and against AdaBoost it is +0.004 (−0.003 to +0.011). XGBoost catches a few more broken routines and raises a few more false alarms, which gives it the best balanced accuracy and gradient boosting the best plain accuracy. Its risks are well calibrated, from 8% predicted and 7.7% observed in the lowest tenth to 36% and 34.9% in the highest.
+
+### What the trees rely on
+
+Figure 6 shows the feature importance of the final model in two forms. **Gain** adds up how much each feature's splits reduced the loss: regularity carries 28% of the total gain, the commute 15%, the share of records at home 10%, the habit surprise of days 30 to 44 8% and the share of records at night 6%. The trees use 27 of the 34 features in 2,304 splits. The second form measures how far each feature pushes each test person's score, on average, using XGBoost's own breakdown of every prediction into one contribution per feature. By that measure the commute (0.24 log odds) and regularity (0.23) lead together, well ahead of everything else.
+
+<Figure n={6} title="Feature importance" src={f71} alt="Three panels. Left: horizontal bars of the share of total gain for the twelve most important features, regularity at about 28 percent, commute km about 15, home share 10, habit surprise 30 44 about 8, night share 6, then cells per day, moving share, records per day, midday away and smaller ones. Middle: bars of the average push on a test person's score in log odds, commute km about 0.24 and regularity about 0.23 well ahead, then habit surprise, home share, night share and others below 0.09. Right: for each test person, the push of regularity on their score against their regularity, negative and flat around minus 0.2 up to 0.6, then rising in steps to plus 0.3 to plus 0.5 above 0.85.">
+Regularity and the commute dominate by both measures, as they did for the single tree, AdaBoost and gradient boosting. Regularity lowers the score of people below about 0.6 and raises it steeply above.
+</Figure>
+
+The right panel follows regularity person by person. For everyone below a regularity of about 0.6 it lowers the score by about 0.2, and above 0.6 it raises the score in steps, up to about +0.5 for the most regular people. That is the same threshold the decision tree of Part 3 found at its root (0.725) and gradient boosting traced in its risk curve. Four different models, built in different ways, agree on the two warning signs and on where regularity starts to matter, which makes the signs more trustworthy than any single model's accuracy.
+
+### Every supervised model on the same test people
+
+The last result brings every supervised model of the site onto the same 7,135 test people and the same question, with three reference rows (Table 5 and Figure 7). Naive Bayes and logistic regression answered a different question on their own tabs, about days rather than people, so both were fitted here to the who-breaks table, with their settings chosen on the validation people: Naive Bayes on the features cut into 8 bins (validation AUC 0.619, against 0.599 for Gaussian Naive Bayes on the raw columns) and logistic regression with a strong penalty (C = 0.003). The decision tree, AdaBoost and gradient boosting are the models of their tabs.
+
+<Figure label="Table" n={5} title="Every supervised model on the same test people" src={t32} alt="Table image with nine rows and columns for model, tab, accuracy, balanced accuracy, AUC with 95 percent interval, breaks found in the top 20 percent, and AUC behind XGBoost. Naive Bayes 58.8, 59.1, 0.623; decision tree 58.3, 59.4, 0.629; logistic regression 63.2, 59.8, 0.626; AdaBoost 64.5, 60.1, 0.645; gradient boosting 65.9, 59.9, 0.648; XGBoost 65.3, 60.8, 0.649. Reference rows: regularity alone 73.4, 57.2, 0.601; TabICLv2 68.0, 61.5, 0.662; TabPFN-3.5 63.9, 62.1, 0.665.">
+Who breaks, 7,135 test people, 18.9% broke, so always answering "held" scores 81.1% accuracy and finds nobody. The three committees of trees lead the six supervised models by AUC and stay within 0.005 of each other, while two pretrained models do slightly better.
+</Figure>
+
+<Figure n={7} title="Every supervised model, ranking and deciding" src={f72} alt="Two panels. Left: test AUC with 95 percent intervals for each model, Naive Bayes, decision tree and logistic regression around 0.62 to 0.63, AdaBoost, gradient boosting and XGBoost around 0.645 to 0.65 with XGBoost in orange, regularity alone at 0.60, and the pretrained TabICLv2 and TabPFN-3.5 around 0.66, all well right of the coin line at 0.5. Right: test accuracy as full bars and balanced accuracy as pale bars for each model, accuracies between 58 and 68 percent with regularity alone at 73 percent, balanced accuracies between 57 and 62 percent, and a dashed line at 81 percent for always answering held.">
+All models rank people well above chance and well below certainty, with the boosted trees ahead of the simpler models and the pretrained models a little ahead of them. Plain accuracy mostly reflects how many people a model flags, which is why balanced accuracy and AUC are the fairer measures here.
+</Figure>
+
+By AUC, the **best of the six supervised models is XGBoost (0.649)**, followed by gradient boosting (0.648) and AdaBoost (0.645); by balanced accuracy XGBoost again (60.8%); by plain accuracy gradient boosting (65.9%). The differences among the three committees are within their confidence intervals. They are clearly ahead of the simpler models: XGBoost's AUC is higher than the decision tree's by 0.020 (interval +0.010 to +0.030), than logistic regression's by 0.023 and than Naive Bayes' by 0.027. Regularity alone, a single number, already reaches 0.601, so the 33 other features and all the modelling add about 0.05 of AUC to it. The two pretrained tabular models of Part 3 sit higher still (0.662 and 0.665), by about 0.015 with intervals that exclude zero, without any tuning on this data.
+
+Plain accuracy tells a different and misleading story: regularity alone "wins" with 73.4% because it flags few people, and always answering "held" would score 81.1%. With one person in five breaking, a model that finds breaks must also raise false alarms, so accuracy rewards finding nobody. Checking the fifth of people that each model ranks riskiest finds 32 to 35% of all broken routines with any of these models, against 20% at random.
+
+### One day of the emergency
+
+The same XGBoost was given three numbers from the first emergency day (whether the person was seen, the share of the day away from home, and how far that day sat from their habit) and refitted. Its test AUC rises from 0.649 to **0.723** (+0.073, interval +0.059 to +0.087), more than the whole distance from Naive Bayes to the best pretrained model. Accuracy becomes 69.6% and balanced accuracy 66.0%, and checking the riskiest fifth now finds 42.7% of broken routines instead of 33.5%. The gain reaches every fifth of regularity, with AUC 0.68 to 0.71 in each. Day 60 lies inside the window in which breaks were measured, so this is the value of early news rather than a forecast from ordinary days alone.
+
+### What this means
+
+XGBoost is the strongest of the supervised models built on this site, and its refinements work as described: early stopping keeps it from decaying, and the penalties make deep trees compact and better. Yet it improves on plain gradient boosting and AdaBoost only within noise. Together with the table of every model, the conclusion is that the choice of method stopped mattering once it could combine features flexibly: Naive Bayes, a tuned tree and a straight line are clearly worse, and every committee of trees reaches the same level. What would move the needle is information the ordinary weeks do not hold. The pretrained models extract a little more from the same features, and one day of the emergency adds far more than any method. For people who build simulations of a city, the practical message is to spend effort on getting early signals from the disruption itself, and to treat the stand-ins of regular people with long commutes as the most fragile, since every model on the site agrees that those are the routines an emergency breaks.
+

@@ -7,6 +7,17 @@ import Figure from "../../components/Figure.astro";
 import SubTabs from "../../components/SubTabs.astro";
 import SubPanel from "../../components/SubPanel.astro";
 import f31 from "../../assets/figures/f31_place_rhythms_vs_foursquare.png";
+import f73 from "../../assets/figures/f73_calendar_and_typhoon.png";
+import f74 from "../../assets/figures/f74_rhythms_against_names.png";
+import f75 from "../../assets/figures/f75_grid_on_the_map.png";
+import f76 from "../../assets/figures/f76_names_on_the_map.png";
+import f77 from "../../assets/figures/f77_hot_zones.png";
+import f78 from "../../assets/figures/f78_kinds_of_change.png";
+import f79 from "../../assets/figures/f79_forecast_ladder.png";
+import f80 from "../../assets/figures/f80_status_and_typhoon.png";
+import t33 from "../../assets/figures/t33_busiest_blocks.png";
+import t34 from "../../assets/figures/t34_forecast_ladder.png";
+import t35 from "../../assets/figures/t35_assistants_and_status.png";
 import f47 from "../../assets/figures/f47_invisible_breaks.png";
 import f48 from "../../assets/figures/f48_same_break_quieter_signal.png";
 import f49 from "../../assets/figures/f49_own_scale_alarm.png";
@@ -14,7 +25,7 @@ import f50 from "../../assets/figures/f50_independent_check.png";
 import f51 from "../../assets/figures/f51_triage.png";
 import f52 from "../../assets/figures/f52_llm_stand_ins.png";
 
-<p class="lede">I extend this course project with an independent study. First in my line of work on agents as models of how people decide and act.</p>
+<p class="lede">This course project is extended by an independent study, the first in a line of work on agents as models of how people decide and act.</p>
 
 <SubTabs label="Research sections" items={[{ id: "findings", label: "Findings" }, { id: "study", label: "The study" }, { id: "progress", label: "Progress" }, { id: "limits", label: "Limits" }]} />
 
@@ -23,11 +34,153 @@ import f52 from "../../assets/figures/f52_llm_stand_ins.png";
 <p class="note">What the study has found so far, newest first. The plan behind it is under The study.</p>
 
 <ul class="findings-index">
+<li><a href="#the-city-gets-its-names">The city gets its names</a><span class="what">The 60 ordinary days are 15 September to 13 November 2019, the grid is a one-degree box around Nagoya, and one of the days is the typhoon Saturday of 12 October.</span></li>
+<li><a href="#where-the-city-changed">Where the city changed</a><span class="what">In the emergency the airport, the ports and the central stations lost a large share of their visitors, while most of the region moved with the regional trend. Shared visitors tie places together but did not carry the change.</span></li>
+<li><a href="#agents-forecast-the-places">Agents forecast the places</a><span class="what">Every forecaster, from habit to pretrained models, misses the emergency when told nothing. A few days of real data close most of the gap.</span></li>
+<li><a href="#does-status-protect-a-place">Does status protect a place?</a><span class="what">On the typhoon Saturday trips fell by distance, not by the status of the destination. Two open-weight assistants were asked the same questions.</span></li>
 <li><a href="#invisible-breaks">Invisible breaks</a><span class="what">An alarm built for everyone sees the broken routines of people with regular weeks and misses most of the others. Judging each person against their own ordinary days more than halves the gap.</span></li>
 <li><a href="#language-model-stand-ins">Language-model stand-ins</a><span class="what">Two language models playing real people from their ordinary weeks could not tell whose routine would break. They expected almost everyone's to.</span></li>
-<li><a href="#reading-anonymous-places-through-named-ones">Reading anonymous places through named ones</a><span class="what">The daily rhythms of anonymous grid squares, read against named Foursquare places.</span></li>
+<li><a href="#reading-places-through-their-rhythms">Reading places through their rhythms</a><span class="what">The daily rhythms of grid squares, read against named Foursquare places before the dataset's own place names were used.</span></li>
 <li><a href="#signals-for-an-agent-that-updates-itself">Signals for an agent that updates itself</a><span class="what">Two signals an agent could watch to know when its picture of a person is going out of date.</span></li>
 </ul>
+
+## The city gets its names
+
+YJMob100K describes its people on a grid of 200 by 200 squares of 500 metres and numbers its days from 0 to 74, without dates. Its authors have since said that the region is around Nagoya. Three things that the files do not state were worked out here and checked against outside sources: which days of the calendar the numbered days are, where the grid lies on a real map, and what its 85 categories of places are (code and checks in [`notebooks/12_the_city_gets_its_names.ipynb`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/notebooks/12_the_city_gets_its_names.ipynb)).
+
+### The calendar and the typhoon
+
+Part 1 typed every day from the data alone: weekend-like, or a weekday that runs like a rest day. If the 60 ordinary days are a real stretch of the calendar, exactly one start date should put every Saturday, Sunday and weekday public holiday of Japan on those days and nowhere else. Of 2,921 start dates from 2015 to 2022, exactly one does, and the next best gets two days wrong: day 0 is Sunday 15 September 2019 and day 59 is Wednesday 13 November. The five quiet weekdays are Respect for the Aged Day, the Autumnal Equinox, Physical Education Day, the Emperor's enthronement on Tuesday 22 October and the substitute holiday of 4 November (Figure 1).
+
+That makes day 27, the emptiest of all 75 days, Saturday 12 October 2019, when Typhoon Hagibis crossed central Japan and rail lines in the region were stopped by plan. Against the other ordinary Saturdays, 9% fewer people were recorded that day, those who were recorded passed through 43% fewer squares, and 8.6% of them never left one square, against 1.4% on a usual Saturday. The loss was largest in the afternoon, when records fell to 58% of a usual Saturday.
+
+<Figure n={1} title="An ordinary autumn, a typhoon and an emergency" src={f73} alt="Left: the share of people's half hours with a record for each of the 75 days, weekends lower, the five weekday public holidays labelled by date and name, a deep dip on day 27 labelled 12 October 2019, Typhoon Hagibis, and the last fifteen days shaded as the emergency block with dates unknown. Right: records per half hour on the typhoon Saturday against the mean of the other seven ordinary Saturdays, the typhoon line below from 07:00 onward, lowest in the afternoon.">
+The holidays of autumn 2019 fall exactly on the quiet weekdays of the data, and the emptiest day is the typhoon Saturday. Its records fall below a usual Saturday from mid-morning and stay low all afternoon.
+</Figure>
+
+The emergency block is different. Its week is shifted by four days against the ordinary days and it starts on a Monday, so it was cut from another stretch of time. Its rest days fit 32 different fortnights between 2015 and 2022, so the calendar alone cannot date it. Two signs suggest it is some months away from the ordinary weeks: 2.8% of people sleep in a different place there, against under 1% between ordinary fortnights, and regulars of a place return far less often than ordinary drift would explain (Where the city changed, below).
+
+### The grid on the map
+
+OpenStreetMap places inside a wide box around Nagoya were counted on candidate grids and correlated, square by square, with the dataset's own count of places: each of the 8 ways to flip and turn the grid, every shift of up to 130 squares and 289 cell sizes from 430 to 590 metres in each direction, 157 million placements in all. Plain 500 metre squares fit only loosely (r = 0.48). One placement stands far above every other: squares of exactly 0.005 degrees of longitude and latitude, with x running north and y running east, covering the one-degree box from 136.5 to 137.5 east and 34.5 to 35.5 north (r = 0.81, next best placement 0.58; Figure 2). Moving the corner by a quarter of a square lowers the fit on every side, so the box is round to the degree.
+
+<Figure n={2} title="The grid placed on the map" src={f75} alt="Four panels. First, the dataset's records per square drawn on the fitted grid between longitude 136.5 and 137.5 and latitude 34.5 and 35.5, showing Ise Bay as an empty area and dense activity around Nagoya, with city names. Second, OpenStreetMap places per square in the same box with railway stations as dots, the same shapes. Third, the best fit over all shifts for each cell size east-west and north-south, highest at 456 by 553 metres, marked 0.005 degrees, low at 500 by 500 metres and at the half mesh. Fourth, the fit of every nearby placement, a single sharp peak of 0.81 at the fitted position.">
+Placed on the fitted grid, the dataset and the map show the same coastline, the same city centres and the same rail corridors. The fit peaks sharply at squares of 0.005 degrees, which are not square on the ground.
+</Figure>
+
+A square of 0.005 degrees is 456 metres east-west by 553 metres north-south at this latitude, not 500 by 500. Distances measured so far as if the squares were 500 metres differ from the true ones by 9% at most, and the two agree at r = 0.996 for the 18,656 people who commute, so no earlier result changes. The box holds Nagoya, Gifu, Toyota, Okazaki, Yokkaichi and most of Ise Bay, 91 by 111 kilometres. Every square now has its coordinates, its nearest railway station and its town (Table 1).
+
+<Figure label="Table" n={1} title="The busiest squares, with their names" src={t33} alt="Table image with fifteen rows: x, y, where, latitude and longitude, people at noon, places and the most common named places. The busiest is Nagoya Station, Nagoya, at 35.1725, 136.8825, with 105 people of the dataset at noon on an average workday and 1,665 places, most of them clothes stores, Japanese restaurants and sweets shops; then Hisaya-odori, Kokusai Center, Marunouchi, Sakae and Fushimi stations, all in central Nagoya.">
+The fifteen busiest squares at noon on an ordinary workday are all in central Nagoya, around the main station and Sakae. Their named places are what one would expect there: clothes stores, restaurants, bars and offices.
+</Figure>
+
+### The names of the places
+
+The dataset ships a small file that names its 85 categories, in the order of their numbers; earlier tabs treated the categories as anonymous, which was a mistake. The names are checked here against the map: a dictionary written down before looking pairs 36 categories with OpenStreetMap tags (Transit Station with stations and bus stops, Church with places of worship, and so on). Every kind of place is denser in the centre, so the overall density was taken out of both sides first. Each category then follows its own tags more closely than any of 99 common tags for 23 of the 34 categories with enough map points, and is among the best three for 27; its mean correlation with its own tags is 0.34, against 0.06 when the tags are shuffled between categories (Figure 3). Schools, kindergartens, post offices, hotels, public baths and temples match best. A few labels mean less than they say: the 13,436 "Driving School" places follow car dealers and garages, and "Fishing" places follow nothing on the map at all.
+
+<Figure n={3} title="Each named category against the map tags it should follow" src={f76} alt="Horizontal bars for 34 dataset categories, the correlation over the 40,000 squares between each category and the OpenStreetMap tags it should follow, after overall density is taken out. Blue bars, own tags the best match, run from School at 0.74 through Kindergarten, Hotel, Post Office, Hot Spring and City Hall around 0.55 to 0.63, down to Heavy Industry at 0.17; yellow bars are among the best three; grey bars at the bottom, Laundry, Grocery Store, Real Estate, Parking Area, Cemetary, Driving School and Swimming Pool, are closer to other tags, for example Driving School closer to shop=car.">
+Most named categories follow their own kind of place on the map, which confirms both the names and the placement of the grid. A handful, such as Driving School, follow something else.
+</Figure>
+
+The names also allow a check of Part 2's reading of places by their daily rhythm, which was made before the names were used (Figure 4). Squares busiest at 17:00 and 18:00 hold 26 to 29% more bars and nightlife than an average square, squares busiest at 08:00 and noon about 25% more offices and industry, and squares too quiet for any rhythm two and a half times as many temples, cemeteries and community halls. The rhythms point the right way, but only by family: a single category cannot be told from its rhythm.
+
+<Figure n={4} title="Rhythm types against named places" src={f74} alt="Heat map with ten families of named places as rows, eating out, drinking and nightlife, shopping, everyday errands, health and care, schools, offices and industry, leisure, travel, civic and ceremony, and six rhythm types as columns, too quiet for a rhythm and busiest at 08:00, 12:00, 17:00, 18:00 and 20:00. Each cell is the family's share in those squares against its share everywhere: drinking and nightlife 1.29 and 1.26 in the 17:00 and 18:00 columns and 0.20 in the quiet column; offices and industry 1.24 and 1.25 at 08:00 and 12:00; civic and ceremony 2.51 in the quiet column.">
+Each family of named places in the squares of each rhythm type, against its share in all squares. Nightlife leans to the evening rhythms, offices to the morning and noon ones, and temples and cemeteries to the quiet squares.
+</Figure>
+
+## Where the city changed
+
+With places named and placed, the emergency can be read place by place. A visit here is a person seen in a square in at least two half hours of a day, outside the 3 by 3 squares around their own home: 2.5 million visits on 75 days. For every busy square, the visits of the emergency fortnight are set against what the same mix of days brings in ordinary weeks, with the regional trend taken out. The regional trend itself is a fall of 9.6% in visits away from home, 11% per person on workdays and 21% on Sundays (code in [`notebooks/13_where_the_city_changed.ipynb`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/notebooks/13_where_the_city_changed.ipynb)).
+
+### A few hubs, for the whole fortnight
+
+The first test made the city look full of hot spots: a third of busy squares changed by more than ordinary fortnights would explain. A second check showed why. Splitting the people into two random halves and measuring each square's change in each half separately, quiet squares do not agree with themselves: their change hangs on a few regulars who stopped coming. For the busiest squares the two halves agree well (r = 0.64), while in an ordinary fortnight they barely agree at all (r = 0.02). The test was therefore rebuilt to count two kinds of chance, how much a square wanders between fortnights and how much its change depends on particular people. With both counted, 28 of 5,432 busy squares are hot at a false discovery rate of 5%, against 1 of 5,444 in an ordinary fortnight (Figure 5).
+
+<Figure n={5} title="Where the region changed" src={f77} alt="Left: a map of the region with each busy square coloured by its own change in visits, beyond the regional trend and beyond chance, from red for minus 34 percent to blue for plus 52 percent, with 28 hot squares ringed. Middle: central Nagoya up close, hot squares boxed at Nagoya Station, Kokusai Center and Hisaya-odori in red and Taiko-dori in dark blue. Right: visits of groups of busy hot squares day by day as a percentage of the usual for that kind of day: the region around 80 to 95, the airport and Rinku Tokoname 25 to 55, the ports 23 to 50, Toyotashi Station 23 to 75, the Nagoya Station hubs 55 to 75, Taiko-dori 125 to 250.">
+Once chance is counted properly, most squares move with the regional trend and a few hubs stand out: the airport, the ports, central Toyota and the stations of central Nagoya. Their change lasts the whole fortnight.
+</Figure>
+
+The busy hot squares tell a coherent story. The two squares of Central Japan International Airport lost 55 and 62% of their visits and the station of Rinkū Tokoname beside it 40%. The port areas of Kinjō-futō and Takahama lost 55 and 58%, central Toyota 44%, and the hubs of central Nagoya 26% (Nagoya Station), 27% (Hisaya-odori, by Sakae) and 43% (Kokusai Center). One square just west of Nagoya Station, at Taiko-dori, almost doubled. The smaller hot squares mostly lost nearly every visitor, which looks like single places closing or seasons changing. Taken together, the losses fall on long-distance travel, the ports and the central hubs.
+
+Kinds of places shift the picture by a few percent rather than by half (Figure 6). Bars and nightlife lost 5% more than the region and eating out 3% more, while care homes, schools, parks and temples lost 2 to 5% less. The typhoon Saturday, a single day with a known cause, sorted the larger categories in much the same order (rank correlation +0.61), with far larger swings. Square by square, though, the named places and the location of a square told nothing about its change on areas the model had not seen: boosted trees fitted on 10 km tiles and tested on others explained none of it, against a ceiling of about a quarter that is not chance.
+
+<Figure n={6} title="What kinds of change" src={f78} alt="Three panels. Left: histograms on a log scale of each square's change in units of its chance, the ordinary stretch narrow and the emergency wider, 1 square flagged against 28 hot. Middle: change against the region for ten families of places, the emergency fortnight in orange and the typhoon Saturday in pink: drinking and nightlife minus 5 and minus 11 percent, eating out minus 3 and minus 10, leisure plus 1 and minus 10, health and care plus 1.5 and plus 8, civic and ceremony plus 2 and plus 7. Right: categories as dots, the typhoon change on the horizontal axis and the emergency change on the vertical, rising together, Western restaurant, clothes store, bar and swimming pool low on both, elderly care home, cemetery and church high on both.">
+The emergency and the typhoon pulled back on eating out, nightlife and clothes shops and held on to care, schools and temples. Their order agrees across categories even though the sizes differ.
+</Figure>
+
+### Ties between places, and what they did not carry
+
+Two squares are tied when the same person visits both on one day. The share of a square's visitor-days that also include another square is a measure of how much it leans on that square, the idea of a dependency network of businesses built from shared visitors (Yabe et al., 2025). The ties are real and stable: measured on the first and the second half of the ordinary days they agree at r = 0.86. They reach further than distance: 36% of all dependence lies within 750 metres, but 31% lies beyond 5 kilometres, and only 55% of a square's ten strongest ties are among its ten nearest busy squares.
+
+In this emergency, however, the ties did not carry the change. With people split in two halves, a square's change in one half was told neither by the change of its tied squares nor by that of its neighbours in the other half, at any distance and for squares of any size, while the square's own change in the other half was told well. Strongly tied pairs moved together no more than untied pairs at the same distance. A square's fate was its own, which for a simulation means that a disruption cannot be spread across a city simply along its visit network.
+
+The last check concerns the gap between the ordinary weeks and the emergency block. Of the people who visited a square on four or more of days 0 to 44, 78% came back in days 45 to 59 but only 54% in the emergency, and those who came back came as often as before. Ordinary drift is slower: regulars of days 0 to 14 are seen again by 89%, 86% and 83% in the next three fortnights, and by 62% in the emergency. Part of the emergency's change is therefore people's lives moving on over an unknown gap, which every number above includes.
+
+## Agents forecast the places
+
+A simulated city has to say what will happen to its places before it happens. Here a ladder of forecasters predicts the daily visits of the 1,000 busiest squares, which hold 29% of all visits away from home, for the emergency fortnight from the 60 ordinary days. The same ladder forecasts an ordinary fortnight, days 45 to 59 from days 0 to 44, as the yardstick. Each forecaster is scored on days 6 to 15 of the fortnight by its error, the sum of its misses over the sum of real visits ([`notebooks/14_agents_forecast_the_places.ipynb`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/notebooks/14_agents_forecast_the_places.ipynb)).
+
+- **Habit:** each square's mean visits on the same kind of day (workday, Saturday, Sunday or weekday holiday), over all past days or the last four weeks.
+- **Agents replaying their own days:** every person replays one of their own past days of the same kind, drawn at random, and visits are counted from the replayed paths, once and as the mean of 20 runs. These are the "agents that move" of the project, and their paths for three emergency days are kept for the map beside the real people's.
+- **Boosted trees:** gradient boosting and XGBoost as one model for all squares, trained by standing at earlier days of the history and forecasting 1 to 15 days ahead.
+- **Pretrained models:** Chronos-2 (Amazon, 2025), a foundation model for time series, reading each square's daily series zero-shot, once alone and once told the kind of each coming day; and TabPFN-3.5 (Prior Labs, 2026) reading 10,000 of the trees' training rows as examples. Both ran on an RTX PRO 6000 GPU.
+
+### Told nothing, every forecaster misses the emergency
+
+In the ordinary fortnight the forecasters of Table 2 all land between 22.5% and 25.7% (Figure 7 shows them too). Plain habit is the best, and agents that replay their own days match it (22.9%): averaged over many runs they reproduce habit, which is what they should do in ordinary times, while a single run adds the noise of one possible fortnight (29.6%). Chronos-2, told the kind of day, is as good as habit (22.9%) without having been trained on this data at all.
+
+In the emergency fortnight the same forecasters miss by 35% to 65%, and all of them expect too many visitors, by 15% to 34%. The boosted trees and TabPFN do best (34.7% to 35.2%), habit and agents next (about 38%). Chronos-2 fails worst, with 47% when told the kind of day and 65% when not, for a reason that matters for any simulation fed real data: the emergency block was spliced in with its week shifted by four days, so a model that learns the weekly rhythm from the series itself puts the weekend on the wrong days. On the eleven busy hot squares of the previous finding every forecaster misses by 54% to 82%.
+
+<Figure label="Table" n={2} title="The forecast ladder" src={t34} alt="Table image with seven forecasters and their error on days 6 to 15: habit, all past days, 22.5 percent ordinary, 37.9 emergency, 29.3 after three emergency days seen, bias plus 22.9, busy hot cells 71.8; agents replaying their own days 22.9, 38.3, 29.6, plus 23.0, 72.1; gradient boosting 23.1, 34.8, 29.3, plus 15.0, 64.5; XGBoost 25.7, 34.7, 28.6, plus 14.7, 54.0; TabPFN-3.5 23.3, 35.2, 29.4, plus 16.4, 65.6; Chronos-2 series alone 24.8, 65.2, 62.0, plus 34.0, 81.6; Chronos-2 told the kind of day 22.9, 47.4, 42.9, plus 27.3, 71.5.">
+Every forecaster is about equally good in an ordinary fortnight and much worse in the emergency, where all of them expect too many visitors. Three days of real data bring most of them to about 29%.
+</Figure>
+
+### Told a few days, they recover most of the way
+
+Each forecaster was then told the first 1, 3 or 5 days of the fortnight. Habit, agents and the trees were corrected by the ratio of what was seen to what they had forecast for those days, one ratio per square pulled toward the city's ratio by a prior chosen on the ordinary fortnight. Chronos-2 simply read the days as more history. One day of news brings the boosted trees, habit and agents from 35 to 38% down to about 30%, three days to about 29% and five days to 28 to 29%, with the bias gone (Figure 7). The ordinary fortnight barely changes with the same correction, which shows that it does no harm when nothing has happened. The correction also learns which squares changed: after three days, the forecast change of each busy square follows its real change with a correlation of 0.63 for XGBoost and 0.38 for habit, and after five days 0.71 and 0.52.
+
+<Figure n={7} title="Forecasting the places, before and after a few days of news" src={f79} alt="Three panels. Left: horizontal bars of each forecaster's error on days 6 to 15, grey for the ordinary fortnight around 23 to 26 percent and coloured for the emergency fortnight: habit 38 percent with bias plus 23, agents 38, gradient boosting and XGBoost 35, TabPFN-3.5 35, Chronos-2 alone 65, Chronos-2 told the kind of day 47. Middle: error against days of the fortnight already seen, 0, 1, 3 and 5, solid emergency lines for habit, agents and XGBoost falling from 35 to 38 percent to 28 to 29, Chronos-2 falling slowly from 47 to 40, dotted ordinary lines flat near 22 to 26. Right: daily visits of the 11 busy hot squares, real visits between 200 and 370 a day, habit and Chronos-2 forecasts near 400 to 530, XGBoost near 330 to 430, and habit corrected after 3 days closer to the real line.">
+Told nothing, every forecaster expects the emergency to look like ordinary weeks. One to three days of real data close most of the gap for every forecaster except Chronos-2, which cannot unlearn the shifted week.
+</Figure>
+
+The gap does not close completely. After five days the best forecasters still miss by 28%, against 22% in an ordinary fortnight, and on the hot squares the corrected habit still forecasts too many visitors. That residual is the part of the emergency that a single ratio per square cannot describe, such as a weekend that changes more than the workdays. For a simulation of a city, the practical rule matches the one found for people on the Regression tab: the first days of a disruption are worth far more than any refinement of the model, and a simple correction from them recovers most of what a sophisticated forecaster loses.
+
+
+
+## Does status protect a place?
+
+Sociology describes status as deference that is given and not returned (Gould, 2002): a place earns it when people come to it from areas it does not visit back, and more so when those visitors themselves come from places others seek out. If status works the way it is often said to, high-status places should hold on to their visitors when going out becomes costly. The typhoon Saturday offers a clean test of that idea, and the emergency fortnight a second one. The hypothesis was written into the notebook before the test was run: on the typhoon Saturday, trips to high-status areas fell less than trips of the same length, from the same home area, to areas of lower status ([`notebooks/15_does_status_protect_a_place.ipynb`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/notebooks/15_does_status_protect_a_place.ipynb)).
+
+### A status score from who visits whom
+
+A chosen visit here is a visit to a square that is neither near the person's home nor near their daytime place: 1.6 million of them on ordinary days. Squares were grouped into areas of 4 by 4 squares, about 2 kilometres across, and every area was given a status score from the network of chosen visits between home areas and destination areas: its PageRank, the share of visits that end there when a visit from a sought-after area counts for more. For the 1,000 areas with enough visits, the score goes with how many different home areas send visitors (r = +0.86), with nightlife and restaurants in the area (+0.49 and +0.34) and against temples, cemeteries and community halls (−0.53). It is not just distance from the centre (r = −0.30). The highest scores belong to the area around Nagoya Station, Sakae, Kanayama, the centre of Gifu and Imaike.
+
+### The test
+
+For every pair of home area and destination area, trips on the typhoon Saturday were set against the same pair's mean on the other seven ordinary Saturdays, in a Poisson model with one term for each home area, so that a home area's own drop from rain or closed lines is taken out. Distance from home enters in bands of one kilometre, and the destination's mix of named places and its size are held fixed. A positive status term means status protected the place. A placebo runs the same model on each ordinary Saturday against the other six, which shows how large the term gets by chance.
+
+On the typhoon Saturday 8,308 such trips were made where 22,153 were expected, 62% fewer. One standard deviation more status went with 12% more surviving trips, with a 95% interval from −5% to +28% over redraws of the home areas. On the seven ordinary Saturdays the same term ranged from −3% to +15%, and the typhoon value lies one standard deviation above their mean (Figure 8). So the sign leans the way the hypothesis predicted, but the size is what an ordinary Saturday produces, and **the data does not show that status protected places from the storm**. In the emergency fortnight the term is −2% (−6% to +3%): no protection at all.
+
+What the storm did instead was cut trips by distance. Trips under 3 kilometres fell by 40%, trips of 3 to 10 kilometres by 66% and trips of 10 kilometres or more by 79%. People who still went out made shorter trips (median 4.0 kilometres against 6.2) and set off earlier, on average at 9:40 instead of 11:10, before the rain was heaviest. Trips to the top tenth of areas by status fell from 28% of all chosen trips to 25%, because high-status areas are where long trips go.
+
+<Figure n={8} title="Status, distance and the typhoon" src={f80} alt="Three panels. Left: a map of 1,000 areas coloured by status, highest around central Nagoya, Kanayama and Gifu, sized by visits received. Middle: bars of trips on the typhoon Saturday against usual by trip length, minus 40 percent under 3 km, minus 66 percent from 3 to 10 km and minus 79 percent from 10 km, with an inset of the status effect: grey dots for each ordinary Saturday between about minus 3 and plus 15 percent, the typhoon Saturday at plus 12 percent with an interval from minus 5 to plus 28, and the emergency fortnight near minus 2 percent. Right: two assistants' guesses of each area's change on the typhoon Saturday against the real change, with a dashed line where guess equals reality.">
+Trips on the typhoon Saturday fell with distance, and the extra pull of high-status areas stayed inside the range of ordinary Saturdays. Asked to guess, the assistants expected the central areas to empty most.
+</Figure>
+
+### What two open-weight assistants believe
+
+Two open-weight assistants, Gemma 4 (31 billion parameters, Google) and Qwen3.6 (35 billion, of which 3 billion are active per word, Alibaba), were run locally and shown the 30 busiest areas by station, city and their most common kinds of places, three times in different orders. They were asked to rank the areas by status and to guess each area's change in visitors on a typhoon Saturday ([`code/assistants_rank_places.py`](https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/code/assistants_rank_places.py); answers in Table 3). Both gave stable answers across orders (rank agreement 0.90), and both ranked the areas by status roughly as the data does (rank correlation 0.47 for Gemma and 0.49 for Qwen), putting Nagoya Station and Sakae at the top as the data does.
+
+On the typhoon, both expected the opposite of the sociological hypothesis: the central, high-status areas would empty most. That expectation was closer to reality than the hypothesis. Gemma's guesses follow the real changes with a rank correlation of +0.49 and Qwen's +0.17, while the data's own status score goes against them (−0.34), since the central areas, reached by train from far away, did lose the most. Gemma guessed a mean change of −50% and Qwen −72%, against a real −63%, missing each area by 16 and 13 points on average.
+
+<Figure label="Table" n={3} title="The 30 busiest areas, the data and the assistants" src={t35} alt="Table image with 30 areas: id, station, town, status score and rank, real change on the typhoon Saturday, and each assistant's status rank and typhoon guess. For example Nagoya: status 5.4, rank 1, real change minus 74 percent, Gemma rank 2 and guess minus 70 percent, Qwen rank 2 and guess minus 85 percent. Iwakura: status 1.7, rank 30, real change minus 32 percent, Gemma rank 28 and guess minus 33 percent, Qwen rank 29 and guess minus 62 percent.">
+Status from the data and from the two assistants, beside each area's real change on the typhoon Saturday. Both assistants put the central stations on top and expected them to lose the most, which is roughly what happened.
+</Figure>
+
+For an agent-based simulation the lesson cuts two ways. A storm acts on a city through the cost of distance, not through the prestige of destinations, so a simulator should let travel cost carry the shock. And an assistant used to sanity-check a simulation can hold a reasonable picture of a city it has only read about, here a better one than a plausible sociological story, but its numbers still need checking against what people actually did.
+
+
+
 
 ## Invisible breaks
 
@@ -39,7 +192,7 @@ The political scientist James C. Scott argued in *Seeing Like a State* (1998) th
 
 Routines broke in every fifth: in 13.0% of the least regular people and 30.0% of the most regular. The alarm saw very different shares of those breaks (Figure 1). It flagged 4.3% of the breaks in the least regular fifth, then 17.4%, 24.6% and 44.8%, and 59.5% in the most regular fifth. By kind of mover it saw 75.5% of weekend movers' breaks and 64.1% of regular commuters', but 7.7% of mid-range movers' and 6.5% of far roamers'. Most breaks among people who live irregularly happened without the alarm ever firing.
 
-<Figure n={1} title="Invisible breaks" src={f47} alt="Two bar charts of the percentage of people whose routine broke, each bar split into a hatched part for breaks never flagged and a filled part for breaks flagged by the alarm. By fifth of regularity, from least to most regular, the whole bars are about 13, 16, 16, 20 and 30 percent, and the labels say 4, 17, 25, 45 and 59 percent seen. By kind of mover, the labels say far roamers 7 percent seen, mid-range movers 8, regular commuters 64, local regulars 40, weekend movers 76 and homebodies 26 percent.">
+<Figure n={9} title="Invisible breaks" src={f47} alt="Two bar charts of the percentage of people whose routine broke, each bar split into a hatched part for breaks never flagged and a filled part for breaks flagged by the alarm. By fifth of regularity, from least to most regular, the whole bars are about 13, 16, 16, 20 and 30 percent, and the labels say 4, 17, 25, 45 and 59 percent seen. By kind of mover, the labels say far roamers 7 percent seen, mid-range movers 8, regular commuters 64, local regulars 40, weekend movers 76 and homebodies 26 percent.">
 The share of people whose routine broke (whole bars) and the part of those breaks the alarm flagged (filled), by fifth of regularity (left) and by kind of mover (right). The alarm sees most breaks among regular people and few among irregular ones.
 </Figure>
 
@@ -49,7 +202,7 @@ Irregular people's breaks are not smaller. Measured by the habit model, the typi
 
 From d′ follows how many days of evidence it takes to tell a shift of that size from ordinary wobble, accepting a 5% chance of a false alarm and aiming to catch 80% of real shifts: about 29 days in the least regular fifth, 42 in the second, 25 in the third, 12 in the fourth and 5.5 in the most regular (right). The emergency lasted 15 days. Only 40% of the breaks in the least regular fifth could have become visible within it, against 71% in the most regular. And for more than a quarter of the breaks in each of the three least regular fifths, d′ is zero or below: the break did not move the evidence toward the emergency at all, so no amount of waiting would reveal it to this alarm.
 
-<Figure n={2} title="Same break, quieter signal" src={f48} alt="Three panels for people whose routine broke, by fifth of regularity, with a dot for the median and a grey bar for the middle half. Left: the rise in surprise per seen half hour, medians between 0.29 and 0.37 in every fifth. Centre: d prime, the emergency shift divided by the ordinary wobble, medians 0.46, 0.38, 0.50, 0.73 and 1.06 from least to most regular, with the bars of the three least regular fifths reaching below zero. Right: days of evidence needed on a log scale, medians about 29, 42, 25, 12 and 5.5, a dashed red line at 15 days labelled the emergency lasted 15 days, the bars of the three least regular fifths reaching the top of the scale labelled 1,000 or never, and the share visible within the 15 days written above: 40, 37, 41, 55 and 71 percent.">
+<Figure n={10} title="Same break, quieter signal" src={f48} alt="Three panels for people whose routine broke, by fifth of regularity, with a dot for the median and a grey bar for the middle half. Left: the rise in surprise per seen half hour, medians between 0.29 and 0.37 in every fifth. Centre: d prime, the emergency shift divided by the ordinary wobble, medians 0.46, 0.38, 0.50, 0.73 and 1.06 from least to most regular, with the bars of the three least regular fifths reaching below zero. Right: days of evidence needed on a log scale, medians about 29, 42, 25, 12 and 5.5, a dashed red line at 15 days labelled the emergency lasted 15 days, the bars of the three least regular fifths reaching the top of the scale labelled 1,000 or never, and the share visible within the 15 days written above: 40, 37, 41, 55 and 71 percent.">
 For people whose routine broke, by fifth of regularity: the size of the break (left), how far it moved their daily evidence relative to its ordinary wobble (centre) and how many days of evidence it would take to see (right, on a log scale). The break is about as large in every fifth, but among irregular people it is quieter and often needs longer than the emergency lasted.
 </Figure>
 
@@ -59,7 +212,7 @@ Part of the blindness comes from the alarm's design. It measures everyone on one
 
 The fairness criterion called equal opportunity ([Hardt, Price and Srebro, 2016](https://arxiv.org/abs/1610.02413)) asks that the people who need to be found have the same chance of being found, whatever group they belong to. Here those are the people whose routine broke, and the groups are the fifths of regularity. With one scale for everyone, the best-seen fifth has its breaks found 55 percentage points more often than the worst-seen fifth. On each person's own scale the gap is 23 points. The most regular fifth pays a little for it: 52.0% of its breaks are flagged instead of 59.5%.
 
-<Figure n={3} title="Part of the blindness is the alarm's design" src={f49} alt="Two grouped bar charts by fifth of regularity, grey bars for one scale for everyone and blue bars for each person on their own scale. Left: the percentage of broken routines flagged during the emergency, 4 against 32 percent in the least regular fifth, then 17 against 29, 25 against 34, 45 against 40, and 59 against 52 percent in the most regular fifth. Right: the percentage of people flagged on the ordinary days 45 to 59, between 0 and 9 percent for one scale and between 2 and 6 percent for the own scale.">
+<Figure n={11} title="Part of the blindness is the alarm's design" src={f49} alt="Two grouped bar charts by fifth of regularity, grey bars for one scale for everyone and blue bars for each person on their own scale. Left: the percentage of broken routines flagged during the emergency, 4 against 32 percent in the least regular fifth, then 17 against 29, 25 against 34, 45 against 40, and 59 against 52 percent in the most regular fifth. Right: the percentage of people flagged on the ordinary days 45 to 59, between 0 and 9 percent for one scale and between 2 and 6 percent for the own scale.">
 The share of broken routines flagged (left) and of people falsely flagged on the ordinary days 45 to 59 (right), by fifth of regularity, with one scale for everyone and with each person on their own scale. The own scale lifts the least regular fifth from 4% to 32% and lowers the false alarms where they were highest.
 </Figure>
 
@@ -67,7 +220,7 @@ The share of broken routines flagged (left) and of people falsely flagged on the
 
 What remains invisible could be missing from the data, or missing from what the alarm looks at. A check answers this. Chronos-2, a forecasting model pretrained on other time series and used on the NaiveBayes tab, asks only whether a person's days stopped following that person's own past. It does not ask whether they changed the way most people changed. Within each fifth, its forecast error tells broken routines from held ones with an AUC of 0.82 in the least regular fifth and between 0.75 and 0.77 in the others (Figure 4). The habit evidence that the alarm adds up does this only weakly in the least regular fifth (AUC 0.61) and well in the most regular (0.84). So irregular people's breaks are in the data. They were different from the change most people made, and that common change is what the alarm's evidence measures.
 
-<Figure n={4} title="The blind spot belongs to the detector" src={f50} alt="Line chart of AUC in percent within each fifth of regularity, with a dashed line at 50 labelled no better than chance. Habit evidence on one scale, grey, and on the own scale, blue, rise together from about 61 in the least regular fifth to 59, 62, 71 and 84 in the most regular fifth. Chronos-2 forecast error, green, is highest in the least regular fifth at about 82 and stays between about 75 and 77 in the other fifths.">
+<Figure n={12} title="The blind spot belongs to the detector" src={f50} alt="Line chart of AUC in percent within each fifth of regularity, with a dashed line at 50 labelled no better than chance. Habit evidence on one scale, grey, and on the own scale, blue, rise together from about 61 in the least regular fifth to 59, 62, 71 and 84 in the most regular fifth. Chronos-2 forecast error, green, is highest in the least regular fifth at about 82 and stays between about 75 and 77 in the other fifths.">
 The AUC for telling broken from held routines within each fifth of regularity: the habit evidence on one scale and on each person's own scale, and Chronos-2's forecast error. The habit evidence is weak for the least regular people, while Chronos-2 sees their breaks best.
 </Figure>
 
@@ -77,7 +230,7 @@ Suppose a city can afford to check on one person in five during an emergency, fo
 
 A city could also keep part of the budget for the least regular two fifths. Up to 30% of the budget, that costs nothing at all on day 62. Beyond it, it trades breaks found overall for breaks found among them: with 60% kept for them, 43.2% of their breaks are found and the total falls from 43.3% to 36.6% (right). [Bertsimas, Farias and Trichakis (2011)](https://doi.org/10.1287/opre.1100.0865) call such a trade the price of fairness. Here a moderate reserve comes free.
 
-<Figure n={5} title="Whom to check first" src={f51} alt="Two panels. Left: the percentage of broken routines found by re-checking 20 percent of people, against the decision day from 60 to 74. Ordinary-day risk only is flat at 35 percent. Evidence on one scale and on the own scale rise from about 39 to 41 percent on day 60 to about 46 to 48 percent on day 74. Own scale with the budget split evenly by regularity rises from about 37 to 45 percent. A dotted line at 20 percent marks chance. Right: on day 62, the percentage found against the share of the budget kept for the two least regular fifths, from 0 to 60 percent. All breaks stay at 43 percent up to 30 percent kept and fall to 37 percent at 60. Breaks of the least regular stay at 31 percent and rise to 43 percent. Breaks of the most regular stay at 59 percent and fall to 42 percent.">
+<Figure n={13} title="Whom to check first" src={f51} alt="Two panels. Left: the percentage of broken routines found by re-checking 20 percent of people, against the decision day from 60 to 74. Ordinary-day risk only is flat at 35 percent. Evidence on one scale and on the own scale rise from about 39 to 41 percent on day 60 to about 46 to 48 percent on day 74. Own scale with the budget split evenly by regularity rises from about 37 to 45 percent. A dotted line at 20 percent marks chance. Right: on day 62, the percentage found against the share of the budget kept for the two least regular fifths, from 0 to 60 percent. All breaks stay at 43 percent up to 30 percent kept and fall to 37 percent at 60. Breaks of the least regular stay at 31 percent and rise to 43 percent. Breaks of the most regular stay at 59 percent and fall to 42 percent.">
 Left: the share of broken routines found by checking 20% of people, chosen by ordinary-day risk or by the evidence up to each decision day. Right: on day 62, what keeping part of the budget for the two least regular fifths does to the breaks found among them, among the most regular and in total.
 </Figure>
 
@@ -114,30 +267,30 @@ Two models answered as the person. [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-
 
 Neither model could tell whose routine would break (Figure 6). Qwen3-8B ranks a person who broke above a person who held 53.5% of the time (AUC 0.535), and Minitaur-8B 49.9%, a coin flip. A single number from the person's own data, their regularity, does better (0.601), and the pretrained tabular model of the DecTrees tab better still (0.665). The reason shows in what the stand-ins expect. Qwen3-8B says yes for almost everybody, 95% on average, and Minitaur-8B 67%, while in reality 19% of routines broke. And their answers barely move with regularity: Qwen3-8B's average stays between 95% and 96% in every fifth and Minitaur-8B's at 67%, while the share that really broke climbs from 13% to 30%.
 
-<Figure n={6} title="Language-model stand-ins against the data" src={f52} alt="Two panels. Left: AUC in percent for telling who broke, with 95 percent intervals: regularity alone 60.1, the tabular model of notebook 05 66.5, the Qwen3-8B stand-in 53.5 and the Minitaur-8B stand-in 49.9, with a dashed line at 50. Right: by fifth of regularity, bars for the share that really broke, 13, 16, 16, 20 and 30 percent, under two flat lines for the stand-ins' average probability of yes, Qwen3-8B near 95 to 96 percent and Minitaur-8B near 67 percent.">
+<Figure n={14} title="Language-model stand-ins against the data" src={f52} alt="Two panels. Left: AUC in percent for telling who broke, with 95 percent intervals: regularity alone 60.1, the tabular model of notebook 05 66.5, the Qwen3-8B stand-in 53.5 and the Minitaur-8B stand-in 49.9, with a dashed line at 50. Right: by fifth of regularity, bars for the share that really broke, 13, 16, 16, 20 and 30 percent, under two flat lines for the stand-ins' average probability of yes, Qwen3-8B near 95 to 96 percent and Minitaur-8B near 67 percent.">
 Left: the AUC for telling who broke, with 95% intervals, for regularity alone, the pretrained tabular model and the two language-model stand-ins. Right: the stand-ins' average probability of "yes" by fifth of regularity, above the share whose routine really broke; the stand-ins give nearly everyone the same answer.
 </Figure>
 
 Built from a person's ordinary weeks, these stand-ins describe a crisis in general, in which everyone changes, rather than the person in front of them. Their answers sound plausible and carry almost no information about who will change. This is the gap between believable and faithful behaviour that the Introduction describes, measured on real people. The test has clear limits: one prompt, and two models of 8 billion parameters used without examples or fine-tuning. Larger models, other prompts or richer personas may do better, and that is worth testing next.
 
-## Reading anonymous places through named ones
+## Reading places through their rhythms
 
-YJMob100K counts 85 categories of places in every cell but does not say what the categories are, so a cell full of category 59 could be offices, homes or bars. Study 1 asks whether the kind of place can be read from when people are there. The first step was done this month.
+YJMob100K counts 85 categories of places in every cell. Study 1 asks whether the kind of place can be read from when people are there. This first step was done in October, before the dataset\'s own file of category names was used; the names are checked against it in The city gets its names, above.
 
 - **The rhythm of a cell.** For every cell with at least 500 records on days 0-59, the share of its records in each half hour, on workdays and on rest days separately. The size of the crowd is divided out, so only the timing remains.
 - **Five rhythm types.** K-means sorted the 11,858 cells into five types, named by the hour at which they are busiest on a workday: 8 am, noon, 5 pm, 6 pm and 8 pm (the Clustering tab shows them). The cells form a gradient rather than separate groups, so the types describe the range of rhythms more than they find natural kinds.
 - **A named mirror.** Foursquare check-ins from Tokyo carry the name of the place, folded into eight groups such as Transit, Food or Work and Institutions. The same rhythm was built for each group.
 - **The comparison.** Each side minus its own average rhythm, then the cosine similarity between every YJMob type and every Foursquare group. Without subtracting the average every pair looks alike (0.42 to 0.96), because all places share the basic shape of a day.
 
-<Figure n={7} title="YJMob place rhythms against Foursquare place groups" src={f31} alt="Heat map with five rows for the YJMob rhythm types, peak 08:00, 12:00, 17:00, 18:00 and 20:00, and eight columns for the Foursquare groups from Transit to Home, coloured from blue for minus 1 to red for plus 1. The strongest match in each row is in bold: Work and Institutions 0.71 for peak 08:00, Work and Institutions 0.83 for peak 12:00, Shopping and Services 0.54 for peak 17:00, Nightlife 0.88 for peak 18:00, Home 0.76 for peak 20:00.">
+<Figure n={15} title="YJMob place rhythms against Foursquare place groups" src={f31} alt="Heat map with five rows for the YJMob rhythm types, peak 08:00, 12:00, 17:00, 18:00 and 20:00, and eight columns for the Foursquare groups from Transit to Home, coloured from blue for minus 1 to red for plus 1. The strongest match in each row is in bold: Work and Institutions 0.71 for peak 08:00, Work and Institutions 0.83 for peak 12:00, Shopping and Services 0.54 for peak 17:00, Nightlife 0.88 for peak 18:00, Home 0.76 for peak 20:00.">
 How closely the daily rhythm of each YJMob type of cell follows the rhythm of each Foursquare place group, after removing each source's average day, from -1 (opposite) to 1 (same shape). The closest group in each row is in bold.
 </Figure>
 
 What came out is a consistent picture. The noon cells and the 8 am cells look like Work and Institutions (0.83 and 0.71), the 5 pm cells like Shopping and Services (0.54), the 6 pm cells like Nightlife (0.88) and the 8 pm cells like Home (0.76). The busiest-at-noon type is also the one that lost the most records in the emergency, 15% on workdays, which fits a workplace that fewer people came to.
 
-What it does not show is just as important. A rhythm says when people are in a cell, not what the cell contains, and the two sources record people differently: YJMob records a phone, Foursquare a person who chose to check in, which is why evening leisure and home look so alike here. The check-ins come from another provider and from 2012-13, and the two grids are never aligned on a map. The labels above are inferred and reported as such; they are not names the dataset contains.
+What it does not show is just as important. A rhythm says when people are in a cell, not what the cell contains, and the two sources record people differently: YJMob records a phone, Foursquare a person who chose to check in, which is why evening leisure and home look so alike here. The check-ins come from another provider and from 2012-13. The labels above are inferred from rhythms; the dataset's own names, used from December, confirm them by family (Figure 4).
 
-Next comes the harder step of the study: estimating a rhythm for each of the 85 categories separately, by treating a cell's rhythm as a mix of the rhythms of the places it holds, and testing the method first on Foursquare with the names hidden, where the right answer is known.
+The next step is to estimate a rhythm for each of the 85 named categories, by treating a cell's rhythm as a mix of the rhythms of the places it holds, and to compare it with the Foursquare rhythm of the same kind of place.
 
 ## Signals for an agent that updates itself
 
@@ -153,7 +306,7 @@ The course tabs build the standard ML models on this data. The research asks a a
 
 ## Four studies
 
-*Study 1, place semantics (supporting).* Foursquare check-ins carry real place types, so I can test how well the kind of place is predicted from context alone: the cell, the hour, the weekday and the person's history. The classifier tabs of the course do this work. A second, exploratory step asks whether the 85 anonymous place categories of YJMob100K can be recovered from the daily rhythm of each cell, validated first on Foursquare with the names hidden. Any recovered label will be reported as inferred, never as a feature of the dataset.
+*Study 1, place semantics (supporting).* Foursquare check-ins carry real place types, so it can be tested how well the kind of place is predicted from context alone: the cell, the hour, the weekday and the person's history. The classifier tabs of the course do this work. A second step asks how well the daily rhythm of each cell reflects the 85 place categories of YJMob100K, whose names come in a file of the dataset itself (used from December 2026).
 
 *Study 2, behaviour change (supporting).* Person profiles from the ordinary days, clustering and PCA on the course tabs, and a plain description of what changed between days 45 to 59 and 60 to 74. The observation rate is reported as an outcome in its own right, since being recorded at all changes with the emergency.
 
@@ -167,16 +320,17 @@ The course tabs build the standard ML models on this data. The research asks a a
 
 ## Progress
 
-<p class="note">Updated October 2026, after Part 3 of the course project.</p>
+<p class="note">Updated December 2026, after Part 5 of the course project.</p>
 
 <div class="table-scroll">
 <table>
 <thead><tr><th>Study</th><th>Where it stands</th><th>See</th></tr></thead>
 <tbody>
-<tr><td>1. Place semantics</td><td>First step done: the daily rhythms of 11,858 anonymous cells read against named Foursquare places</td><td><a href="#reading-anonymous-places-through-named-ones">Findings</a></td></tr>
-<tr><td>2. Behaviour change</td><td>Six kinds of movers found and tested in the emergency; 74% keep their kind in an ordinary fortnight, 59% in the emergency. About one routine in five broke in the emergency, against one in twenty between two ordinary fortnights, regular commuters' most often</td><td><a href="../clustering/">Clustering</a>, <a href="../pca/">PCA</a>, <a href="../naivebayes/">NaiveBayes</a></td></tr>
-<tr><td>3. Reliability</td><td>The simplest agent, a habit model for each person, built and tested. How well it describes a person in ordinary times does not predict how it holds up in the emergency: the agents of the most regular people failed most often</td><td><a href="../dectrees/">DecTrees</a>, <a href="#invisible-breaks">Findings</a></td></tr>
-<tr><td>4. Update schedule</td><td>Two candidate signals measured on real data. The baseline it will be compared with, an alarm set on ordinary days, is built, and its blind spot for people with irregular weeks measured</td><td><a href="#signals-for-an-agent-that-updates-itself">Findings</a></td></tr>
+<tr><td>1. Place semantics</td><td>The grid placed on the map of Nagoya and the 85 place categories named from the dataset's own file and checked against OpenStreetMap; the October reading of places by their rhythm confirmed by family of place</td><td><a href="#the-city-gets-its-names">Findings</a></td></tr>
+<tr><td>2. Behaviour change</td><td>Six kinds of movers found and tested in the emergency; 74% keep their kind in an ordinary fortnight, 59% in the emergency. About one routine in five broke in the emergency, regular commuters' most often. Place by place, 28 busy squares changed beyond chance, led by the airport, the ports and the central stations; the typhoon Saturday of 12 October 2019 dated and compared</td><td><a href="#where-the-city-changed">Findings</a>, <a href="../clustering/">Clustering</a>, <a href="../naivebayes/">NaiveBayes</a></td></tr>
+<tr><td>3. Reliability</td><td>The habit model of each person built and tested, and its repair measured: three emergency days bring the error from 16 to under 11 points of the day, seven days back to the ordinary level, and an emergency day weighs like seven ordinary days. A boosted update rule adds nothing over a straight line. Forecasters of places, from habit and replay agents to boosted trees and pretrained models, compared before and after a few days of news</td><td><a href="../regression/">Regression</a>, <a href="../gradientboosting/">GradientBoosting</a>, <a href="#agents-forecast-the-places">Findings</a></td></tr>
+<tr><td>4. Update schedule</td><td>The baseline it will be compared with, an alarm set on ordinary days, is built and its blind spot for irregular people measured. The payoff of an update is now known from Study 3; the learned schedule itself is not built yet</td><td><a href="#invisible-breaks">Findings</a></td></tr>
+<tr><td>Status of places</td><td>A status score for every area from who visits whom; on the typhoon Saturday trips fell by distance, and status protected places no more than on an ordinary Saturday. Two open-weight assistants asked to rank the areas and to guess the typhoon</td><td><a href="#does-status-protect-a-place">Findings</a></td></tr>
 <tr><td>Language-model stand-ins</td><td>Two language models of 8 billion parameters, playing real people from their ordinary weeks, could not tell whose routine would break</td><td><a href="#language-model-stand-ins">Findings</a></td></tr>
 </tbody>
 </table>
@@ -188,7 +342,7 @@ The course tabs build the standard ML models on this data. The research asks a a
 
 ## Limits
 
-One emergency in one undisclosed city, so nothing transfers to emergencies in general. The study does not try to identify the city or any person, and it does not align the grid with a map. Results that go against the hypotheses will be reported like any others.
+One emergency in one region, the area around Nagoya, so nothing transfers to emergencies in general. The region and the dates of the ordinary weeks were worked out in December 2026 from the dataset, the Japanese holiday calendar and OpenStreetMap, for research purposes; no person is identified, and every person-level figure stays at the level of 500-metre squares and of groups. The emergency block was cut from a different, unknown stretch of time, so part of its change is ordinary drift. Results that go against the hypotheses are reported like any others.
 
 The findings of October 2026 add limits of their own. Whether a routine broke is measured against one simple habit model, so for people it described poorly the label is noisier; the share that broke is the same for people who are recorded rarely and often, which suggests that recording is not what drives it. The alarms were set on ordinary days and tested on the emergency of the same evaluation people, so their numbers come from one emergency and one group of people. The language-model test used one prompt and two small models without examples. The code, seeds and logs behind every number are linked from the course tabs.
 
