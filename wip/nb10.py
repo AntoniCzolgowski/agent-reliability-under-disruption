@@ -107,7 +107,7 @@ print(f"chosen: learning rate {LR}, depth {DEPTH}, {NT} trees | validation loss 
 print("validation loss at the last tree against its lowest point, by learning rate at the chosen depth:",
       {lr: (round(float(g.val_loss.min()), 4), round(float(g.val_loss.iloc[-1]), 4)) for lr, g in cur[cur.depth == DEPTH].groupby("lr")})
 
-fig, axes = plt.subplots(1, 3, figsize=(16, 4.4))
+fig, axes = plt.subplots(1, 3, figsize=(17, 4.7), gridspec_kw={"wspace": 0.3})
 for j, lr in enumerate(RATES):
     g_ = cur[(cur.lr == lr) & (cur.depth == DEPTH)]
     axes[0].plot(g_.trees, g_.val_loss, color=C[j], lw=2, label=f"learning rate {lr}"); axes[0].plot(g_.trees, g_.train_loss, color=C[j], lw=1, ls="--")
@@ -115,8 +115,8 @@ for j, lr in enumerate(RATES):
 for j, d in enumerate(DEPTHS):
     g_ = cur[(cur.lr == LR) & (cur.depth == d)]
     axes[1].plot(g_.trees, g_.val_loss, color=C[j + 4], lw=2, label=f"depth {d}"); axes[1].plot(g_.trees, g_.train_loss, color=C[j + 4], lw=1, ls="--")
-for ax, t in zip(axes, [f"Loss as trees are added, depth {DEPTH}\n(solid: validation people, dashed: training people)",
-                        f"The same for four depths, learning rate {LR}", f"Validation error as trees are added, depth {DEPTH}"]):
+for ax, t in zip(axes, [f"Four learning rates, depth {DEPTH}\n(solid: validation, dashed: training)",
+                        f"Four depths, learning rate {LR}\n(solid: validation, dashed: training)", f"Validation error, depth {DEPTH}\n(four learning rates)"]):
     ax.set(xscale="log", xlabel="trees in the sum", title=t); ax.title.set_fontsize(10.5)
 axes[0].set_ylabel("log loss"); axes[1].set_ylabel("log loss"); axes[2].set_ylabel("validation error (%), both groups weighted equally")
 lo = cur.val_loss.min(); axes[0].set_ylim(lo - 0.08, 0.72); axes[1].set_ylim(lo - 0.08, 0.72)
@@ -229,7 +229,7 @@ for ax, f, lab in zip(axes[:2], ["regularity", "commute_km"], ["regularity of th
     q = pd.qcut(Xte[f], 10, duplicates="drop"); a = pd.DataFrame({"x": Xte[f].to_numpy(), "y": yv}).groupby(q.to_numpy(), observed=True).agg(x=("x", "median"), y=("y", "mean"))
     ax.scatter(a.x, a.y * 100, s=28, color="#52514e", zorder=4, label="share who broke, test people by tenths")
     ax.axhline(PI * 100, color="#898781", lw=1, ls="--"); ax.set(xlabel=lab, ylabel="broke (%)", title=f"Risk along {f.replace('_km', '')}"); ax.legend(frameon=False, fontsize=8.5)
-    if f == "commute_km": ax.set_xscale("symlog", linthresh=0.5); ax.set_xticks([0, 0.5, 1, 2, 5, 10, 20, 35]); ax.set_xticklabels(["0", "0.5", "1", "2", "5", "10", "20", "35"])
+    if f == "commute_km": ax.set_xscale("symlog", linthresh=0.5); ax.set_xticks([0, 0.5, 1, 2, 5, 10, 35]); ax.set_xticklabels(["0", "0.5", "1", "2", "5", "10", "35"])
 im = axes[2].pcolormesh(gx, np.arange(len(gy)), Z.T * 100, cmap="OrRd", shading="nearest"); axes[2].grid(False)
 axes[2].set_yticks(np.arange(len(gy))); axes[2].set_yticklabels([f"{v:g}" for v in gy], fontsize=8)
 axes[2].set(xlabel="regularity", ylabel="commute (km)", title="Risk by regularity and commute together"); fig.colorbar(im, ax=axes[2], label="predicted risk (%)")
@@ -287,17 +287,17 @@ curves = {f_: slope_for(reg5 == f_) for f_ in [fifths[0], fifths[2], fifths[4]]}
 slopes = {f_: float(np.polyfit(grid[(grid > -0.2) & (grid < 0.2)], c_[(grid > -0.2) & (grid < 0.2)], 1)[0]) for f_, c_ in curves.items()}
 print("weight the boosted model puts on the first three days (slope between -0.2 and +0.2), by regularity:", {k_: round(v, 3) for k_, v in slopes.items()},
       "| straight line:", round(float(lin3.named_steps['ridge'].coef_[1] / lin3.named_steps['standardscaler'].scale_[1]), 3))
-fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.4), gridspec_kw={"wspace": 0.24})
+fig, axes = plt.subplots(1, 2, figsize=(14, 4.6), gridspec_kw={"wspace": 0.24})
 ax = axes[0]; ks = rk.index.to_numpy()
 ax.plot(ks, rk["habit alone"], color="#898781", lw=1.6, ls="--", label="habit alone, never updated")
 ax.plot(ks, rk["straight line with traits"], color=C[0], lw=2.2, marker="o", label="straight line (notebook 08)")
 ax.plot(ks, rk["boosted trees, same inputs"], color=C[1], lw=2.2, marker="o", label="boosted trees, same inputs")
 ax.plot(ks, rk["straight line, plus days seen"], color=C[0], lw=1.4, ls=":", marker="o", ms=3, label="straight line, plus how many of those days were seen")
 ax.plot(ks, rk["boosted trees, plus days seen"], color=C[1], lw=1.4, ls=":", marker="o", ms=3, label="boosted trees, plus how many of those days were seen")
-ax.set(xlabel="fresh emergency days the agent has seen", ylabel="test RMSE (points of the day)", title="How well each update rule predicts the second emergency week"); ax.set_xticks(ks); ax.legend(frameon=False, fontsize=8.5)
+ax.set(xlabel="fresh emergency days the agent has seen", ylabel="test RMSE (points of the day)", title="Each update rule on the second emergency week"); ax.set_xticks(ks); ax.legend(frameon=False, fontsize=8.5)
 ax = axes[1]
 for (f_, c_), col in zip(curves.items(), [C[4], C[6], C[2]]): ax.plot(grid * 100, c_ * 100, color=col, lw=2.2, label=f"{f_} fifth (slope {slopes[f_]:.2f})")
-ax.set(xlabel="first three days minus the habit (points of the day away from home)", ylabel="predicted share of days 67-74 away (%)", title="What the boosted model does with the first three days"); ax.legend(frameon=False, fontsize=8.5)
+ax.set(xlabel="first three days minus the habit (points of the day away from home)", ylabel="predicted share of days 67-74 away (%)", title="What the boosted trees do with the first days"); ax.legend(frameon=False, fontsize=8.5)
 save(fig, "f67_gb_repair")
 
 # %%

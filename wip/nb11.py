@@ -122,10 +122,10 @@ def heat(ax, pv, title, fmt, xlab, ylab, extra=None):
         dark = v > pv.to_numpy().min() + 0.6 * (pv.to_numpy().max() - pv.to_numpy().min())
         ax.text(c_, r, fmt(v) + ("" if extra is None else f"\n{int(extra.to_numpy()[r, c_])} trees"), ha="center", va="center", fontsize=8.5, color="#fcfcfb" if dark else "#0b0b0b")
     ax.set_xticks(range(pv.shape[1])); ax.set_xticklabels(pv.columns); ax.set_yticks(range(pv.shape[0])); ax.set_yticklabels(pv.index); ax.set(xlabel=xlab, ylabel=ylab, title=title)
-fig, axes = plt.subplots(1, 3, figsize=(17, 4.6), gridspec_kw={"wspace": 0.25})
-heat(axes[0], g1.pivot(index="lr", columns="depth", values="val_accuracy") * 100, "Validation accuracy (%): step size against depth", lambda v: f"{v:.1f}", "depth of each tree", "learning rate",
+fig, axes = plt.subplots(1, 3, figsize=(18, 4.9), gridspec_kw={"wspace": 0.32})
+heat(axes[0], g1.pivot(index="lr", columns="depth", values="val_accuracy") * 100, "Validation accuracy (%):\nlearning rate against depth", lambda v: f"{v:.1f}", "depth of each tree", "learning rate",
      extra=g1.pivot(index="lr", columns="depth", values="trees"))
-heat(axes[1], gd.pivot(index="gamma", columns="lam", values="val_accuracy") * 100, f"Validation accuracy (%): the two penalties on deep trees\n(learning rate {LR}, depth {DEEP})", lambda v: f"{v:.1f}", "lambda (shrinks leaf values)", "gamma (cost per leaf)",
+heat(axes[1], gd.pivot(index="gamma", columns="lam", values="val_accuracy") * 100, f"Validation accuracy (%): penalties\non depth-{DEEP} trees, learning rate {LR}", lambda v: f"{v:.1f}", "lambda (shrinks leaf values)", "gamma (cost per leaf)",
      extra=gd.pivot(index="gamma", columns="lam", values="trees"))
 ax = axes[2]
 for j, l in enumerate(LAMBDAS):
@@ -170,12 +170,12 @@ contrib = bo.predict(xgb.DMatrix(Xte), pred_contribs=True)[:, :-1]; push = pd.Se
 imp = pd.DataFrame({"share of gain": gain, "splits": splits.astype(int), "mean push on the score": push}).sort_values("share of gain", ascending=False)
 print(imp.head(14).round(4).to_string()); print(f"features used: {(splits > 0).sum()} of {len(names)} | total splits {int(splits.sum())} in {NT} trees")
 top = imp.head(12).iloc[::-1]
-fig, axes = plt.subplots(1, 3, figsize=(17, 4.8), gridspec_kw={"width_ratios": [1, 1, 1.1], "wspace": 0.42})
+fig, axes = plt.subplots(1, 3, figsize=(18, 4.8), gridspec_kw={"width_ratios": [1, 1, 1.1], "wspace": 0.5})
 axes[0].barh(range(len(top)), top["share of gain"] * 100, color=C[1]); axes[0].set_yticks(range(len(top))); axes[0].set_yticklabels([f.replace("_", " ") for f in top.index], fontsize=8.5)
 axes[0].yaxis.grid(False); axes[0].set(xlabel="share of total gain (%)", title="Feature importance: gain")
 t2 = imp.sort_values("mean push on the score", ascending=False).head(12).iloc[::-1]
 axes[1].barh(range(len(t2)), t2["mean push on the score"], color=C[0]); axes[1].set_yticks(range(len(t2))); axes[1].set_yticklabels([f.replace("_", " ") for f in t2.index], fontsize=8.5)
-axes[1].yaxis.grid(False); axes[1].set(xlabel="average push on a test person's score (log odds)", title="Feature importance: push on the prediction")
+axes[1].yaxis.grid(False); axes[1].set(xlabel="average push on a test person's score (log odds)", title="Feature importance: push on scores")
 ax = axes[2]; f_ = imp.index[0]; j = list(names).index(f_)
 ax.scatter(Xte[f_], contrib[:, j], s=5, color=C[1], alpha=0.35, lw=0); ax.axhline(0, color="#52514e", lw=1)
 ax.set(xlabel=f_.replace("_", " "), ylabel="push on the score (log odds, above 0 = towards 'broke')", title=f"How {f_.replace('_', ' ')} moves each test person's score")
