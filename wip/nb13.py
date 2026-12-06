@@ -224,7 +224,8 @@ def lag_test(target, base, min_e=12):
         Kg = Kw * eB[cells][ix][None]; feats[f"distance and size, {lam} km"] = ((Kg @ yB) / Kg.sum(1))[:, None]
     r2 = lambda X: float(1 - ((yA - cross_val_predict(LinearRegression(), X, yA, groups=grp, cv=GroupKFold(5))) ** 2).sum() / ((yA - yA.mean()) ** 2).sum())
     sc_ = {k_: r2(X) for k_, X in feats.items()}; bd = max((k_ for k_ in sc_ if k_.startswith("distance, ")), key=sc_.get); bg_ = max((k_ for k_ in sc_ if k_.startswith("distance and size")), key=sc_.get)
-    res = {"cells": int(len(ix)), "the same cell in the other half (ceiling)": float(np.corrcoef(yA, yB)[0, 1] ** 2), "shared visitors": sc_["shared visitors"], bd: sc_[bd], bg_: sc_[bg_],
+    res = {"cells": int(len(ix)), "the same cell in the other half (ceiling)": float(np.corrcoef(yA, yB)[0, 1] ** 2), "shared visitors": sc_["shared visitors"], "distance (best width)": sc_[bd], "width, km": float(bd.split(", ")[1].split()[0]),
+           "distance and size (best width)": sc_[bg_], "width with size, km": float(bg_.split(", ")[1].split()[0]),
            "best distance + shared visitors": r2(np.hstack([feats[bd], feats[bg_], feats["shared visitors"]])), "best distance alone, both forms": r2(np.hstack([feats[bd], feats[bg_]]))}
     rs = lambda a, b: a - LinearRegression().fit(b, a).predict(b); res["shared visitors beyond distance (partial r)"] = float(np.corrcoef(rs(yA, np.hstack([feats[bd], feats[bg_]])), rs(net, np.hstack([feats[bd], feats[bg_]])))[0, 1])
     return res, (ix, yA, yB, D_, K_)
