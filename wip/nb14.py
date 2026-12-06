@@ -193,3 +193,42 @@ for m in ["habit, last four weeks", "gradient boosting", "XGBoost"]:
 for k in (0, 3, 5):
     P = PRED["emergency fortnight"]["Chronos-2, told the kind of day"] if k == 0 else chronos(59, TESTS["emergency fortnight"][1], k); f_, a_ = own_change(np.nan_to_num(P), "emergency fortnight", k); HOTC[("Chronos-2, told the kind of day", k)] = float(np.corrcoef(f_, a_)[0, 1])
 print("correlation of each cell's forecast change with its real change over days 6-15 (busy cells):", {f"{m}, told {k}": round(v, 3) for (m, k), v in HOTC.items()})
+
+# %%
+# figures and a table: the ladder with nothing told, the repair curves, and the busy hot cells day by day
+CORE = ["habit, all past days", "agents replaying their own days, mean of 20 runs", "gradient boosting", "XGBoost", "TabPFN-3.5", "Chronos-2, series alone", "Chronos-2, told the kind of day"]
+CORE = [m for m in CORE if m in PRED["emergency fortnight"]]; COLS = dict(zip(CORE, ["#7d838c", C[2], C[1], C[7], C[4], C[6], C[0]]))
+fig, axes = plt.subplots(1, 3, figsize=(19, 5.2), gridspec_kw={"width_ratios": [1.15, 1, 1.1], "wspace": 0.32})
+ax = axes[0]; yy = np.arange(len(CORE))[::-1]
+ax.barh(yy + 0.2, [lad.loc[m, "ordinary fortnight"] * 100 for m in CORE], 0.38, color="#c3c2b7", label="ordinary fortnight (days 45-59)")
+ax.barh(yy - 0.2, [lad.loc[m, "emergency fortnight"] * 100 for m in CORE], 0.38, color=[COLS[m] for m in CORE], label="emergency fortnight (days 60-74)")
+for y_, m in zip(yy, CORE): ax.text(lad.loc[m, "emergency fortnight"] * 100 + 0.6, y_ - 0.2, f"{lad.loc[m, 'emergency fortnight']:.0%} (bias {lad.loc[m, 'bias, emergency']:+.0%})", va="center", fontsize=8, color="#52514e")
+ax.set_yticks(yy); ax.set_yticklabels([m.replace("agents replaying their own days, mean of 20 runs", "agents replaying own days (20 runs)") for m in CORE], fontsize=9); ax.yaxis.grid(False)
+ax.set(xlabel="error: absolute misses over real visits, days 6-15 of the fortnight (%)", xlim=(0, max(lad.loc[CORE, "emergency fortnight"]) * 100 + 14)); ax.legend(frameon=False, fontsize=8.5, loc="lower right"); ax.set_title("Nothing told: every forecaster misses the emergency", fontsize=11)
+ax = axes[1]; SHOW = [("habit, all past days", "cell ratio"), ("agents replaying their own days, mean of 20 runs", "cell ratio"), ("XGBoost", "cell ratio"), ("Chronos-2, told the kind of day", "reads the days")]
+for m, corr in SHOW:
+    if m not in COLS: continue
+    for t, ls in [("emergency fortnight", "-"), ("ordinary fortnight", ":")]:
+        r_ = REP[(REP.test == t) & (REP.forecaster == m) & REP.correction.isin(["none", corr])].sort_values("told"); ax.plot(r_.told, r_["error (WAPE)"] * 100, ls, color=COLS[m], marker="o", ms=4, lw=2 if ls == "-" else 1.3, label=f"{m.split(',')[0]}" if t == "emergency fortnight" else None)
+ax.set_xticks([0, 1, 3, 5]); ax.set(xlabel="days of the fortnight already seen", ylabel="error on days 6-15 (%)"); ax.legend(frameon=False, fontsize=8.5); ax.set_title("Told a few days, they recover\n(solid: emergency, dotted: ordinary fortnight)", fontsize=11)
+ax = axes[2]; ih = [list(CELLS).index(c) for c in HOTB]; tg = TESTS["emergency fortnight"][1]
+ax.plot(tg, Y[ih][:, tg].sum(0), color="#0b0b0b", lw=2.6, label="real visits")
+for m in ["habit, all past days", "XGBoost", "Chronos-2, told the kind of day"]:
+    if m in PRED["emergency fortnight"]: ax.plot(tg, PRED["emergency fortnight"][m][ih].sum(0), color=COLS[m], lw=1.6, label=m)
+ax.plot(tg[3:], repaired(PRED["emergency fortnight"]["habit, all past days"], "emergency fortnight", 3, kap["habit, all past days"])[ih][:, 3:].sum(0), color="#7d838c", ls="--", lw=1.8, label="habit, corrected after 3 days")
+ax.axvspan(59.5, 62.5, color="#e8f0fb", lw=0); ax.text(61, ax.get_ylim()[1] * 0.97, "seen", ha="center", fontsize=8, color="#52514e", va="top")
+ax.set_xticks(tg); ax.set_xticklabels([f"{d}\n{'MTWTFSS'[(d - 60) % 7]}" for d in tg], fontsize=7.5); ax.set(ylabel="visits a day"); ax.legend(frameon=False, fontsize=8, loc="lower left"); ax.set_title(f"The {len(HOTB)} busy hot cells (airport, Nagoya Station, ports, Toyota)", fontsize=11)
+save(fig, "f79_forecast_ladder")
+best3 = lambda m, t: REP[(REP.test == t) & (REP.forecaster == m) & (REP.told == 3)]["error (WAPE)"].min()
+T34 = pd.DataFrame({"forecaster": CORE, "ordinary fortnight": [f"{lad.loc[m, 'ordinary fortnight']:.1%}" for m in CORE], "emergency fortnight": [f"{lad.loc[m, 'emergency fortnight']:.1%}" for m in CORE],
+                    "emergency, after 3 days seen": [f"{best3(m, 'emergency fortnight'):.1%}" for m in CORE], "bias, emergency": [f"{lad.loc[m, 'bias, emergency']:+.1%}" for m in CORE], "busy hot cells": [f"{lad.loc[m, 'error, busy hot cells']:.1%}" for m in CORE]})
+table_png(T34, "t34_forecast_ladder", "Daily visits of the 1,000 busiest cells, days 6-15 of each fortnight: error (absolute misses over real visits) of each forecaster", 14, widths=[0.34, 0.13, 0.14, 0.17, 0.11, 0.11])
+
+# %%
+# outputs: forecasts of the emergency fortnight for the map, a sample, and every number of this notebook in one log
+FC = pd.DataFrame({"c": np.repeat(CELLS, 15), "d": np.tile(TESTS["emergency fortnight"][1], len(CELLS)), "real": Y[:, 60:75].ravel(), **{m: PRED["emergency fortnight"][m].ravel().round(2) for m in CORE}})
+FC.to_parquet(PROC / "forecasts_emergency.parquet", index=False); FC[FC.c.isin(HOTB)].round(2).to_csv(SAMPLE / "forecasts_busy_hot_cells.csv", index=False)
+log = {"cells": int(len(CELLS)), "share_of_visits": round(float(Y[:, ORD].sum() / M[:, ORD].sum()), 4), "busy_hot_cells": [geo.label[c] for c in HOTB], "ladder": lad.round(4).to_dict(orient="index"),
+       "repair": REP.round(4).to_dict(orient="records"), "kappa": kap, "best_after_k": best_rep.round(4).to_dict(orient="records"), "hot_cell_change_corr": {f"{m} | told {k}": round(v, 4) for (m, k), v in HOTC.items()}, "trees": TREES,
+       "map_paths": {"people": int(paths.uid.nunique()), "days": [60, 65, 66]}}
+(LOGS / "part5_forecast_log.json").write_text(json.dumps(log, indent=2, default=str)); print("written", sorted(p.name for p in FIG.glob("f79_*.png")) + ["t34_forecast_ladder.png"])
