@@ -152,12 +152,13 @@ ev = Vo[Vo.d.isin(ORD) & Vo.c.isin(H.index)]; wk = ev.groupby("c").d.agg(lambda 
 X_pl = pd.DataFrame(np.log1p(PL[H.index]), index=H.index, columns=CATS).join(pd.DataFrame(np.log1p(FA[H.index]), index=H.index, columns=FAMS)); X_pl["volume"] = np.log(H.expected); X_pl["weekend share"] = wk; X_pl["evening share"] = evn
 X_lo = pd.DataFrame({"lat": H.lat, "lon": H.lon, "km to Nagoya Station": np.hypot((H.x - 135) * CH, (H.y - 77) * CW) / 1000, "km to a station": geo.station_km.reindex(H.index)})
 tiles = (H.x // 20 * 10 + H.y // 20).to_numpy(); gb = lambda: GradientBoostingRegressor(n_estimators=300, learning_rate=0.05, max_depth=3, subsample=0.8, random_state=SEED)
-def cv_r2(X, y, w=None):
-    pred = cross_val_predict(gb(), X, y, groups=tiles, cv=GroupKFold(5)); return float(1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum()), pred
-yH = H.change.to_numpy(); EXPL = {}
-for nm, X in [("named places and rhythm of the cell", X_pl), ("location only", X_lo), ("both", X_pl.join(X_lo))]: EXPL[nm], _ = cv_r2(X, yH)
+def cv_r2(X, y, w):                                                          # cells weighted by how sure their change is
+    pred = cross_val_predict(gb(), X, y, groups=tiles, cv=GroupKFold(5), params={"sample_weight": w}); ym = np.average(y, weights=w); return float(1 - (w * (y - pred) ** 2).sum() / (w * (y - ym) ** 2).sum()), pred
+yH, wH = H.change.to_numpy(), 1 / H.noise.to_numpy() ** 2; EXPL = {}
+for nm, X in [("named places and rhythm of the cell", X_pl), ("location only", X_lo), ("both", X_pl.join(X_lo))]: EXPL[nm], _ = cv_r2(X, yH, wH)
+ym_ = np.average(yH, weights=wH); EXPL["ceiling: share of the weighted spread beyond chance"] = float(1 - (wH * H.noise.to_numpy() ** 2).sum() / (wH * (yH - ym_) ** 2).sum())
 print("share of the cell-to-cell differences in change that held-out 10 km tiles can be told:", {k_: round(v, 3) for k_, v in EXPL.items()})
-imp = pd.Series(gb().fit(X_pl.join(X_lo), yH).feature_importances_, index=list(X_pl.columns) + list(X_lo.columns)).sort_values(ascending=False); print("what the trees use most:", imp.head(12).round(3).to_dict())
+imp = pd.Series(gb().fit(X_pl.join(X_lo), yH, sample_weight=wH).feature_importances_, index=list(X_pl.columns) + list(X_lo.columns)).sort_values(ascending=False); print("what the trees use most:", imp.head(12).round(3).to_dict())
 
 # %%
 # figures: the hot zones on the map, the centre of Nagoya up close, the typhoon Saturday on the same scale, and the kinds of places
