@@ -192,7 +192,7 @@ for r_, (dx_, dy_) in zip(lab_pts.itertuples(), [(-40, 22), (30, 26), (34, -18),
 fig.colorbar(sc_, ax=ax, fraction=0.046).ax.set_title("status\n(sd)", fontsize=8.5); ax.set(xlabel="longitude", ylabel="latitude"); ax.set_title(f"Status of {len(B):,} areas, from who visits whom\n(size: chosen visits received)", fontsize=10.5)
 ax = axes[1]; yy_ = np.arange(len(BAND))[::-1]; vals = [v["trips change"] * 100 for v in BAND.values()]
 ax.barh(yy_, vals, color=C[7], alpha=0.8, height=0.55)
-for y_, v in zip(yy_, vals): ax.text(v - 2, y_, f"{v:.0f}%", ha="right", va="center", fontsize=9.5, color="#0b0b0b")
+for y_, v in zip(yy_, vals): ax.text(v + 2, y_, f"{v:.0f}%", ha="left", va="center", fontsize=10, color="#fcfcfb", fontweight="bold")
 ax.set_yticks(yy_); ax.set_yticklabels(list(BAND), fontsize=9); ax.set(xlim=(-100, 0), xlabel="trips against usual Saturdays (%)"); ax.yaxis.grid(False)
 ax.set_title("The typhoon Saturday cut\ntrips by distance", fontsize=10.5)
 ax = axes[2]; ax.axvline(0, color="#c3c2b7", lw=1)
