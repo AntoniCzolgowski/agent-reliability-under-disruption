@@ -105,12 +105,12 @@ def score(m, **tag):
             "val_accuracy_plain": accuracy_score(yva, pv > 0.5), "val_auc": roc_auc_score(yva, pv), "leaves_per_tree": len(lf) / (m.best_iteration + 1), "mean_abs_leaf": float(lf.Gain.abs().mean())}
 t0 = time.time()
 g1 = pd.DataFrame(Parallel(n_jobs=16)(delayed(lambda lr, d: score(fit_xgb(lr, d), lr=lr, depth=d))(lr, d) for lr in RATES for d in DEPTHS))
-b1 = g1.loc[g1.val_loss.idxmin()]; LR, DEPTH = float(b1.lr), int(b1.depth)
+b1 = g1.loc[g1.val_accuracy.idxmax()]; LR, DEPTH = float(b1.lr), int(b1.depth)              # chosen by validation accuracy (both groups weighted equally)
 print(f"{len(g1)} fits in {time.time() - t0:.0f} s"); print(g1.round(4).to_string(index=False))
 print(f"chosen: learning rate {LR}, depth {DEPTH} ({int(b1.trees)} trees, validation loss {b1.val_loss:.4f}, accuracy {b1.val_accuracy:.4f}, AUC {b1.val_auc:.4f})")
 GAMMAS, LAMBDAS, DEEP = [0, 1, 3, 10, 30, 100], [0, 1, 10, 100, 1000], 6           # the penalties are also tried on deliberately deep trees, where there is something to prune
 g2 = pd.DataFrame(Parallel(n_jobs=16)(delayed(lambda d, g, l: score(fit_xgb(LR, d, gamma=g, lam=l), depth=d, gamma=g, lam=l))(d, g, l) for d in sorted({DEPTH, DEEP}) for g in GAMMAS for l in LAMBDAS))
-b2 = g2.loc[g2.val_loss.idxmin()]; DEPTH0, DEPTH, GAMMA, LAM = DEPTH, int(b2.depth), float(b2.gamma), float(b2.lam)
+b2 = g2.loc[g2.val_accuracy.idxmax()]; DEPTH0, DEPTH, GAMMA, LAM = DEPTH, int(b2.depth), float(b2.gamma), float(b2.lam)
 gd = g2[g2.depth == DEEP]; print(g2.round(4).to_string(index=False))
 print(f"chosen: depth {DEPTH}, gamma {GAMMA}, lambda {LAM} ({int(b2.trees)} trees, validation loss {b2.val_loss:.4f}, accuracy {b2.val_accuracy:.4f}, AUC {b2.val_auc:.4f})")
 print(f"depth {DEEP} without penalties: validation loss {gd[(gd.gamma == 0) & (gd.lam == 1)].val_loss.iloc[0]:.4f}, {gd[(gd.gamma == 0) & (gd.lam == 1)].leaves_per_tree.iloc[0]:.0f} leaves per tree; "

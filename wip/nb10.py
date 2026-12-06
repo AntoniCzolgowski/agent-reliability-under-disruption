@@ -100,10 +100,14 @@ t0 = time.time()
 cur = pd.DataFrame([r for o in Parallel(n_jobs=16)(delayed(curve)(lr, d) for lr in RATES for d in DEPTHS) for r in o],
                    columns=["lr", "depth", "trees", "val_loss", "train_loss", "val_error", "val_error_plain", "val_auc"])
 print(f"{len(RATES) * len(DEPTHS)} fits of {TREES} trees in {time.time() - t0:.0f} s")
-best_each = cur.loc[cur.groupby(["lr", "depth"]).val_loss.idxmin()]
+# the choice is made on validation error (both groups weighted equally), smoothed over 11 neighbouring numbers of trees so that one lucky
+# tree count does not decide; validation loss is kept beside it as the smoother view of the same curves
+cur["val_error_smooth"] = cur.groupby(["lr", "depth"]).val_error.transform(lambda s: s.rolling(11, center=True, min_periods=1).mean())
+best_each = cur.loc[cur.groupby(["lr", "depth"]).val_error_smooth.idxmin()]
 print(best_each.round(4).to_string(index=False))
-bst = cur.loc[cur.val_loss.idxmin()]; LR, DEPTH, NT = float(bst.lr), int(bst.depth), int(bst.trees)
-print(f"chosen: learning rate {LR}, depth {DEPTH}, {NT} trees | validation loss {bst.val_loss:.4f}, error {bst.val_error:.4f} (equal weight to both groups), AUC {bst.val_auc:.4f}")
+bst = cur.loc[cur.val_error_smooth.idxmin()]; LR, DEPTH, NT = float(bst.lr), int(bst.depth), int(bst.trees)
+print(f"chosen: learning rate {LR}, depth {DEPTH}, {NT} trees | validation error {bst.val_error:.4f} (smoothed {bst.val_error_smooth:.4f}, equal weight to both groups), loss {bst.val_loss:.4f}, AUC {bst.val_auc:.4f}")
+lb = cur.loc[cur.val_loss.idxmin()]; print(f"for comparison, the lowest validation loss: learning rate {lb.lr}, depth {int(lb.depth)}, {int(lb.trees)} trees, loss {lb.val_loss:.4f}, error {lb.val_error:.4f}")
 print("validation loss at the last tree against its lowest point, by learning rate at the chosen depth:",
       {lr: (round(float(g.val_loss.min()), 4), round(float(g.val_loss.iloc[-1]), 4)) for lr, g in cur[cur.depth == DEPTH].groupby("lr")})
 
@@ -111,18 +115,18 @@ fig, axes = plt.subplots(1, 3, figsize=(17, 4.7), gridspec_kw={"wspace": 0.3})
 for j, lr in enumerate(RATES):
     g_ = cur[(cur.lr == lr) & (cur.depth == DEPTH)]
     axes[0].plot(g_.trees, g_.val_loss, color=C[j], lw=2, label=f"learning rate {lr}"); axes[0].plot(g_.trees, g_.train_loss, color=C[j], lw=1, ls="--")
-    axes[2].plot(g_.trees, g_.val_error * 100, color=C[j], lw=2, label=f"learning rate {lr}")
+    axes[2].plot(g_.trees, g_.val_error * 100, color=C[j], lw=0.8, alpha=0.35); axes[2].plot(g_.trees, g_.val_error_smooth * 100, color=C[j], lw=2, label=f"learning rate {lr}")
 for j, d in enumerate(DEPTHS):
     g_ = cur[(cur.lr == LR) & (cur.depth == d)]
     axes[1].plot(g_.trees, g_.val_loss, color=C[j + 4], lw=2, label=f"depth {d}"); axes[1].plot(g_.trees, g_.train_loss, color=C[j + 4], lw=1, ls="--")
 for ax, t in zip(axes, [f"Four learning rates, depth {DEPTH}\n(solid: validation, dashed: training)",
-                        f"Four depths, learning rate {LR}\n(solid: validation, dashed: training)", f"Validation error, depth {DEPTH}\n(four learning rates)"]):
+                        f"Four depths, learning rate {LR}\n(solid: validation, dashed: training)", f"Validation error, depth {DEPTH}\n(faint: each tree count, bold: smoothed over 11)"]):
     ax.set(xscale="log", xlabel="trees in the sum", title=t); ax.title.set_fontsize(10.5)
 axes[0].set_ylabel("log loss"); axes[1].set_ylabel("log loss"); axes[2].set_ylabel("validation error (%), both groups weighted equally")
 lo = cur.val_loss.min(); axes[0].set_ylim(lo - 0.08, 0.72); axes[1].set_ylim(lo - 0.08, 0.72)
 for ax in axes[:2]: ax.scatter([NT], [bst.val_loss], s=55, color="#0b0b0b", zorder=5)
 axes[0].annotate(f"chosen: {NT} trees", (NT, bst.val_loss), textcoords="offset points", xytext=(8, -16), fontsize=8.5)
-axes[2].scatter([NT], [bst.val_error * 100], s=55, color="#0b0b0b", zorder=5)
+axes[2].scatter([NT], [bst.val_error_smooth * 100], s=55, color="#0b0b0b", zorder=5); axes[2].annotate(f"chosen: {NT} trees", (NT, bst.val_error_smooth * 100), textcoords="offset points", xytext=(8, -16), fontsize=8.5)
 axes[0].legend(frameon=False, fontsize=8.5, loc="lower left"); axes[1].legend(frameon=False, fontsize=8.5, loc="lower left")
 save(fig, "f64_gb_trees_added")
 
@@ -304,7 +308,8 @@ save(fig, "f67_gb_repair")
 # outputs: every number of this notebook in one log (the people and features are the published who_breaks_sample.csv of Part 3)
 log = {"people": {"training": len(Xtr), "validation": len(Xva), "development": len(Xdev), "test": len(Xte), "features": X.shape[1],
                   "broke": {"training": round(float(ytr.mean()), 4), "validation": round(float(yva.mean()), 4), "test": round(float(yte.mean()), 4)}},
-       "chosen": {"learning_rate": LR, "depth": DEPTH, "trees": NT, "val_loss": round(float(bst.val_loss), 4), "val_error": round(float(bst.val_error), 4),
+       "chosen": {"rule": "lowest validation error, smoothed over 11 tree counts", "learning_rate": LR, "depth": DEPTH, "trees": NT, "val_loss": round(float(bst.val_loss), 4), "val_error": round(float(bst.val_error), 4), "val_error_smooth": round(float(bst.val_error_smooth), 4),
+                  "lowest_loss": {"learning_rate": float(lb.lr), "depth": int(lb.depth), "trees": int(lb.trees), "val_loss": round(float(lb.val_loss), 4), "val_error": round(float(lb.val_error), 4)},
                   "val_error_plain": round(float(bst.val_error_plain), 4), "val_auc": round(float(bst.val_auc), 4)},
        "best_per_setting": best_each.round(4).to_dict(orient="records"),
        "val_loss_last_tree": {f"{lr}/{d}": round(float(g.val_loss.iloc[-1]), 4) for (lr, d), g in cur.groupby(["lr", "depth"])},
