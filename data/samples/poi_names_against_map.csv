@@ -1,0 +1,86 @@
+category,name,family,places,closest map tag beyond density,r,second,r second,plain r with the closest
+1,Food,eating out,923,amenity=fast_food,0.274,amenity=restaurant,0.252,0.362
+2,Shopping,shopping,37,tourism=hotel,0.106,shop=bakery,0.09,0.119
+3,Entertainment,leisure,322,tourism=museum,0.166,tourism=information,0.112,0.183
+4,Japanese restaurant,eating out,13853,amenity=restaurant,0.417,amenity=pub,0.316,0.618
+5,Western restaurant,eating out,4377,amenity=restaurant,0.388,tourism=hotel,0.296,0.551
+6,Eat all you can restaurant,eating out,143,tourism=hotel,0.387,amenity=pub,0.204,0.406
+7,Chinese restaurant,eating out,2444,amenity=restaurant,0.345,amenity=pub,0.283,0.499
+8,Indian restaurant,eating out,1015,amenity=pub,0.324,amenity=bicycle_rental,0.297,0.396
+9,Ramen restaurant,eating out,2961,amenity=restaurant,0.389,amenity=fast_food,0.291,0.541
+10,Curry restaurant,eating out,621,amenity=restaurant,0.258,amenity=bicycle_rental,0.253,0.363
+11,BBQ restaurant,eating out,2151,amenity=restaurant,0.355,amenity=pub,0.32,0.488
+12,Hot pot restaurant,eating out,179,tourism=hotel,0.352,amenity=pub,0.349,0.376
+13,Bar,drinking and nightlife,7019,amenity=pub,0.469,amenity=restaurant,0.36,0.546
+14,Diner,eating out,1367,amenity=restaurant,0.233,tourism=hotel,0.19,0.363
+15,Creative cuisine,eating out,181,amenity=pub,0.273,tourism=hotel,0.249,0.31
+16,Organic cuisine,eating out,100,shop=books,0.121,tourism=hotel,0.107,0.139
+17,Pizza,eating out,2162,amenity=fast_food,0.213,amenity=restaurant,0.211,0.334
+18,Café,eating out,10234,amenity=cafe,0.361,amenity=restaurant,0.26,0.521
+19,Tea Salon,eating out,817,amenity=cafe,0.207,amenity=pub,0.198,0.304
+20,Bakery,eating out,1714,shop=bakery,0.26,shop=mall,0.225,0.313
+21,Sweets,eating out,5698,shop=confectionery,0.257,amenity=restaurant,0.245,0.334
+22,Wine Bar,drinking and nightlife,3073,amenity=pub,0.465,tourism=hotel,0.417,0.528
+23,Pub,drinking and nightlife,823,amenity=pub,0.246,amenity=bar,0.245,0.305
+24,Disco,drinking and nightlife,2,tourism=museum,0.191,tourism=hotel,0.191,0.194
+25,Beer Garden,drinking and nightlife,24,tourism=hotel,0.264,amenity=pub,0.245,0.274
+26,Fast Food,eating out,1266,amenity=fast_food,0.41,amenity=restaurant,0.248,0.487
+27,Karaoke,drinking and nightlife,347,amenity=pub,0.329,tourism=hotel,0.304,0.372
+28,Cruising,leisure,2,man_made=pier,0.032,leisure=swimming_pool,0.026,0.032
+29,Theme Park Restaurant,eating out,1,tourism=museum,0.162,amenity=bar,0.153,0.164
+30,Amusement Restaurant,eating out,4,amenity=prep_school,0.089,office=estate_agent,0.064,0.092
+31,Other Restaurants,eating out,1333,amenity=pub,0.324,tourism=hotel,0.256,0.398
+32,Glasses,shopping,992,shop=optician,0.334,shop=mall,0.264,0.372
+33,Drug Store,everyday errands,4776,amenity=pharmacy,0.349,healthcare=pharmacy,0.329,0.476
+34,Electronics Store,shopping,4252,shop=mobile_phone,0.304,shop=electronics,0.258,0.367
+35,DIY Store,shopping,2438,shop=mall,0.337,shop=doityourself,0.328,0.363
+36,Convenience Store,everyday errands,5145,shop=convenience,0.462,shop=supermarket,0.348,0.624
+37,Recycle Shop,shopping,897,amenity=fast_food,0.255,shop=variety_store,0.214,0.344
+38,Interior Shop,shopping,7505,amenity=bank,0.238,amenity=restaurant,0.22,0.387
+39,Sports Store,shopping,2962,shop=books,0.279,shop=mall,0.247,0.338
+40,Clothes Store,shopping,9337,shop=clothes,0.357,shop=mall,0.297,0.444
+41,Grocery Store,everyday errands,6882,amenity=bank,0.178,shop=alcohol,0.174,0.331
+42,Online Grocery Store,shopping,149,amenity=bicycle_rental,0.122,amenity=telephone,0.111,0.154
+43,Sports Recreation,leisure,1824,leisure=pitch,0.245,leisure=sports_centre,0.179,0.303
+44,Game Arcade,leisure,253,shop=mall,0.324,amenity=fast_food,0.174,0.343
+45,Swimming Pool,leisure,1874,shop=mall,0.191,shop=supermarket,0.169,0.229
+46,Hotel,travel,1702,tourism=hotel,0.588,amenity=pub,0.286,0.61
+47,Park,leisure,11421,leisure=park,0.465,place=neighbourhood,0.163,0.668
+48,Transit Station,travel,25758,highway=bus_stop,0.442,amenity=bicycle_rental,0.354,0.631
+49,Parking Area,travel,822,tourism=hotel,0.347,amenity=pub,0.298,0.384
+50,Casino,leisure,583,leisure=adult_gaming_centre,0.408,amenity=restaurant,0.117,0.427
+51,Hospital,health and care,12503,amenity=doctors,0.277,amenity=dentist,0.267,0.437
+52,Pharmacy,health and care,2837,amenity=pharmacy,0.299,healthcare=pharmacy,0.294,0.423
+53,Chiropractic,health and care,7562,amenity=bicycle_rental,0.198,amenity=bank,0.192,0.333
+54,Elderly Care Home,health and care,9877,amenity=social_facility,0.216,highway=bus_stop,0.147,0.318
+55,Fishing,leisure,10309,shop=supermarket,0.234,amenity=bank,0.215,0.397
+56,School,schools,2961,amenity=school,0.741,leisure=swimming_pool,0.403,0.787
+57,Cram School,schools,7620,amenity=bank,0.256,amenity=pub,0.235,0.402
+58,Kindergarten,schools,4775,amenity=kindergarten,0.628,amenity=school,0.153,0.708
+59,Real Estate,offices and industry,42806,place=neighbourhood,0.281,amenity=bicycle_rental,0.246,0.577
+60,Home Appliances,shopping,18528,amenity=bicycle_rental,0.075,place=neighbourhood,0.063,0.235
+61,Post Office,everyday errands,7184,amenity=post_office,0.596,shop=convenience,0.329,0.669
+62,Laundry,everyday errands,16023,amenity=fuel,0.217,shop=supermarket,0.213,0.36
+63,Driving School,schools,13436,shop=car,0.328,amenity=fuel,0.177,0.405
+64,Wedding Ceremony,civic and ceremony,501,tourism=hotel,0.302,amenity=pub,0.232,0.336
+65,Cemetary,civic and ceremony,2066,shop=funeral_directors,0.297,amenity=bank,0.1,0.328
+66,Bank,everyday errands,12939,amenity=bank,0.368,shop=convenience,0.36,0.493
+67,Vet,health and care,2742,shop=doityourself,0.12,shop=supermarket,0.11,0.168
+68,Hot Spring,leisure,271,amenity=public_bath,0.591,leisure=adult_gaming_centre,0.1,0.6
+69,Hair Salon,everyday errands,25716,amenity=bank,0.231,amenity=restaurant,0.205,0.4
+70,Lawyer Office,offices and industry,5587,amenity=bicycle_rental,0.261,amenity=pub,0.236,0.37
+71,Recruitment Office,offices and industry,1386,tourism=hotel,0.315,amenity=pub,0.306,0.361
+72,City Hall,civic and ceremony,336,amenity=townhall,0.555,office=government,0.194,0.569
+73,Community Center,civic and ceremony,7713,amenity=police,0.269,amenity=fire_station,0.196,0.368
+74,Church,civic and ceremony,16199,amenity=place_of_worship,0.503,amenity=grave_yard,0.174,0.589
+75,Retail Store,shopping,10385,amenity=bicycle_rental,0.251,amenity=restaurant,0.203,0.354
+76,Accountant Office,offices and industry,16783,amenity=bicycle_rental,0.266,amenity=pub,0.226,0.381
+77,IT Office,offices and industry,1069,tourism=hotel,0.373,amenity=pub,0.365,0.411
+78,Publisher Office,offices and industry,2319,amenity=bicycle_rental,0.296,amenity=pub,0.187,0.376
+79,Building Material,shopping,20547,amenity=bicycle_rental,0.137,place=neighbourhood,0.111,0.284
+80,Gardening,shopping,1906,tourism=hotel,0.074,amenity=pub,0.063,0.103
+81,Heavy Industry,offices and industry,39226,amenity=bicycle_rental,0.163,landuse=industrial,0.157,0.286
+82,NPO,civic and ceremony,6175,tourism=hotel,0.208,amenity=bank,0.198,0.276
+83,Utility Copany,offices and industry,1261,amenity=bicycle_rental,0.139,amenity=pub,0.137,0.208
+84,Port,offices and industry,8374,landuse=industrial,0.2,shop=convenience,0.088,0.279
+85,Research Facility,offices and industry,484,amenity=bicycle_rental,0.086,highway=bus_stop,0.071,0.135

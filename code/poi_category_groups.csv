@@ -1,0 +1,86 @@
+category,name,family
+1,Food,eating out
+2,Shopping,shopping
+3,Entertainment,leisure
+4,Japanese restaurant,eating out
+5,Western restaurant,eating out
+6,Eat all you can restaurant,eating out
+7,Chinese restaurant,eating out
+8,Indian restaurant,eating out
+9,Ramen restaurant,eating out
+10,Curry restaurant,eating out
+11,BBQ restaurant,eating out
+12,Hot pot restaurant,eating out
+13,Bar,drinking and nightlife
+14,Diner,eating out
+15,Creative cuisine,eating out
+16,Organic cuisine,eating out
+17,Pizza,eating out
+18,Café,eating out
+19,Tea Salon,eating out
+20,Bakery,eating out
+21,Sweets,eating out
+22,Wine Bar,drinking and nightlife
+23,Pub,drinking and nightlife
+24,Disco,drinking and nightlife
+25,Beer Garden,drinking and nightlife
+26,Fast Food,eating out
+27,Karaoke,drinking and nightlife
+28,Cruising,leisure
+29,Theme Park Restaurant,eating out
+30,Amusement Restaurant,eating out
+31,Other Restaurants,eating out
+32,Glasses,shopping
+33,Drug Store,everyday errands
+34,Electronics Store,shopping
+35,DIY Store,shopping
+36,Convenience Store,everyday errands
+37,Recycle Shop,shopping
+38,Interior Shop,shopping
+39,Sports Store,shopping
+40,Clothes Store,shopping
+41,Grocery Store,everyday errands
+42,Online Grocery Store,shopping
+43,Sports Recreation,leisure
+44,Game Arcade,leisure
+45,Swimming Pool,leisure
+46,Hotel,travel
+47,Park,leisure
+48,Transit Station,travel
+49,Parking Area,travel
+50,Casino,leisure
+51,Hospital,health and care
+52,Pharmacy,health and care
+53,Chiropractic,health and care
+54,Elderly Care Home,health and care
+55,Fishing,leisure
+56,School,schools
+57,Cram School,schools
+58,Kindergarten,schools
+59,Real Estate,offices and industry
+60,Home Appliances,shopping
+61,Post Office,everyday errands
+62,Laundry,everyday errands
+63,Driving School,schools
+64,Wedding Ceremony,civic and ceremony
+65,Cemetary,civic and ceremony
+66,Bank,everyday errands
+67,Vet,health and care
+68,Hot Spring,leisure
+69,Hair Salon,everyday errands
+70,Lawyer Office,offices and industry
+71,Recruitment Office,offices and industry
+72,City Hall,civic and ceremony
+73,Community Center,civic and ceremony
+74,Church,civic and ceremony
+75,Retail Store,shopping
+76,Accountant Office,offices and industry
+77,IT Office,offices and industry
+78,Publisher Office,offices and industry
+79,Building Material,shopping
+80,Gardening,shopping
+81,Heavy Industry,offices and industry
+82,NPO,civic and ceremony
+83,Utility Copany,offices and industry
+84,Port,offices and industry
+85,Research Facility,offices and industry

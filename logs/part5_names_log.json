@@ -1,0 +1,1830 @@
+{
+  "calendar": {
+    "day_0": "2019-09-15",
+    "start_dates_tried": 2921,
+    "exact_fits": 1,
+    "next_best_disagrees_on": 2,
+    "holidays": [
+      {
+        "day": 1,
+        "date": "Mon 16 Sep 2019",
+        "public holiday": "Respect for the Aged Day",
+        "coverage": 0.293
+      },
+      {
+        "day": 8,
+        "date": "Mon 23 Sep 2019",
+        "public holiday": "Autumnal Equinox Day",
+        "coverage": 0.3
+      },
+      {
+        "day": 29,
+        "date": "Mon 14 Oct 2019",
+        "public holiday": "Physical Education Day",
+        "coverage": 0.307
+      },
+      {
+        "day": 37,
+        "date": "Tue 22 Oct 2019",
+        "public holiday": "Emperor's Enthronement Day",
+        "coverage": 0.297
+      },
+      {
+        "day": 50,
+        "date": "Mon 04 Nov 2019",
+        "public holiday": "Substitute Holiday",
+        "coverage": 0.295
+      }
+    ],
+    "typhoon_day": {
+      "day": 27,
+      "date": "2019-10-12",
+      "coverage": 0.226,
+      "other_saturdays": 0.3138,
+      "people_seen_ratio": 0.9142,
+      "records_per_person_ratio": 0.7877,
+      "cells_per_person_ratio": 0.5708,
+      "one_cell": [
+        0.0862,
+        0.0136
+      ],
+      "by_part_of_day": {
+        "00-06h": 1.0285,
+        "06-10h": 0.7569,
+        "10-14h": 0.6829,
+        "14-18h": 0.5791,
+        "18-22h": 0.6796,
+        "22-24h": 0.8348
+      }
+    },
+    "emergency_block": {
+      "rest_like_days": [
+        65,
+        66,
+        67,
+        72,
+        73
+      ],
+      "holiday_like": [
+        67
+      ],
+      "coverage_days_60_73_over_46_59": 0.9029,
+      "candidate_fortnights": [
+        {
+          "day 60": "Mon 05 Jan 2015",
+          "day 67": "Coming of Age Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 13 Jul 2015",
+          "day 67": "Marine Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 05 Oct 2015",
+          "day 67": "Physical Education Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 16 Nov 2015",
+          "day 67": "Labor Thanksgiving Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 04 Jan 2016",
+          "day 67": "Coming of Age Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 14 Mar 2016",
+          "day 67": "Substitute Holiday",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 11 Jul 2016",
+          "day 67": "Marine Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 03 Oct 2016",
+          "day 67": "Physical Education Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 13 Mar 2017",
+          "day 67": "Vernal Equinox Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 10 Jul 2017",
+          "day 67": "Marine Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 11 Sep 2017",
+          "day 67": "Respect for the Aged Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 02 Oct 2017",
+          "day 67": "Physical Education Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 05 Feb 2018",
+          "day 67": "Substitute Holiday",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 09 Jul 2018",
+          "day 67": "Marine Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 01 Oct 2018",
+          "day 67": "Physical Education Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 17 Dec 2018",
+          "day 67": "Substitute Holiday",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 07 Jan 2019",
+          "day 67": "Coming of Age Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 04 Feb 2019",
+          "day 67": "Foundation Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 08 Jul 2019",
+          "day 67": "Marine Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 05 Aug 2019",
+          "day 67": "Substitute Holiday",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 07 Oct 2019",
+          "day 67": "Physical Education Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 28 Oct 2019",
+          "day 67": "Substitute Holiday",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 06 Jan 2020",
+          "day 67": "Coming of Age Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 17 Feb 2020",
+          "day 67": "Substitute Holiday",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 03 Aug 2020",
+          "day 67": "Mountain Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 16 Nov 2020",
+          "day 67": "Labor Thanksgiving Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 04 Jan 2021",
+          "day 67": "Coming of Age Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 02 Aug 2021",
+          "day 67": "Substitute Holiday",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 03 Jan 2022",
+          "day 67": "Coming of Age Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 14 Mar 2022",
+          "day 67": "Vernal Equinox Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 11 Jul 2022",
+          "day 67": "Marine Day",
+          "follows day 59 directly": false
+        },
+        {
+          "day 60": "Mon 03 Oct 2022",
+          "day 67": "Sports Day",
+          "follows day 59 directly": false
+        }
+      ]
+    }
+  },
+  "places": {
+    "categories": 85,
+    "cells_with_places": 20146,
+    "places": 495171,
+    "top": {
+      "Real Estate": 42806,
+      "Heavy Industry": 39226,
+      "Transit Station": 25758,
+      "Hair Salon": 25716,
+      "Building Material": 20547,
+      "Home Appliances": 18528,
+      "Accountant Office": 16783,
+      "Church": 16199,
+      "Laundry": 16023,
+      "Japanese restaurant": 13853,
+      "Driving School": 13436,
+      "Bank": 12939,
+      "Hospital": 12503,
+      "Park": 11421,
+      "Retail Store": 10385
+    },
+    "by_family": {
+      "eating out": 53544,
+      "drinking and nightlife": 11288,
+      "shopping": 79935,
+      "everyday errands": 78665,
+      "health and care": 35521,
+      "schools": 28792,
+      "offices and industry": 119295,
+      "leisure": 26859,
+      "travel": 28282,
+      "civic and ceremony": 32990
+    },
+    "rhythm_lift_by_family": {
+      "None": {
+        "eating out": 0.563,
+        "drinking and nightlife": 0.201,
+        "shopping": 1.177,
+        "everyday errands": 0.595,
+        "health and care": 0.819,
+        "schools": 0.994,
+        "offices and industry": 0.927,
+        "leisure": 1.36,
+        "travel": 1.219,
+        "civic and ceremony": 2.507
+      },
+      "peak 08:00": {
+        "eating out": 0.766,
+        "drinking and nightlife": 0.488,
+        "shopping": 1.033,
+        "everyday errands": 0.93,
+        "health and care": 0.933,
+        "schools": 1.076,
+        "offices and industry": 1.242,
+        "leisure": 0.863,
+        "travel": 0.908,
+        "civic and ceremony": 0.959
+      },
+      "peak 12:00": {
+        "eating out": 0.941,
+        "drinking and nightlife": 0.453,
+        "shopping": 1.0,
+        "everyday errands": 0.835,
+        "health and care": 0.781,
+        "schools": 0.903,
+        "offices and industry": 1.253,
+        "leisure": 0.977,
+        "travel": 1.009,
+        "civic and ceremony": 1.092
+      },
+      "peak 17:00": {
+        "eating out": 1.255,
+        "drinking and nightlife": 1.295,
+        "shopping": 1.016,
+        "everyday errands": 1.075,
+        "health and care": 0.974,
+        "schools": 0.956,
+        "offices and industry": 0.91,
+        "leisure": 0.924,
+        "travel": 1.022,
+        "civic and ceremony": 0.7
+      },
+      "peak 18:00": {
+        "eating out": 0.97,
+        "drinking and nightlife": 1.261,
+        "shopping": 0.907,
+        "everyday errands": 1.078,
+        "health and care": 1.121,
+        "schools": 1.033,
+        "offices and industry": 0.989,
+        "leisure": 1.009,
+        "travel": 0.988,
+        "civic and ceremony": 0.883
+      },
+      "peak 20:00": {
+        "eating out": 0.657,
+        "drinking and nightlife": 0.471,
+        "shopping": 1.04,
+        "everyday errands": 0.982,
+        "health and care": 1.14,
+        "schools": 1.056,
+        "offices and industry": 1.029,
+        "leisure": 1.223,
+        "travel": 0.801,
+        "civic and ceremony": 1.371
+      }
+    },
+    "rhythm_top_categories": {
+      "None": {
+        "Entertainment": 4.256,
+        "Gardening": 4.087,
+        "Church": 3.19,
+        "Sports Recreation": 2.651,
+        "Community Center": 2.496,
+        "Hotel": 2.469
+      },
+      "peak 08:00": {
+        "Port": 1.972,
+        "Heavy Industry": 1.558,
+        "Driving School": 1.39,
+        "City Hall": 1.381,
+        "Retail Store": 1.369,
+        "Publisher Office": 1.369
+      },
+      "peak 12:00": {
+        "Entertainment": 2.844,
+        "Port": 2.837,
+        "City Hall": 2.833,
+        "NPO": 2.099,
+        "Heavy Industry": 1.731,
+        "Swimming Pool": 1.619
+      },
+      "peak 17:00": {
+        "DIY Store": 2.124,
+        "Clothes Store": 1.636,
+        "Fast Food": 1.632,
+        "Recycle Shop": 1.546,
+        "Glasses": 1.539,
+        "IT Office": 1.528
+      },
+      "peak 18:00": {
+        "Pub": 1.451,
+        "Wine Bar": 1.275,
+        "Bar": 1.244,
+        "Cram School": 1.24,
+        "Real Estate": 1.221,
+        "Other Restaurants": 1.186
+      },
+      "peak 20:00": {
+        "Park": 1.682,
+        "Community Center": 1.645,
+        "Church": 1.519,
+        "Home Appliances": 1.433,
+        "Gardening": 1.325,
+        "Kindergarten": 1.323
+      }
+    }
+  },
+  "grid": {
+    "cell_degrees": [
+      0.005,
+      0.005
+    ],
+    "orientation": "x north, y east",
+    "west": 136.5,
+    "east": 137.5,
+    "south": 34.5,
+    "north": 35.5,
+    "r": 0.8055,
+    "next_best_elsewhere": 0.5779,
+    "cell_m": [
+      455.9,
+      552.9
+    ],
+    "span_km": [
+      91.2,
+      110.6
+    ],
+    "placements_tried": 157495752,
+    "r_500m_squares": 0.4823,
+    "r_half_mesh": 0.3955,
+    "r_free_size": 0.7598,
+    "free_size_m": [
+      460,
+      550
+    ],
+    "by_orientation_free": {
+      "x east, y north": 0.4056,
+      "x east, y south": 0.346,
+      "x north, y east": 0.7598,
+      "x north, y west": 0.3388,
+      "x south, y east": 0.3679,
+      "x south, y west": 0.4359,
+      "x west, y north": 0.376,
+      "x west, y south": 0.3943
+    },
+    "by_orientation_final": {
+      "x east, y north": 0.161,
+      "x east, y south": 0.01,
+      "x west, y north": 0.031,
+      "x west, y south": 0.21,
+      "x north, y east": 0.806,
+      "x north, y west": 0.13,
+      "x south, y east": -0.02,
+      "x south, y west": -0.031
+    },
+    "sub_cell_shifts": {
+      "-1.0": {
+        "-1.0": 0.6592,
+        "-0.75": 0.6776,
+        "-0.5": 0.6932,
+        "-0.25": 0.7024,
+        "0.0": 0.7051,
+        "0.25": 0.7008,
+        "0.5": 0.6875,
+        "0.75": 0.6701,
+        "1.0": 0.6509
+      },
+      "-0.75": {
+        "-1.0": 0.6728,
+        "-0.75": 0.6957,
+        "-0.5": 0.7175,
+        "-0.25": 0.7326,
+        "0.0": 0.7376,
+        "0.25": 0.7295,
+        "0.5": 0.7112,
+        "0.75": 0.6901,
+        "1.0": 0.6653
+      },
+      "-0.5": {
+        "-1.0": 0.6825,
+        "-0.75": 0.7104,
+        "-0.5": 0.739,
+        "-0.25": 0.7596,
+        "0.0": 0.7693,
+        "0.25": 0.7579,
+        "0.5": 0.7354,
+        "0.75": 0.7084,
+        "1.0": 0.6783
+      },
+      "-0.25": {
+        "-1.0": 0.6882,
+        "-0.75": 0.7232,
+        "-0.5": 0.7573,
+        "-0.25": 0.7827,
+        "0.0": 0.7946,
+        "0.25": 0.7812,
+        "0.5": 0.7547,
+        "0.75": 0.7218,
+        "1.0": 0.6864
+      },
+      "0.0": {
+        "-1.0": 0.6885,
+        "-0.75": 0.7264,
+        "-0.5": 0.7624,
+        "-0.25": 0.7899,
+        "0.0": 0.8055,
+        "0.25": 0.7922,
+        "0.5": 0.7635,
+        "0.75": 0.7282,
+        "1.0": 0.6907
+      },
+      "0.25": {
+        "-1.0": 0.6833,
+        "-0.75": 0.7182,
+        "-0.5": 0.7522,
+        "-0.25": 0.7789,
+        "0.0": 0.7934,
+        "0.25": 0.7815,
+        "0.5": 0.7563,
+        "0.75": 0.7255,
+        "1.0": 0.6909
+      },
+      "0.5": {
+        "-1.0": 0.6734,
+        "-0.75": 0.7028,
+        "-0.5": 0.732,
+        "-0.25": 0.7547,
+        "0.0": 0.7669,
+        "0.25": 0.7581,
+        "0.5": 0.7382,
+        "0.75": 0.7115,
+        "1.0": 0.6815
+      },
+      "0.75": {
+        "-1.0": 0.6616,
+        "-0.75": 0.6858,
+        "-0.5": 0.7101,
+        "-0.25": 0.7265,
+        "0.0": 0.7349,
+        "0.25": 0.7305,
+        "0.5": 0.7171,
+        "0.75": 0.6951,
+        "1.0": 0.6703
+      },
+      "1.0": {
+        "-1.0": 0.6474,
+        "-0.75": 0.6673,
+        "-0.5": 0.6856,
+        "-0.25": 0.6971,
+        "0.0": 0.703,
+        "0.25": 0.7008,
+        "0.5": 0.6916,
+        "0.75": 0.6751,
+        "1.0": 0.6572
+      }
+    },
+    "map_points_in_grid": 224850,
+    "largest_cities": {
+      "Nagoya": 2236000,
+      "Toyota": 425738,
+      "Gifu": 404352,
+      "Okazaki": 385221,
+      "Ichinomiya": 380672,
+      "Toyohashi": 373811,
+      "Yokkaichi": 307220,
+      "Kasugai": 300099,
+      "Tsu": 279886,
+      "Suzuka": 196853
+    }
+  },
+  "name_check": {
+    "own": {
+      "Transit Station": {
+        "places in the dataset": 25758,
+        "points on the map": 10035,
+        "map tags": "highway=bus_stop, railway=station ...",
+        "r": 0.6642,
+        "r beyond density": 0.478,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=bicycle_rental",
+        "r with that tag": 0.3541
+      },
+      "Convenience Store": {
+        "places in the dataset": 5145,
+        "points on the map": 3464,
+        "map tags": "shop=convenience",
+        "r": 0.6242,
+        "r beyond density": 0.4615,
+        "rank among all tags": 1,
+        "closest other tag": "shop=supermarket",
+        "r with that tag": 0.3478
+      },
+      "Park": {
+        "places in the dataset": 11421,
+        "points on the map": 8760,
+        "map tags": "leisure=park",
+        "r": 0.6677,
+        "r beyond density": 0.4653,
+        "rank among all tags": 1,
+        "closest other tag": "place=neighbourhood",
+        "r with that tag": 0.1634
+      },
+      "School": {
+        "places in the dataset": 2961,
+        "points on the map": 3067,
+        "map tags": "amenity=school",
+        "r": 0.7865,
+        "r beyond density": 0.7411,
+        "rank among all tags": 1,
+        "closest other tag": "leisure=swimming_pool",
+        "r with that tag": 0.4029
+      },
+      "Kindergarten": {
+        "places in the dataset": 4775,
+        "points on the map": 2804,
+        "map tags": "amenity=kindergarten, amenity=childcare",
+        "r": 0.709,
+        "r beyond density": 0.6259,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=school",
+        "r with that tag": 0.1527
+      },
+      "Hotel": {
+        "places in the dataset": 1702,
+        "points on the map": 582,
+        "map tags": "tourism=hotel, tourism=motel ...",
+        "r": 0.6206,
+        "r beyond density": 0.5991,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=pub",
+        "r with that tag": 0.2861
+      },
+      "Post Office": {
+        "places in the dataset": 7184,
+        "points on the map": 1445,
+        "map tags": "amenity=post_office",
+        "r": 0.6693,
+        "r beyond density": 0.5964,
+        "rank among all tags": 1,
+        "closest other tag": "shop=convenience",
+        "r with that tag": 0.3287
+      },
+      "Bank": {
+        "places in the dataset": 12939,
+        "points on the map": 1048,
+        "map tags": "amenity=bank",
+        "r": 0.4934,
+        "r beyond density": 0.3679,
+        "rank among all tags": 1,
+        "closest other tag": "shop=convenience",
+        "r with that tag": 0.36
+      },
+      "Hospital": {
+        "places in the dataset": 12503,
+        "points on the map": 3798,
+        "map tags": "amenity=hospital, amenity=clinic ...",
+        "r": 0.5667,
+        "r beyond density": 0.398,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=dentist",
+        "r with that tag": 0.2672
+      },
+      "Pharmacy": {
+        "places in the dataset": 2837,
+        "points on the map": 2313,
+        "map tags": "amenity=pharmacy, healthcare=pharmacy",
+        "r": 0.4346,
+        "r beyond density": 0.3099,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=doctors",
+        "r with that tag": 0.1829
+      },
+      "Hair Salon": {
+        "places in the dataset": 25716,
+        "points on the map": 1687,
+        "map tags": "shop=hairdresser, shop=beauty",
+        "r": 0.3894,
+        "r beyond density": 0.208,
+        "rank among all tags": 2,
+        "closest other tag": "amenity=bank",
+        "r with that tag": 0.2314
+      },
+      "Café": {
+        "places in the dataset": 10234,
+        "points on the map": 2242,
+        "map tags": "amenity=cafe",
+        "r": 0.521,
+        "r beyond density": 0.3607,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=restaurant",
+        "r with that tag": 0.2599
+      },
+      "Bar": {
+        "places in the dataset": 7019,
+        "points on the map": 2135,
+        "map tags": "amenity=bar, amenity=pub",
+        "r": 0.5553,
+        "r beyond density": 0.4751,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=restaurant",
+        "r with that tag": 0.3598
+      },
+      "Japanese restaurant": {
+        "places in the dataset": 13853,
+        "points on the map": 5807,
+        "map tags": "amenity=restaurant",
+        "r": 0.6175,
+        "r beyond density": 0.4167,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=pub",
+        "r with that tag": 0.3157
+      },
+      "Fast Food": {
+        "places in the dataset": 1266,
+        "points on the map": 1495,
+        "map tags": "amenity=fast_food",
+        "r": 0.487,
+        "r beyond density": 0.4102,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=restaurant",
+        "r with that tag": 0.248
+      },
+      "Grocery Store": {
+        "places in the dataset": 6882,
+        "points on the map": 1068,
+        "map tags": "shop=supermarket",
+        "r": 0.2869,
+        "r beyond density": 0.1198,
+        "rank among all tags": 11,
+        "closest other tag": "amenity=bank",
+        "r with that tag": 0.1784
+      },
+      "Drug Store": {
+        "places in the dataset": 4776,
+        "points on the map": 411,
+        "map tags": "shop=chemist",
+        "r": 0.3293,
+        "r beyond density": 0.2433,
+        "rank among all tags": 3,
+        "closest other tag": "amenity=pharmacy",
+        "r with that tag": 0.3485
+      },
+      "Clothes Store": {
+        "places in the dataset": 9337,
+        "points on the map": 798,
+        "map tags": "shop=clothes",
+        "r": 0.4437,
+        "r beyond density": 0.3574,
+        "rank among all tags": 1,
+        "closest other tag": "shop=mall",
+        "r with that tag": 0.2969
+      },
+      "Electronics Store": {
+        "places in the dataset": 4252,
+        "points on the map": 245,
+        "map tags": "shop=electronics",
+        "r": 0.3143,
+        "r beyond density": 0.2576,
+        "rank among all tags": 2,
+        "closest other tag": "shop=mobile_phone",
+        "r with that tag": 0.3042
+      },
+      "Bakery": {
+        "places in the dataset": 1714,
+        "points on the map": 231,
+        "map tags": "shop=bakery",
+        "r": 0.3126,
+        "r beyond density": 0.2604,
+        "rank among all tags": 1,
+        "closest other tag": "shop=mall",
+        "r with that tag": 0.2248
+      },
+      "Laundry": {
+        "places in the dataset": 16023,
+        "points on the map": 509,
+        "map tags": "shop=laundry, shop=dry_cleaning",
+        "r": 0.2839,
+        "r beyond density": 0.1468,
+        "rank among all tags": 12,
+        "closest other tag": "amenity=fuel",
+        "r with that tag": 0.2167
+      },
+      "Parking Area": {
+        "places in the dataset": 822,
+        "points on the map": 77941,
+        "map tags": "amenity=parking",
+        "r": 0.2122,
+        "r beyond density": 0.0528,
+        "rank among all tags": 52,
+        "closest other tag": "tourism=hotel",
+        "r with that tag": 0.3466
+      },
+      "Church": {
+        "places in the dataset": 16199,
+        "points on the map": 5833,
+        "map tags": "amenity=place_of_worship",
+        "r": 0.5895,
+        "r beyond density": 0.5028,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=grave_yard",
+        "r with that tag": 0.1739
+      },
+      "Cemetary": {
+        "places in the dataset": 2066,
+        "points on the map": 1867,
+        "map tags": "amenity=grave_yard, landuse=cemetery",
+        "r": 0.1233,
+        "r beyond density": 0.042,
+        "rank among all tags": 26,
+        "closest other tag": "shop=funeral_directors",
+        "r with that tag": 0.297
+      },
+      "Heavy Industry": {
+        "places in the dataset": 39226,
+        "points on the map": 7015,
+        "map tags": "landuse=industrial, man_made=works",
+        "r": 0.2936,
+        "r beyond density": 0.1713,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=bicycle_rental",
+        "r with that tag": 0.1633
+      },
+      "Community Center": {
+        "places in the dataset": 7713,
+        "points on the map": 1530,
+        "map tags": "amenity=community_centre",
+        "r": 0.3187,
+        "r beyond density": 0.1882,
+        "rank among all tags": 3,
+        "closest other tag": "amenity=police",
+        "r with that tag": 0.2685
+      },
+      "City Hall": {
+        "places in the dataset": 336,
+        "points on the map": 243,
+        "map tags": "amenity=townhall",
+        "r": 0.5692,
+        "r beyond density": 0.5548,
+        "rank among all tags": 1,
+        "closest other tag": "office=government",
+        "r with that tag": 0.1939
+      },
+      "Real Estate": {
+        "places in the dataset": 42806,
+        "points on the map": 374,
+        "map tags": "office=estate_agent",
+        "r": 0.239,
+        "r beyond density": 0.1172,
+        "rank among all tags": 16,
+        "closest other tag": "place=neighbourhood",
+        "r with that tag": 0.2814
+      },
+      "Driving School": {
+        "places in the dataset": 13436,
+        "points on the map": 64,
+        "map tags": "amenity=driving_school",
+        "r": 0.0642,
+        "r beyond density": 0.0418,
+        "rank among all tags": 21,
+        "closest other tag": "shop=car",
+        "r with that tag": 0.3279
+      },
+      "Vet": {
+        "places in the dataset": 2742,
+        "points on the map": 124,
+        "map tags": "amenity=veterinary",
+        "r": 0.2356,
+        "r beyond density": 0.1987,
+        "rank among all tags": 1,
+        "closest other tag": "shop=doityourself",
+        "r with that tag": 0.1204
+      },
+      "Swimming Pool": {
+        "places in the dataset": 1874,
+        "points on the map": 1556,
+        "map tags": "leisure=swimming_pool",
+        "r": 0.0969,
+        "r beyond density": -0.0136,
+        "rank among all tags": 85,
+        "closest other tag": "shop=mall",
+        "r with that tag": 0.1906
+      },
+      "Hot Spring": {
+        "places in the dataset": 271,
+        "points on the map": 215,
+        "map tags": "amenity=public_bath",
+        "r": 0.6004,
+        "r beyond density": 0.5911,
+        "rank among all tags": 1,
+        "closest other tag": "leisure=adult_gaming_centre",
+        "r with that tag": 0.1001
+      },
+      "Karaoke": {
+        "places in the dataset": 347,
+        "points on the map": 96,
+        "map tags": "amenity=karaoke_box",
+        "r": 0.4861,
+        "r beyond density": 0.4706,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=pub",
+        "r with that tag": 0.3292
+      },
+      "Casino": {
+        "places in the dataset": 583,
+        "points on the map": 262,
+        "map tags": "leisure=adult_gaming_centre, amenity=gambling ...",
+        "r": 0.4798,
+        "r beyond density": 0.459,
+        "rank among all tags": 1,
+        "closest other tag": "amenity=restaurant",
+        "r with that tag": 0.1172
+      }
+    },
+    "own_is_best": 23,
+    "own_in_best_three": 27,
+    "n": 34,
+    "tags_compared": 99,
+    "mean_own_r": 0.3434,
+    "mean_shuffled_r": 0.0625,
+    "max_shuffled_r": 0.1269,
+    "own_closest_within_dictionary": 25,
+    "all_categories": {
+      "Food": {
+        "family": "eating out",
+        "places": 923,
+        "closest map tag beyond density": "amenity=fast_food",
+        "r": 0.274,
+        "second": "amenity=restaurant",
+        "r second": 0.252,
+        "plain r with the closest": 0.362
+      },
+      "Shopping": {
+        "family": "shopping",
+        "places": 37,
+        "closest map tag beyond density": "tourism=hotel",
+        "r": 0.106,
+        "second": "shop=bakery",
+        "r second": 0.09,
+        "plain r with the closest": 0.119
+      },
+      "Entertainment": {
+        "family": "leisure",
+        "places": 322,
+        "closest map tag beyond density": "tourism=museum",
+        "r": 0.166,
+        "second": "tourism=information",
+        "r second": 0.112,
+        "plain r with the closest": 0.183
+      },
+      "Japanese restaurant": {
+        "family": "eating out",
+        "places": 13853,
+        "closest map tag beyond density": "amenity=restaurant",
+        "r": 0.417,
+        "second": "amenity=pub",
+        "r second": 0.316,
+        "plain r with the closest": 0.618
+      },
+      "Western restaurant": {
+        "family": "eating out",
+        "places": 4377,
+        "closest map tag beyond density": "amenity=restaurant",
+        "r": 0.388,
+        "second": "tourism=hotel",
+        "r second": 0.296,
+        "plain r with the closest": 0.551
+      },
+      "Eat all you can restaurant": {
+        "family": "eating out",
+        "places": 143,
+        "closest map tag beyond density": "tourism=hotel",
+        "r": 0.387,
+        "second": "amenity=pub",
+        "r second": 0.204,
+        "plain r with the closest": 0.406
+      },
+      "Chinese restaurant": {
+        "family": "eating out",
+        "places": 2444,
+        "closest map tag beyond density": "amenity=restaurant",
+        "r": 0.345,
+        "second": "amenity=pub",
+        "r second": 0.283,
+        "plain r with the closest": 0.499
+      },
+      "Indian restaurant": {
+        "family": "eating out",
+        "places": 1015,
+        "closest map tag beyond density": "amenity=pub",
+        "r": 0.324,
+        "second": "amenity=bicycle_rental",
+        "r second": 0.297,
+        "plain r with the closest": 0.396
+      },
+      "Ramen restaurant": {
+        "family": "eating out",
+        "places": 2961,
+        "closest map tag beyond density": "amenity=restaurant",
+        "r": 0.389,
+        "second": "amenity=fast_food",
+        "r second": 0.291,
+        "plain r with the closest": 0.541
+      },
+      "Curry restaurant": {
+        "family": "eating out",
+        "places": 621,
+        "closest map tag beyond density": "amenity=restaurant",
+        "r": 0.258,
+        "second": "amenity=bicycle_rental",
+        "r second": 0.253,
+        "plain r with the closest": 0.363
+      },
+      "BBQ restaurant": {
+        "family": "eating out",
+        "places": 2151,
+        "closest map tag beyond density": "amenity=restaurant",
+        "r": 0.355,
+        "second": "amenity=pub",
+        "r second": 0.32,
+        "plain r with the closest": 0.488
+      },
+      "Hot pot restaurant": {
+        "family": "eating out",
+        "places": 179,
+        "closest map tag beyond density": "tourism=hotel",
+        "r": 0.352,
+        "second": "amenity=pub",
+        "r second": 0.349,
+        "plain r with the closest": 0.376
+      },
+      "Bar": {
+        "family": "drinking and nightlife",
+        "places": 7019,
+        "closest map tag beyond density": "amenity=pub",
+        "r": 0.469,
+        "second": "amenity=restaurant",
+        "r second": 0.36,
+        "plain r with the closest": 0.546
+      },
+      "Diner": {
+        "family": "eating out",
+        "places": 1367,
+        "closest map tag beyond density": "amenity=restaurant",
+        "r": 0.233,
+        "second": "tourism=hotel",
+        "r second": 0.19,
+        "plain r with the closest": 0.363
+      },
+      "Creative cuisine": {
+        "family": "eating out",
+        "places": 181,
+        "closest map tag beyond density": "amenity=pub",
+        "r": 0.273,
+        "second": "tourism=hotel",
+        "r second": 0.249,
+        "plain r with the closest": 0.31
+      },
+      "Organic cuisine": {
+        "family": "eating out",
+        "places": 100,
+        "closest map tag beyond density": "shop=books",
+        "r": 0.121,
+        "second": "tourism=hotel",
+        "r second": 0.107,
+        "plain r with the closest": 0.139
+      },
+      "Pizza": {
+        "family": "eating out",
+        "places": 2162,
+        "closest map tag beyond density": "amenity=fast_food",
+        "r": 0.213,
+        "second": "amenity=restaurant",
+        "r second": 0.211,
+        "plain r with the closest": 0.334
+      },
+      "Café": {
+        "family": "eating out",
+        "places": 10234,
+        "closest map tag beyond density": "amenity=cafe",
+        "r": 0.361,
+        "second": "amenity=restaurant",
+        "r second": 0.26,
+        "plain r with the closest": 0.521
+      },
+      "Tea Salon": {
+        "family": "eating out",
+        "places": 817,
+        "closest map tag beyond density": "amenity=cafe",
+        "r": 0.207,
+        "second": "amenity=pub",
+        "r second": 0.198,
+        "plain r with the closest": 0.304
+      },
+      "Bakery": {
+        "family": "eating out",
+        "places": 1714,
+        "closest map tag beyond density": "shop=bakery",
+        "r": 0.26,
+        "second": "shop=mall",
+        "r second": 0.225,
+        "plain r with the closest": 0.313
+      },
+      "Sweets": {
+        "family": "eating out",
+        "places": 5698,
+        "closest map tag beyond density": "shop=confectionery",
+        "r": 0.257,
+        "second": "amenity=restaurant",
+        "r second": 0.245,
+        "plain r with the closest": 0.334
+      },
+      "Wine Bar": {
+        "family": "drinking and nightlife",
+        "places": 3073,
+        "closest map tag beyond density": "amenity=pub",
+        "r": 0.465,
+        "second": "tourism=hotel",
+        "r second": 0.417,
+        "plain r with the closest": 0.528
+      },
+      "Pub": {
+        "family": "drinking and nightlife",
+        "places": 823,
+        "closest map tag beyond density": "amenity=pub",
+        "r": 0.246,
+        "second": "amenity=bar",
+        "r second": 0.245,
+        "plain r with the closest": 0.305
+      },
+      "Disco": {
+        "family": "drinking and nightlife",
+        "places": 2,
+        "closest map tag beyond density": "tourism=museum",
+        "r": 0.191,
+        "second": "tourism=hotel",
+        "r second": 0.191,
+        "plain r with the closest": 0.194
+      },
+      "Beer Garden": {
+        "family": "drinking and nightlife",
+        "places": 24,
+        "closest map tag beyond density": "tourism=hotel",
+        "r": 0.264,
+        "second": "amenity=pub",
+        "r second": 0.245,
+        "plain r with the closest": 0.274
+      },
+      "Fast Food": {
+        "family": "eating out",
+        "places": 1266,
+        "closest map tag beyond density": "amenity=fast_food",
+        "r": 0.41,
+        "second": "amenity=restaurant",
+        "r second": 0.248,
+        "plain r with the closest": 0.487
+      },
+      "Karaoke": {
+        "family": "drinking and nightlife",
+        "places": 347,
+        "closest map tag beyond density": "amenity=pub",
+        "r": 0.329,
+        "second": "tourism=hotel",
+        "r second": 0.304,
+        "plain r with the closest": 0.372
+      },
+      "Cruising": {
+        "family": "leisure",
+        "places": 2,
+        "closest map tag beyond density": "man_made=pier",
+        "r": 0.032,
+        "second": "leisure=swimming_pool",
+        "r second": 0.026,
+        "plain r with the closest": 0.032
+      },
+      "Theme Park Restaurant": {
+        "family": "eating out",
+        "places": 1,
+        "closest map tag beyond density": "tourism=museum",
+        "r": 0.162,
+        "second": "amenity=bar",
+        "r second": 0.153,
+        "plain r with the closest": 0.164
+      },
+      "Amusement Restaurant": {
+        "family": "eating out",
+        "places": 4,
+        "closest map tag beyond density": "amenity=prep_school",
+        "r": 0.089,
+        "second": "office=estate_agent",
+        "r second": 0.064,
+        "plain r with the closest": 0.092
+      },
+      "Other Restaurants": {
+        "family": "eating out",
+        "places": 1333,
+        "closest map tag beyond density": "amenity=pub",
+        "r": 0.324,
+        "second": "tourism=hotel",
+        "r second": 0.256,
+        "plain r with the closest": 0.398
+      },
+      "Glasses": {
+        "family": "shopping",
+        "places": 992,
+        "closest map tag beyond density": "shop=optician",
+        "r": 0.334,
+        "second": "shop=mall",
+        "r second": 0.264,
+        "plain r with the closest": 0.372
+      },
+      "Drug Store": {
+        "family": "everyday errands",
+        "places": 4776,
+        "closest map tag beyond density": "amenity=pharmacy",
+        "r": 0.349,
+        "second": "healthcare=pharmacy",
+        "r second": 0.329,
+        "plain r with the closest": 0.476
+      },
+      "Electronics Store": {
+        "family": "shopping",
+        "places": 4252,
+        "closest map tag beyond density": "shop=mobile_phone",
+        "r": 0.304,
+        "second": "shop=electronics",
+        "r second": 0.258,
+        "plain r with the closest": 0.367
+      },
+      "DIY Store": {
+        "family": "shopping",
+        "places": 2438,
+        "closest map tag beyond density": "shop=mall",
+        "r": 0.337,
+        "second": "shop=doityourself",
+        "r second": 0.328,
+        "plain r with the closest": 0.363
+      },
+      "Convenience Store": {
+        "family": "everyday errands",
+        "places": 5145,
+        "closest map tag beyond density": "shop=convenience",
+        "r": 0.462,
+        "second": "shop=supermarket",
+        "r second": 0.348,
+        "plain r with the closest": 0.624
+      },
+      "Recycle Shop": {
+        "family": "shopping",
+        "places": 897,
+        "closest map tag beyond density": "amenity=fast_food",
+        "r": 0.255,
+        "second": "shop=variety_store",
+        "r second": 0.214,
+        "plain r with the closest": 0.344
+      },
+      "Interior Shop": {
+        "family": "shopping",
+        "places": 7505,
+        "closest map tag beyond density": "amenity=bank",
+        "r": 0.238,
+        "second": "amenity=restaurant",
+        "r second": 0.22,
+        "plain r with the closest": 0.387
+      },
+      "Sports Store": {
+        "family": "shopping",
+        "places": 2962,
+        "closest map tag beyond density": "shop=books",
+        "r": 0.279,
+        "second": "shop=mall",
+        "r second": 0.247,
+        "plain r with the closest": 0.338
+      },
+      "Clothes Store": {
+        "family": "shopping",
+        "places": 9337,
+        "closest map tag beyond density": "shop=clothes",
+        "r": 0.357,
+        "second": "shop=mall",
+        "r second": 0.297,
+        "plain r with the closest": 0.444
+      },
+      "Grocery Store": {
+        "family": "everyday errands",
+        "places": 6882,
+        "closest map tag beyond density": "amenity=bank",
+        "r": 0.178,
+        "second": "shop=alcohol",
+        "r second": 0.174,
+        "plain r with the closest": 0.331
+      },
+      "Online Grocery Store": {
+        "family": "shopping",
+        "places": 149,
+        "closest map tag beyond density": "amenity=bicycle_rental",
+        "r": 0.122,
+        "second": "amenity=telephone",
+        "r second": 0.111,
+        "plain r with the closest": 0.154
+      },
+      "Sports Recreation": {
+        "family": "leisure",
+        "places": 1824,
+        "closest map tag beyond density": "leisure=pitch",
+        "r": 0.245,
+        "second": "leisure=sports_centre",
+        "r second": 0.179,
+        "plain r with the closest": 0.303
+      },
+      "Game Arcade": {
+        "family": "leisure",
+        "places": 253,
+        "closest map tag beyond density": "shop=mall",
+        "r": 0.324,
+        "second": "amenity=fast_food",
+        "r second": 0.174,
+        "plain r with the closest": 0.343
+      },
+      "Swimming Pool": {
+        "family": "leisure",
+        "places": 1874,
+        "closest map tag beyond density": "shop=mall",
+        "r": 0.191,
+        "second": "shop=supermarket",
+        "r second": 0.169,
+        "plain r with the closest": 0.229
+      },
+      "Hotel": {
+        "family": "travel",
+        "places": 1702,
+        "closest map tag beyond density": "tourism=hotel",
+        "r": 0.588,
+        "second": "amenity=pub",
+        "r second": 0.286,
+        "plain r with the closest": 0.61
+      },
+      "Park": {
+        "family": "leisure",
+        "places": 11421,
+        "closest map tag beyond density": "leisure=park",
+        "r": 0.465,
+        "second": "place=neighbourhood",
+        "r second": 0.163,
+        "plain r with the closest": 0.668
+      },
+      "Transit Station": {
+        "family": "travel",
+        "places": 25758,
+        "closest map tag beyond density": "highway=bus_stop",
+        "r": 0.442,
+        "second": "amenity=bicycle_rental",
+        "r second": 0.354,
+        "plain r with the closest": 0.631
+      },
+      "Parking Area": {
+        "family": "travel",
+        "places": 822,
+        "closest map tag beyond density": "tourism=hotel",
+        "r": 0.347,
+        "second": "amenity=pub",
+        "r second": 0.298,
+        "plain r with the closest": 0.384
+      },
+      "Casino": {
+        "family": "leisure",
+        "places": 583,
+        "closest map tag beyond density": "leisure=adult_gaming_centre",
+        "r": 0.408,
+        "second": "amenity=restaurant",
+        "r second": 0.117,
+        "plain r with the closest": 0.427
+      },
+      "Hospital": {
+        "family": "health and care",
+        "places": 12503,
+        "closest map tag beyond density": "amenity=doctors",
+        "r": 0.277,
+        "second": "amenity=dentist",
+        "r second": 0.267,
+        "plain r with the closest": 0.437
+      },
+      "Pharmacy": {
+        "family": "health and care",
+        "places": 2837,
+        "closest map tag beyond density": "amenity=pharmacy",
+        "r": 0.299,
+        "second": "healthcare=pharmacy",
+        "r second": 0.294,
+        "plain r with the closest": 0.423
+      },
+      "Chiropractic": {
+        "family": "health and care",
+        "places": 7562,
+        "closest map tag beyond density": "amenity=bicycle_rental",
+        "r": 0.198,
+        "second": "amenity=bank",
+        "r second": 0.192,
+        "plain r with the closest": 0.333
+      },
+      "Elderly Care Home": {
+        "family": "health and care",
+        "places": 9877,
+        "closest map tag beyond density": "amenity=social_facility",
+        "r": 0.216,
+        "second": "highway=bus_stop",
+        "r second": 0.147,
+        "plain r with the closest": 0.318
+      },
+      "Fishing": {
+        "family": "leisure",
+        "places": 10309,
+        "closest map tag beyond density": "shop=supermarket",
+        "r": 0.234,
+        "second": "amenity=bank",
+        "r second": 0.215,
+        "plain r with the closest": 0.397
+      },
+      "School": {
+        "family": "schools",
+        "places": 2961,
+        "closest map tag beyond density": "amenity=school",
+        "r": 0.741,
+        "second": "leisure=swimming_pool",
+        "r second": 0.403,
+        "plain r with the closest": 0.787
+      },
+      "Cram School": {
+        "family": "schools",
+        "places": 7620,
+        "closest map tag beyond density": "amenity=bank",
+        "r": 0.256,
+        "second": "amenity=pub",
+        "r second": 0.235,
+        "plain r with the closest": 0.402
+      },
+      "Kindergarten": {
+        "family": "schools",
+        "places": 4775,
+        "closest map tag beyond density": "amenity=kindergarten",
+        "r": 0.628,
+        "second": "amenity=school",
+        "r second": 0.153,
+        "plain r with the closest": 0.708
+      },
+      "Real Estate": {
+        "family": "offices and industry",
+        "places": 42806,
+        "closest map tag beyond density": "place=neighbourhood",
+        "r": 0.281,
+        "second": "amenity=bicycle_rental",
+        "r second": 0.246,
+        "plain r with the closest": 0.577
+      },
+      "Home Appliances": {
+        "family": "shopping",
+        "places": 18528,
+        "closest map tag beyond density": "amenity=bicycle_rental",
+        "r": 0.075,
+        "second": "place=neighbourhood",
+        "r second": 0.063,
+        "plain r with the closest": 0.235
+      },
+      "Post Office": {
+        "family": "everyday errands",
+        "places": 7184,
+        "closest map tag beyond density": "amenity=post_office",
+        "r": 0.596,
+        "second": "shop=convenience",
+        "r second": 0.329,
+        "plain r with the closest": 0.669
+      },
+      "Laundry": {
+        "family": "everyday errands",
+        "places": 16023,
+        "closest map tag beyond density": "amenity=fuel",
+        "r": 0.217,
+        "second": "shop=supermarket",
+        "r second": 0.213,
+        "plain r with the closest": 0.36
+      },
+      "Driving School": {
+        "family": "schools",
+        "places": 13436,
+        "closest map tag beyond density": "shop=car",
+        "r": 0.328,
+        "second": "amenity=fuel",
+        "r second": 0.177,
+        "plain r with the closest": 0.405
+      },
+      "Wedding Ceremony": {
+        "family": "civic and ceremony",
+        "places": 501,
+        "closest map tag beyond density": "tourism=hotel",
+        "r": 0.302,
+        "second": "amenity=pub",
+        "r second": 0.232,
+        "plain r with the closest": 0.336
+      },
+      "Cemetary": {
+        "family": "civic and ceremony",
+        "places": 2066,
+        "closest map tag beyond density": "shop=funeral_directors",
+        "r": 0.297,
+        "second": "amenity=bank",
+        "r second": 0.1,
+        "plain r with the closest": 0.328
+      },
+      "Bank": {
+        "family": "everyday errands",
+        "places": 12939,
+        "closest map tag beyond density": "amenity=bank",
+        "r": 0.368,
+        "second": "shop=convenience",
+        "r second": 0.36,
+        "plain r with the closest": 0.493
+      },
+      "Vet": {
+        "family": "health and care",
+        "places": 2742,
+        "closest map tag beyond density": "shop=doityourself",
+        "r": 0.12,
+        "second": "shop=supermarket",
+        "r second": 0.11,
+        "plain r with the closest": 0.168
+      },
+      "Hot Spring": {
+        "family": "leisure",
+        "places": 271,
+        "closest map tag beyond density": "amenity=public_bath",
+        "r": 0.591,
+        "second": "leisure=adult_gaming_centre",
+        "r second": 0.1,
+        "plain r with the closest": 0.6
+      },
+      "Hair Salon": {
+        "family": "everyday errands",
+        "places": 25716,
+        "closest map tag beyond density": "amenity=bank",
+        "r": 0.231,
+        "second": "amenity=restaurant",
+        "r second": 0.205,
+        "plain r with the closest": 0.4
+      },
+      "Lawyer Office": {
+        "family": "offices and industry",
+        "places": 5587,
+        "closest map tag beyond density": "amenity=bicycle_rental",
+        "r": 0.261,
+        "second": "amenity=pub",
+        "r second": 0.236,
+        "plain r with the closest": 0.37
+      },
+      "Recruitment Office": {
+        "family": "offices and industry",
+        "places": 1386,
+        "closest map tag beyond density": "tourism=hotel",
+        "r": 0.315,
+        "second": "amenity=pub",
+        "r second": 0.306,
+        "plain r with the closest": 0.361
+      },
+      "City Hall": {
+        "family": "civic and ceremony",
+        "places": 336,
+        "closest map tag beyond density": "amenity=townhall",
+        "r": 0.555,
+        "second": "office=government",
+        "r second": 0.194,
+        "plain r with the closest": 0.569
+      },
+      "Community Center": {
+        "family": "civic and ceremony",
+        "places": 7713,
+        "closest map tag beyond density": "amenity=police",
+        "r": 0.269,
+        "second": "amenity=fire_station",
+        "r second": 0.196,
+        "plain r with the closest": 0.368
+      },
+      "Church": {
+        "family": "civic and ceremony",
+        "places": 16199,
+        "closest map tag beyond density": "amenity=place_of_worship",
+        "r": 0.503,
+        "second": "amenity=grave_yard",
+        "r second": 0.174,
+        "plain r with the closest": 0.589
+      },
+      "Retail Store": {
+        "family": "shopping",
+        "places": 10385,
+        "closest map tag beyond density": "amenity=bicycle_rental",
+        "r": 0.251,
+        "second": "amenity=restaurant",
+        "r second": 0.203,
+        "plain r with the closest": 0.354
+      },
+      "Accountant Office": {
+        "family": "offices and industry",
+        "places": 16783,
+        "closest map tag beyond density": "amenity=bicycle_rental",
+        "r": 0.266,
+        "second": "amenity=pub",
+        "r second": 0.226,
+        "plain r with the closest": 0.381
+      },
+      "IT Office": {
+        "family": "offices and industry",
+        "places": 1069,
+        "closest map tag beyond density": "tourism=hotel",
+        "r": 0.373,
+        "second": "amenity=pub",
+        "r second": 0.365,
+        "plain r with the closest": 0.411
+      },
+      "Publisher Office": {
+        "family": "offices and industry",
+        "places": 2319,
+        "closest map tag beyond density": "amenity=bicycle_rental",
+        "r": 0.296,
+        "second": "amenity=pub",
+        "r second": 0.187,
+        "plain r with the closest": 0.376
+      },
+      "Building Material": {
+        "family": "shopping",
+        "places": 20547,
+        "closest map tag beyond density": "amenity=bicycle_rental",
+        "r": 0.137,
+        "second": "place=neighbourhood",
+        "r second": 0.111,
+        "plain r with the closest": 0.284
+      },
+      "Gardening": {
+        "family": "shopping",
+        "places": 1906,
+        "closest map tag beyond density": "tourism=hotel",
+        "r": 0.074,
+        "second": "amenity=pub",
+        "r second": 0.063,
+        "plain r with the closest": 0.103
+      },
+      "Heavy Industry": {
+        "family": "offices and industry",
+        "places": 39226,
+        "closest map tag beyond density": "amenity=bicycle_rental",
+        "r": 0.163,
+        "second": "landuse=industrial",
+        "r second": 0.157,
+        "plain r with the closest": 0.286
+      },
+      "NPO": {
+        "family": "civic and ceremony",
+        "places": 6175,
+        "closest map tag beyond density": "tourism=hotel",
+        "r": 0.208,
+        "second": "amenity=bank",
+        "r second": 0.198,
+        "plain r with the closest": 0.276
+      },
+      "Utility Copany": {
+        "family": "offices and industry",
+        "places": 1261,
+        "closest map tag beyond density": "amenity=bicycle_rental",
+        "r": 0.139,
+        "second": "amenity=pub",
+        "r second": 0.137,
+        "plain r with the closest": 0.208
+      },
+      "Port": {
+        "family": "offices and industry",
+        "places": 8374,
+        "closest map tag beyond density": "landuse=industrial",
+        "r": 0.2,
+        "second": "shop=convenience",
+        "r second": 0.088,
+        "plain r with the closest": 0.279
+      },
+      "Research Facility": {
+        "family": "offices and industry",
+        "places": 484,
+        "closest map tag beyond density": "amenity=bicycle_rental",
+        "r": 0.086,
+        "second": "highway=bus_stop",
+        "r second": 0.071,
+        "plain r with the closest": 0.135
+      }
+    }
+  },
+  "cells": {
+    "within_600m_of_a_station": 2794,
+    "stations": 700,
+    "towns": 102,
+    "busiest": [
+      {
+        "x": 135,
+        "y": 77,
+        "where": "Nagoya Station, Nagoya",
+        "lat, lon": "35.1725, 136.8825",
+        "people at noon": 105,
+        "places": 1665,
+        "most common named places": "Clothes Store 281, Japanese restaurant 134, Sweets 124, Bank 95"
+      },
+      {
+        "x": 135,
+        "y": 82,
+        "where": "Hisaya-odori Station, Nagoya",
+        "lat, lon": "35.1725, 136.9075",
+        "people at noon": 65,
+        "places": 1661,
+        "most common named places": "Wine Bar 170, Hair Salon 137, Japanese restaurant 118, Heavy Industry 93"
+      },
+      {
+        "x": 134,
+        "y": 77,
+        "where": "Nagoya Station, Nagoya",
+        "lat, lon": "35.1675, 136.8825",
+        "people at noon": 57,
+        "places": 1001,
+        "most common named places": "DIY Store 238, Clothes Store 92, Japanese restaurant 67, Sweets 55"
+      },
+      {
+        "x": 135,
+        "y": 78,
+        "where": "Kokusai Center (International Center) Station, Nagoya",
+        "lat, lon": "35.1725, 136.8875",
+        "people at noon": 49,
+        "places": 1317,
+        "most common named places": "Japanese restaurant 118, Bar 116, Hair Salon 108, Transit Station 102"
+      },
+      {
+        "x": 135,
+        "y": 81,
+        "where": "Marunouchi Station, Nagoya",
+        "lat, lon": "35.1725, 136.9025",
+        "people at noon": 48,
+        "places": 1439,
+        "most common named places": "Wine Bar 198, Japanese restaurant 157, Accountant Office 103, Bar 96"
+      },
+      {
+        "x": 134,
+        "y": 82,
+        "where": "Sakae Station, Nagoya",
+        "lat, lon": "35.1675, 136.9075",
+        "people at noon": 48,
+        "places": 2479,
+        "most common named places": "DIY Store 735, Clothes Store 351, Sweets 131, Hair Salon 115"
+      },
+      {
+        "x": 135,
+        "y": 80,
+        "where": "Marunouchi Station, Nagoya",
+        "lat, lon": "35.1725, 136.8975",
+        "people at noon": 43,
+        "places": 968,
+        "most common named places": "Heavy Industry 129, Accountant Office 121, Transit Station 71, Lawyer Office 67"
+      },
+      {
+        "x": 136,
+        "y": 82,
+        "where": "Hisaya-odori Station, Nagoya",
+        "lat, lon": "35.1775, 136.9075",
+        "people at noon": 43,
+        "places": 637,
+        "most common named places": "Accountant Office 91, Lawyer Office 56, Transit Station 45, Real Estate 43"
+      },
+      {
+        "x": 134,
+        "y": 80,
+        "where": "Fushimi Station, Nagoya",
+        "lat, lon": "35.1675, 136.8975",
+        "people at noon": 41,
+        "places": 1329,
+        "most common named places": "Accountant Office 135, Heavy Industry 97, Japanese restaurant 80, Bar 66"
+      },
+      {
+        "x": 135,
+        "y": 83,
+        "where": "Takaoka Station, Nagoya",
+        "lat, lon": "35.1725, 136.9125",
+        "people at noon": 40,
+        "places": 584,
+        "most common named places": "Accountant Office 54, Real Estate 53, Heavy Industry 53, Transit Station 51"
+      },
+      {
+        "x": 134,
+        "y": 78,
+        "where": "Meitetsu Nagoya Station, Nagoya",
+        "lat, lon": "35.1675, 136.8875",
+        "people at noon": 38,
+        "places": 1253,
+        "most common named places": "Heavy Industry 113, Transit Station 100, Accountant Office 78, Japanese restaurant 76"
+      },
+      {
+        "x": 129,
+        "y": 81,
+        "where": "Kanayama Station, Nagoya",
+        "lat, lon": "35.1425, 136.9025",
+        "people at noon": 37,
+        "places": 957,
+        "most common named places": "Bar 94, Japanese restaurant 83, Hair Salon 80, Transit Station 61"
+      },
+      {
+        "x": 137,
+        "y": 82,
+        "where": "Higashiōte Station, Nagoya",
+        "lat, lon": "35.1825, 136.9075",
+        "people at noon": 36,
+        "places": 111,
+        "most common named places": "NPO 19, Transit Station 13, Bank 7, Japanese restaurant 7"
+      },
+      {
+        "x": 136,
+        "y": 80,
+        "where": "Marunouchi Station, Nagoya",
+        "lat, lon": "35.1775, 136.8975",
+        "people at noon": 36,
+        "places": 408,
+        "most common named places": "Accountant Office 68, Lawyer Office 49, Transit Station 37, Heavy Industry 30"
+      },
+      {
+        "x": 134,
+        "y": 81,
+        "where": "Fushimi Station, Nagoya",
+        "lat, lon": "35.1675, 136.9025",
+        "people at noon": 34,
+        "places": 1379,
+        "most common named places": "Wine Bar 146, Bar 129, Japanese restaurant 128, Transit Station 86"
+      }
+    ]
+  },
+  "distance_check": {
+    "people with a commute": 18656,
+    "median_ratio": 1.0135,
+    "p5": 0.9119,
+    "p95": 1.1057,
+    "min": 0.9119,
+    "max": 1.1057,
+    "pearson": 0.99625,
+    "spearman": 0.99796,
+    "median_km_used": 7.91,
+    "median_km_true": 7.86
+  }
+}

@@ -1,0 +1,1049 @@
+{
+  "visits": {
+    "two_half_hours_or_more": 4233249,
+    "away_from_home": 2495433,
+    "by_day_type": {
+      "Saturday / emergency": 1.09,
+      "Saturday / ordinary": 1.306,
+      "Saturday / typhoon": 0.652,
+      "Sunday / emergency": 0.858,
+      "Sunday / ordinary": 1.083,
+      "weekday holiday / emergency": 1.049,
+      "weekday holiday / ordinary": 1.189,
+      "workday / emergency": 1.42,
+      "workday / ordinary": 1.597
+    }
+  },
+  "hot": {
+    "city_change_emergency": -0.0957,
+    "city_change_ordinary_stretch": -0.0084,
+    "cells_tested": 5432,
+    "hot": 28,
+    "lost": 23,
+    "gained": 5,
+    "ordinary_flagged": 1,
+    "ordinary_tested": 5444,
+    "sd_change": [
+      0.3639,
+      0.1889
+    ],
+    "noise": {
+      "between_fortnights": 0.1336,
+      "from_people": 0.2737
+    },
+    "split_half": {
+      "emergency, 30+ expected visits in each half": {
+        "cells": 1518,
+        "r": 0.305
+      },
+      "emergency, 60+ expected visits in each half": {
+        "cells": 346,
+        "r": 0.45
+      },
+      "emergency, 100+ expected visits in each half": {
+        "cells": 86,
+        "r": 0.637
+      },
+      "ordinary stretch, 30+ expected visits in each half": {
+        "cells": 1508,
+        "r": 0.123
+      },
+      "ordinary stretch, 60+ expected visits in each half": {
+        "cells": 342,
+        "r": 0.192
+      },
+      "ordinary stretch, 100+ expected visits in each half": {
+        "cells": 89,
+        "r": 0.019
+      }
+    },
+    "own_change_sd": 0.1662,
+    "hot_cells": [
+      {
+        "x": 51,
+        "y": 75,
+        "label": "near Utsumi Station (0.9 km), Mihama",
+        "expected": 43,
+        "actual": 0,
+        "change": "-95%",
+        "z": -6.0,
+        "top places": ""
+      },
+      {
+        "x": 155,
+        "y": 113,
+        "label": "near Jyokouji Station (1.8 km), Seto",
+        "expected": 33,
+        "actual": 1,
+        "change": "-90%",
+        "z": -4.2,
+        "top places": "Elderly Care Home 1, Home Appliances 1, Community Center 1"
+      },
+      {
+        "x": 150,
+        "y": 86,
+        "label": "near Kasugai Station (0.9 km), Toyoyama",
+        "expected": 53,
+        "actual": 3,
+        "change": "-90%",
+        "z": -5.6,
+        "top places": "Clothes Store 3, Sweets 2, Pizza 2"
+      },
+      {
+        "x": 174,
+        "y": 69,
+        "label": "near Shimin-Kōen-mae Station (3.7 km), Konan",
+        "expected": 30,
+        "actual": 1,
+        "change": "-90%",
+        "z": -4.0,
+        "top places": "Home Appliances 2, Building Material 1, Heavy Industry 1"
+      },
+      {
+        "x": 90,
+        "y": 30,
+        "label": "near Miyamado Station (2.3 km), Yokkaichi",
+        "expected": 44,
+        "actual": 3,
+        "change": "-88%",
+        "z": -5.3,
+        "top places": ""
+      },
+      {
+        "x": 200,
+        "y": 84,
+        "label": "Seki-Shiyakusho-mae Station, Seki",
+        "expected": 44,
+        "actual": 4,
+        "change": "-86%",
+        "z": -3.8,
+        "top places": "Transit Station 6, Swimming Pool 3, Sports Recreation 2"
+      },
+      {
+        "x": 115,
+        "y": 25,
+        "label": "near Nanawa Station (0.7 km), Toin",
+        "expected": 41,
+        "actual": 4,
+        "change": "-85%",
+        "z": -4.0,
+        "top places": "Driving School 3, Building Material 3, Electronics Store 2"
+      },
+      {
+        "x": 74,
+        "y": 126,
+        "label": "near Kōda Station (3.5 km), Kota",
+        "expected": 69,
+        "actual": 8,
+        "change": "-84%",
+        "z": -5.3,
+        "top places": ""
+      },
+      {
+        "x": 145,
+        "y": 83,
+        "label": "near Hira Station (1.1 km), Toyoyama",
+        "expected": 91,
+        "actual": 22,
+        "change": "-72%",
+        "z": -3.9,
+        "top places": "Heavy Industry 13, Real Estate 7, Hair Salon 6"
+      },
+      {
+        "x": 123,
+        "y": 79,
+        "label": "Tōkai-dōri Station, Nagoya",
+        "expected": 93,
+        "actual": 27,
+        "change": "-66%",
+        "z": -4.0,
+        "top places": "Real Estate 10, Heavy Industry 10, Home Appliances 6"
+      },
+      {
+        "x": 194,
+        "y": 14,
+        "label": "Ibi Station, Ibigawa",
+        "expected": 34,
+        "actual": 9,
+        "change": "-66%",
+        "z": -3.8,
+        "top places": "Kindergarten 2, NPO 2, Hair Salon 2"
+      },
+      {
+        "x": 159,
+        "y": 22,
+        "label": "near Karasue Station (2.0 km), Wanouchi",
+        "expected": 37,
+        "actual": 11,
+        "change": "-63%",
+        "z": -3.7,
+        "top places": "Home Appliances 3, Port 3, Grocery Store 2"
+      },
+      {
+        "x": 72,
+        "y": 64,
+        "label": "Central Japan International Airport Station, Tokoname",
+        "expected": 202,
+        "actual": 68,
+        "change": "-62%",
+        "z": -4.0,
+        "top places": "Transit Station 11, Bank 5, Sweets 4"
+      },
+      {
+        "x": 89,
+        "y": 30,
+        "label": "near Miyamado Station (2.2 km), Yokkaichi",
+        "expected": 95,
+        "actual": 32,
+        "change": "-61%",
+        "z": -4.2,
+        "top places": ""
+      },
+      {
+        "x": 82,
+        "y": 94,
+        "label": "near Kamezaki Station (1.4 km), Takahama",
+        "expected": 154,
+        "actual": 58,
+        "change": "-58%",
+        "z": -3.7,
+        "top places": "Heavy Industry 4, Port 3, Publisher Office 2"
+      },
+      {
+        "x": 111,
+        "y": 65,
+        "label": "near Kinjō-futō Station (2.5 km), Tobishima",
+        "expected": 229,
+        "actual": 91,
+        "change": "-55%",
+        "z": -3.8,
+        "top places": "Port 10, Retail Store 1, Heavy Industry 1"
+      },
+      {
+        "x": 72,
+        "y": 63,
+        "label": "Central Japan International Airport Station, Tokoname",
+        "expected": 215,
+        "actual": 86,
+        "change": "-55%",
+        "z": -4.0,
+        "top places": "Sweets 14, Japanese restaurant 10, Clothes Store 10"
+      },
+      {
+        "x": 105,
+        "y": 74,
+        "label": "near Owari Yokosuka Station (2.2 km), Tokai",
+        "expected": 208,
+        "actual": 93,
+        "change": "-50%",
+        "z": -3.7,
+        "top places": ""
+      },
+      {
+        "x": 118,
+        "y": 132,
+        "label": "Toyotashi Station, Toyota",
+        "expected": 484,
+        "actual": 243,
+        "change": "-44%",
+        "z": -4.8,
+        "top places": "Clothes Store 56, Japanese restaurant 52, Bar 51"
+      },
+      {
+        "x": 135,
+        "y": 78,
+        "label": "Kokusai Center (International Center) Station, Nagoya",
+        "expected": 997,
+        "actual": 516,
+        "change": "-43%",
+        "z": -6.7,
+        "top places": "Japanese restaurant 118, Bar 116, Hair Salon 108"
+      },
+      {
+        "x": 77,
+        "y": 66,
+        "label": "Rinkū Tokoname Station, Tokoname",
+        "expected": 343,
+        "actual": 184,
+        "change": "-40%",
+        "z": -4.2,
+        "top places": "Clothes Store 21, Bank 16, Japanese restaurant 13"
+      },
+      {
+        "x": 135,
+        "y": 82,
+        "label": "Hisaya-odori Station, Nagoya",
+        "expected": 1470,
+        "actual": 975,
+        "change": "-27%",
+        "z": -4.9,
+        "top places": "Wine Bar 170, Hair Salon 137, Japanese restaurant 118"
+      },
+      {
+        "x": 135,
+        "y": 77,
+        "label": "Nagoya Station, Nagoya",
+        "expected": 2747,
+        "actual": 1842,
+        "change": "-26%",
+        "z": -6.8,
+        "top places": "Clothes Store 281, Japanese restaurant 134, Sweets 124"
+      },
+      {
+        "x": 134,
+        "y": 76,
+        "label": "Taiko-dori Station, Nagoya",
+        "expected": 177,
+        "actual": 314,
+        "change": "95%",
+        "z": 5.7,
+        "top places": "Transit Station 81, Bar 40, Real Estate 37"
+      },
+      {
+        "x": 144,
+        "y": 70,
+        "label": "near Owari-Hoshinomiya Station (0.8 km), Kiyosu",
+        "expected": 58,
+        "actual": 118,
+        "change": "123%",
+        "z": 3.9,
+        "top places": "Real Estate 9, Post Office 7, Heavy Industry 5"
+      },
+      {
+        "x": 86,
+        "y": 138,
+        "label": "near Miai Station (0.9 km), Okazaki",
+        "expected": 57,
+        "actual": 145,
+        "change": "175%",
+        "z": 3.8,
+        "top places": "Electronics Store 4, Bank 4, Real Estate 3"
+      },
+      {
+        "x": 113,
+        "y": 16,
+        "label": "near Hokusei Chūō Kōenguchi Station (1.1 km), Toin",
+        "expected": 31,
+        "actual": 83,
+        "change": "181%",
+        "z": 3.7,
+        "top places": "Clothes Store 30, Bank 20, Interior Shop 9"
+      },
+      {
+        "x": 166,
+        "y": 14,
+        "label": "near Mino-Takada Station (2.1 km), Yoro",
+        "expected": 39,
+        "actual": 108,
+        "change": "196%",
+        "z": 3.7,
+        "top places": "Transit Station 1, Swimming Pool 1, NPO 1"
+      }
+    ],
+    "busy_hot": [
+      "Central Japan International Airport Station, Tokoname",
+      "near Kamezaki Station (1.4 km), Takahama",
+      "near Kinjō-futō Station (2.5 km), Tobishima",
+      "Central Japan International Airport Station, Tokoname",
+      "near Owari Yokosuka Station (2.2 km), Tokai",
+      "Toyotashi Station, Toyota",
+      "Kokusai Center (International Center) Station, Nagoya",
+      "Rinkū Tokoname Station, Tokoname",
+      "Hisaya-odori Station, Nagoya",
+      "Nagoya Station, Nagoya",
+      "Taiko-dori Station, Nagoya"
+    ]
+  },
+  "typhoon": {
+    "city_change": -0.5432,
+    "cells": 344,
+    "beyond_2sd": 0.1453,
+    "cell_corr_with_emergency": 0.105
+  },
+  "kinds": {
+    "families": {
+      "eating out": {
+        "expected visits, fortnight": 48789.0,
+        "emergency": -0.0299,
+        "z": -6.4178,
+        "typhoon Saturday": -0.0975,
+        "z typhoon": -6.6656
+      },
+      "drinking and nightlife": {
+        "expected visits, fortnight": 7977.0,
+        "emergency": -0.0517,
+        "z": -8.5546,
+        "typhoon Saturday": -0.1138,
+        "z typhoon": -6.0428
+      },
+      "shopping": {
+        "expected visits, fortnight": 81069.0,
+        "emergency": 0.0083,
+        "z": 3.9291,
+        "typhoon Saturday": 0.0392,
+        "z typhoon": 5.4509
+      },
+      "everyday errands": {
+        "expected visits, fortnight": 71433.0,
+        "emergency": -0.0084,
+        "z": -3.3241,
+        "typhoon Saturday": 0.0252,
+        "z typhoon": 2.6671
+      },
+      "health and care": {
+        "expected visits, fortnight": 31166.0,
+        "emergency": 0.0147,
+        "z": 4.8285,
+        "typhoon Saturday": 0.0829,
+        "z typhoon": 8.1382
+      },
+      "schools": {
+        "expected visits, fortnight": 29714.0,
+        "emergency": 0.0074,
+        "z": 3.1326,
+        "typhoon Saturday": 0.0278,
+        "z typhoon": 1.6881
+      },
+      "offices and industry": {
+        "expected visits, fortnight": 137156.0,
+        "emergency": 0.0089,
+        "z": 2.2129,
+        "typhoon Saturday": 0.0132,
+        "z typhoon": 1.0668
+      },
+      "leisure": {
+        "expected visits, fortnight": 29438.0,
+        "emergency": 0.0099,
+        "z": 2.3685,
+        "typhoon Saturday": -0.0963,
+        "z typhoon": -4.5562
+      },
+      "travel": {
+        "expected visits, fortnight": 26580.0,
+        "emergency": -0.0076,
+        "z": -2.3611,
+        "typhoon Saturday": -0.0764,
+        "z typhoon": -5.7844
+      },
+      "civic and ceremony": {
+        "expected visits, fortnight": 34738.0,
+        "emergency": 0.0179,
+        "z": 4.9886,
+        "typhoon Saturday": 0.0659,
+        "z typhoon": 5.0363
+      }
+    },
+    "categories": {
+      "Japanese restaurant": {
+        "expected visits, fortnight": 11848.0,
+        "emergency": -0.0351,
+        "z": -6.394,
+        "typhoon Saturday": -0.1101,
+        "z typhoon": -5.8853
+      },
+      "Western restaurant": {
+        "expected visits, fortnight": 4128.0,
+        "emergency": -0.0509,
+        "z": -6.0695,
+        "typhoon Saturday": -0.1674,
+        "z typhoon": -5.8421
+      },
+      "Chinese restaurant": {
+        "expected visits, fortnight": 2185.0,
+        "emergency": -0.0135,
+        "z": -1.852,
+        "typhoon Saturday": -0.0405,
+        "z typhoon": -2.0578
+      },
+      "Ramen restaurant": {
+        "expected visits, fortnight": 2929.0,
+        "emergency": -0.036,
+        "z": -5.312,
+        "typhoon Saturday": -0.0106,
+        "z typhoon": -0.5967
+      },
+      "Bar": {
+        "expected visits, fortnight": 5090.0,
+        "emergency": -0.0427,
+        "z": -6.888,
+        "typhoon Saturday": -0.0971,
+        "z typhoon": -6.0592
+      },
+      "Café": {
+        "expected visits, fortnight": 9724.0,
+        "emergency": -0.0177,
+        "z": -4.0775,
+        "typhoon Saturday": -0.0586,
+        "z typhoon": -2.6843
+      },
+      "Sweets": {
+        "expected visits, fortnight": 5098.0,
+        "emergency": -0.0334,
+        "z": -3.8603,
+        "typhoon Saturday": -0.1642,
+        "z typhoon": -7.9167
+      },
+      "Drug Store": {
+        "expected visits, fortnight": 4132.0,
+        "emergency": -0.0141,
+        "z": -3.9196,
+        "typhoon Saturday": 0.0759,
+        "z typhoon": 4.6013
+      },
+      "Electronics Store": {
+        "expected visits, fortnight": 3744.0,
+        "emergency": -0.0023,
+        "z": -0.3639,
+        "typhoon Saturday": 0.0058,
+        "z typhoon": 0.2403
+      },
+      "Convenience Store": {
+        "expected visits, fortnight": 5813.0,
+        "emergency": -0.0249,
+        "z": -6.0846,
+        "typhoon Saturday": 0.0351,
+        "z typhoon": 3.4507
+      },
+      "Interior Shop": {
+        "expected visits, fortnight": 6524.0,
+        "emergency": -0.0145,
+        "z": -3.2607,
+        "typhoon Saturday": -0.0012,
+        "z typhoon": -0.0831
+      },
+      "Sports Store": {
+        "expected visits, fortnight": 2562.0,
+        "emergency": 0.0081,
+        "z": 1.208,
+        "typhoon Saturday": -0.0815,
+        "z typhoon": -3.457
+      },
+      "Clothes Store": {
+        "expected visits, fortnight": 7430.0,
+        "emergency": -0.0431,
+        "z": -4.4208,
+        "typhoon Saturday": -0.2046,
+        "z typhoon": -8.9426
+      },
+      "Grocery Store": {
+        "expected visits, fortnight": 5737.0,
+        "emergency": -0.0092,
+        "z": -1.9016,
+        "typhoon Saturday": 0.0007,
+        "z typhoon": 0.0324
+      },
+      "Sports Recreation": {
+        "expected visits, fortnight": 3599.0,
+        "emergency": -0.0111,
+        "z": -0.5898,
+        "typhoon Saturday": -0.4509,
+        "z typhoon": -8.328
+      },
+      "Swimming Pool": {
+        "expected visits, fortnight": 2330.0,
+        "emergency": -0.0354,
+        "z": -3.1628,
+        "typhoon Saturday": -0.2679,
+        "z typhoon": -8.0634
+      },
+      "Park": {
+        "expected visits, fortnight": 12541.0,
+        "emergency": 0.0325,
+        "z": 4.8936,
+        "typhoon Saturday": -0.0134,
+        "z typhoon": -0.3024
+      },
+      "Transit Station": {
+        "expected visits, fortnight": 23742.0,
+        "emergency": -0.0103,
+        "z": -3.4343,
+        "typhoon Saturday": -0.0567,
+        "z typhoon": -5.0253
+      },
+      "Hospital": {
+        "expected visits, fortnight": 10416.0,
+        "emergency": -0.0004,
+        "z": -0.0616,
+        "typhoon Saturday": 0.061,
+        "z typhoon": 4.671
+      },
+      "Pharmacy": {
+        "expected visits, fortnight": 2366.0,
+        "emergency": 0.0122,
+        "z": 2.8002,
+        "typhoon Saturday": 0.048,
+        "z typhoon": 1.9939
+      },
+      "Chiropractic": {
+        "expected visits, fortnight": 6406.0,
+        "emergency": 0.0026,
+        "z": 0.5849,
+        "typhoon Saturday": 0.1212,
+        "z typhoon": 5.9296
+      },
+      "Elderly Care Home": {
+        "expected visits, fortnight": 9366.0,
+        "emergency": 0.041,
+        "z": 12.0957,
+        "typhoon Saturday": 0.0959,
+        "z typhoon": 5.7604
+      },
+      "Fishing": {
+        "expected visits, fortnight": 9029.0,
+        "emergency": 0.007,
+        "z": 1.8169,
+        "typhoon Saturday": 0.0057,
+        "z typhoon": 0.4127
+      },
+      "School": {
+        "expected visits, fortnight": 3521.0,
+        "emergency": 0.0503,
+        "z": 6.6834,
+        "typhoon Saturday": -0.1092,
+        "z typhoon": -2.4684
+      },
+      "Cram School": {
+        "expected visits, fortnight": 5670.0,
+        "emergency": -0.0054,
+        "z": -1.1245,
+        "typhoon Saturday": -0.0157,
+        "z typhoon": -0.6804
+      },
+      "Kindergarten": {
+        "expected visits, fortnight": 4317.0,
+        "emergency": 0.0368,
+        "z": 6.3776,
+        "typhoon Saturday": 0.0422,
+        "z typhoon": 1.0052
+      },
+      "Real Estate": {
+        "expected visits, fortnight": 33912.0,
+        "emergency": 0.0202,
+        "z": 6.575,
+        "typhoon Saturday": 0.0456,
+        "z typhoon": 2.6605
+      },
+      "Home Appliances": {
+        "expected visits, fortnight": 20036.0,
+        "emergency": 0.0317,
+        "z": 10.3906,
+        "typhoon Saturday": 0.1239,
+        "z typhoon": 14.3411
+      },
+      "Post Office": {
+        "expected visits, fortnight": 7428.0,
+        "emergency": 0.0013,
+        "z": 0.3771,
+        "typhoon Saturday": 0.0076,
+        "z typhoon": 0.4042
+      },
+      "Laundry": {
+        "expected visits, fortnight": 14970.0,
+        "emergency": -0.0056,
+        "z": -1.5781,
+        "typhoon Saturday": 0.0533,
+        "z typhoon": 5.4498
+      },
+      "Driving School": {
+        "expected visits, fortnight": 16206.0,
+        "emergency": -0.0052,
+        "z": -1.3914,
+        "typhoon Saturday": 0.0723,
+        "z typhoon": 4.224
+      },
+      "Cemetary": {
+        "expected visits, fortnight": 2009.0,
+        "emergency": 0.0318,
+        "z": 3.3305,
+        "typhoon Saturday": 0.1439,
+        "z typhoon": 3.3515
+      },
+      "Bank": {
+        "expected visits, fortnight": 12795.0,
+        "emergency": -0.0218,
+        "z": -5.8422,
+        "typhoon Saturday": -0.0052,
+        "z typhoon": -0.2929
+      },
+      "Vet": {
+        "expected visits, fortnight": 2612.0,
+        "emergency": 0.0126,
+        "z": 1.9755,
+        "typhoon Saturday": 0.061,
+        "z typhoon": 3.0874
+      },
+      "Hair Salon": {
+        "expected visits, fortnight": 20557.0,
+        "emergency": 0.0004,
+        "z": 0.0887,
+        "typhoon Saturday": 0.0236,
+        "z typhoon": 1.8242
+      },
+      "Lawyer Office": {
+        "expected visits, fortnight": 4357.0,
+        "emergency": 0.0223,
+        "z": 4.2497,
+        "typhoon Saturday": 0.0219,
+        "z typhoon": 1.1091
+      },
+      "Community Center": {
+        "expected visits, fortnight": 8204.0,
+        "emergency": 0.0175,
+        "z": 3.0212,
+        "typhoon Saturday": 0.0475,
+        "z typhoon": 1.6404
+      },
+      "Church": {
+        "expected visits, fortnight": 16990.0,
+        "emergency": 0.0287,
+        "z": 6.1069,
+        "typhoon Saturday": 0.0885,
+        "z typhoon": 4.4731
+      },
+      "Retail Store": {
+        "expected visits, fortnight": 11507.0,
+        "emergency": 0.0094,
+        "z": 2.5281,
+        "typhoon Saturday": 0.0854,
+        "z typhoon": 3.9247
+      },
+      "Accountant Office": {
+        "expected visits, fortnight": 17039.0,
+        "emergency": 0.012,
+        "z": 3.1194,
+        "typhoon Saturday": 0.0279,
+        "z typhoon": 4.2756
+      },
+      "Publisher Office": {
+        "expected visits, fortnight": 2095.0,
+        "emergency": 0.0069,
+        "z": 1.1261,
+        "typhoon Saturday": 0.1017,
+        "z typhoon": 2.9857
+      },
+      "Building Material": {
+        "expected visits, fortnight": 22650.0,
+        "emergency": 0.0157,
+        "z": 6.0179,
+        "typhoon Saturday": 0.0934,
+        "z typhoon": 5.4047
+      },
+      "Gardening": {
+        "expected visits, fortnight": 2997.0,
+        "emergency": 0.0145,
+        "z": 1.3729,
+        "typhoon Saturday": 0.1911,
+        "z typhoon": 2.8498
+      },
+      "Heavy Industry": {
+        "expected visits, fortnight": 55918.0,
+        "emergency": 0.0092,
+        "z": 1.2035,
+        "typhoon Saturday": 0.0188,
+        "z typhoon": 1.3483
+      },
+      "NPO": {
+        "expected visits, fortnight": 6673.0,
+        "emergency": -0.0042,
+        "z": -0.698,
+        "typhoon Saturday": 0.0202,
+        "z typhoon": 0.6185
+      },
+      "Port": {
+        "expected visits, fortnight": 19379.0,
+        "emergency": -0.0138,
+        "z": -1.6466,
+        "typhoon Saturday": -0.0996,
+        "z typhoon": -4.441
+      }
+    },
+    "rank_corr_emergency_typhoon": 0.6104
+  },
+  "regulars": {
+    "table": {
+      "hot, gained": {
+        "regulars": 58.0,
+        "back in days 45-59": 0.724,
+        "back in days 60-74": 0.724,
+        "days with a visit, 45-59 (those back)": 4.286,
+        "days with a visit, 60-74 (those back)": 5.905
+      },
+      "hot, lost": {
+        "regulars": 1289.0,
+        "back in days 45-59": 0.773,
+        "back in days 60-74": 0.479,
+        "days with a visit, 45-59 (those back)": 3.845,
+        "days with a visit, 60-74 (those back)": 3.332
+      },
+      "not hot": {
+        "regulars": 57359.0,
+        "back in days 45-59": 0.779,
+        "back in days 60-74": 0.539,
+        "days with a visit, 45-59 (those back)": 4.495,
+        "days with a visit, 60-74 (those back)": 4.658
+      },
+      "all cells": {
+        "regulars": 58706.0,
+        "back in days 45-59": 0.779,
+        "back in days 60-74": 0.538,
+        "days with a visit, 45-59 (those back)": 4.48,
+        "days with a visit, 60-74 (those back)": 4.634
+      }
+    },
+    "fewer_back": 0.3094,
+    "days_change_of_those_back": 0.0344,
+    "drift_from_days_0_14": {
+      "days 15-29": 0.8924,
+      "days 30-44": 0.8571,
+      "days 45-59": 0.8282,
+      "days 60-74": 0.6156
+    },
+    "night_cell_moves": {
+      "0-14 to 15-29": {
+        "people": 3129,
+        "moved over 2 cells": 0.0058,
+        "over 10 cells": 0.0019
+      },
+      "15-29 to 30-44": {
+        "people": 3260,
+        "moved over 2 cells": 0.0034,
+        "over 10 cells": 0.0012
+      },
+      "30-44 to 45-59": {
+        "people": 3234,
+        "moved over 2 cells": 0.0025,
+        "over 10 cells": 0.0015
+      },
+      "0-14 to 45-59": {
+        "people": 2888,
+        "moved over 2 cells": 0.0073,
+        "over 10 cells": 0.0031
+      },
+      "45-59 to 60-74": {
+        "people": 2731,
+        "moved over 2 cells": 0.0278,
+        "over 10 cells": 0.0143
+      },
+      "0-14 to 60-74": {
+        "people": 2602,
+        "moved over 2 cells": 0.0281,
+        "over 10 cells": 0.015
+      }
+    }
+  },
+  "explained_by_kind_and_place": {
+    "named places and rhythm of the cell": -0.0054,
+    "location only": -0.0415,
+    "both": -0.0173,
+    "ceiling: share of the weighted spread beyond chance": 0.2556
+  },
+  "tree_importance": {
+    "volume": 0.1236,
+    "weekend share": 0.071,
+    "lon": 0.0521,
+    "km to Nagoya Station": 0.0514,
+    "evening share": 0.0467,
+    "km to a station": 0.0445,
+    "family: offices and industry": 0.0392,
+    "lat": 0.0337,
+    "Heavy Industry": 0.0236,
+    "School": 0.0204,
+    "family: health and care": 0.0182,
+    "Port": 0.0172,
+    "family: everyday errands": 0.0169,
+    "Laundry": 0.0167,
+    "family: schools": 0.0157
+  },
+  "network": {
+    "cells": 5432,
+    "tied_pairs": 307629,
+    "stability_r": 0.8644,
+    "decay": [
+      {
+        "km": "0-0.75",
+        "share of all dependence": 0.3561510145664215,
+        "mean dependence of a pair": 0.10281,
+        "pairs": 24178
+      },
+      {
+        "km": "0.75-1.5",
+        "share of all dependence": 0.1389389932155609,
+        "mean dependence of a pair": 0.017219,
+        "pairs": 56318
+      },
+      {
+        "km": "1.5-3",
+        "share of all dependence": 0.12322299927473068,
+        "mean dependence of a pair": 0.004467,
+        "pairs": 192534
+      },
+      {
+        "km": "3-5",
+        "share of all dependence": 0.09291300177574158,
+        "mean dependence of a pair": 0.001605,
+        "pairs": 404140
+      },
+      {
+        "km": "5-10",
+        "share of all dependence": 0.12282899767160416,
+        "mean dependence of a pair": 0.000508,
+        "pairs": 1687702
+      },
+      {
+        "km": "10-20",
+        "share of all dependence": 0.09423600137233734,
+        "mean dependence of a pair": 0.000127,
+        "pairs": 5172808
+      },
+      {
+        "km": "20-40",
+        "share of all dependence": 0.05621999874711037,
+        "mean dependence of a pair": 3.5e-05,
+        "pairs": 11271392
+      },
+      {
+        "km": "40-150",
+        "share of all dependence": 0.015488999895751476,
+        "mean dependence of a pair": 1e-05,
+        "pairs": 10692120
+      }
+    ],
+    "top10_overlap_with_nearest10": 0.5473,
+    "median_weighted_km": 5.39,
+    "spearman_dep_km": -0.3959,
+    "lag_tests": {
+      "emergency, 30+": {
+        "cells": 1518.0,
+        "the same cell in the other half (ceiling)": 0.093,
+        "shared visitors": -0.0045,
+        "distance (best width)": -0.0038,
+        "width, km": 4.0,
+        "distance and size (best width)": -0.0029,
+        "width with size, km": 4.0,
+        "best distance + shared visitors": -0.006,
+        "best distance alone, both forms": -0.0038,
+        "shared visitors beyond distance (partial r)": -0.0581
+      },
+      "ordinary stretch, 30+": {
+        "cells": 1508.0,
+        "the same cell in the other half (ceiling)": 0.0151,
+        "shared visitors": 0.0102,
+        "distance (best width)": 0.0094,
+        "width, km": 0.5,
+        "distance and size (best width)": 0.009,
+        "width with size, km": 0.5,
+        "best distance + shared visitors": 0.0083,
+        "best distance alone, both forms": 0.0085,
+        "shared visitors beyond distance (partial r)": 0.0415
+      },
+      "emergency, 50+": {
+        "cells": 522.0,
+        "the same cell in the other half (ceiling)": 0.1399,
+        "shared visitors": -0.0196,
+        "distance (best width)": -0.0138,
+        "width, km": 0.5,
+        "distance and size (best width)": -0.0029,
+        "width with size, km": 4.0,
+        "best distance + shared visitors": 0.0055,
+        "best distance alone, both forms": 0.0108,
+        "shared visitors beyond distance (partial r)": -0.0153
+      },
+      "ordinary stretch, 50+": {
+        "cells": 525.0,
+        "the same cell in the other half (ceiling)": 0.0249,
+        "shared visitors": -0.0248,
+        "distance (best width)": -0.0141,
+        "width, km": 4.0,
+        "distance and size (best width)": -0.0195,
+        "width with size, km": 4.0,
+        "best distance + shared visitors": -0.0203,
+        "best distance alone, both forms": -0.0089,
+        "shared visitors beyond distance (partial r)": 0.0195
+      },
+      "emergency, 80+": {
+        "cells": 169.0,
+        "the same cell in the other half (ceiling)": 0.3498,
+        "shared visitors": -0.0818,
+        "distance (best width)": 0.0195,
+        "width, km": 2.0,
+        "distance and size (best width)": 0.0295,
+        "width with size, km": 2.0,
+        "best distance + shared visitors": 0.0312,
+        "best distance alone, both forms": 0.0138,
+        "shared visitors beyond distance (partial r)": -0.1796
+      },
+      "ordinary stretch, 80+": {
+        "cells": 169.0,
+        "the same cell in the other half (ceiling)": 0.0147,
+        "shared visitors": -0.0726,
+        "distance (best width)": -0.0559,
+        "width, km": 4.0,
+        "distance and size (best width)": -0.0533,
+        "width with size, km": 8.0,
+        "best distance + shared visitors": -0.086,
+        "best distance alone, both forms": -0.0662,
+        "shared visitors beyond distance (partial r)": -0.059
+      }
+    },
+    "pairs_by_distance": [
+      {
+        "km apart": "0.3-1",
+        "pairs": 5044,
+        "no shared visitors": -0.1934,
+        "some": -0.0131,
+        "strongest quarter of ties": -0.0352,
+        "share of pairs tied": 0.9976
+      },
+      {
+        "km apart": "1-2",
+        "pairs": 14130,
+        "no shared visitors": 0.0015,
+        "some": 0.0117,
+        "strongest quarter of ties": 0.0277,
+        "share of pairs tied": 0.8585
+      },
+      {
+        "km apart": "2-4",
+        "pairs": 42674,
+        "no shared visitors": -0.0052,
+        "some": 0.0063,
+        "strongest quarter of ties": 0.0014,
+        "share of pairs tied": 0.558
+      },
+      {
+        "km apart": "4-8",
+        "pairs": 131782,
+        "no shared visitors": 0.0052,
+        "some": 0.0038,
+        "strongest quarter of ties": 0.0002,
+        "share of pairs tied": 0.2604
+      },
+      {
+        "km apart": "8-16",
+        "pairs": 368480,
+        "no shared visitors": 0.0014,
+        "some": -0.0071,
+        "strongest quarter of ties": -0.0002,
+        "share of pairs tied": 0.0959
+      },
+      {
+        "km apart": "16-40",
+        "pairs": 1130690,
+        "no shared visitors": -0.0012,
+        "some": -0.0072,
+        "strongest quarter of ties": -0.008,
+        "share of pairs tied": 0.0291
+      }
+    ],
+    "all_people_pairs": {
+      "emergency": {
+        "untied": 0.011,
+        "strongest quarter of ties": 0.008
+      },
+      "ordinary stretch": {
+        "untied": 0.005,
+        "strongest quarter of ties": 0.026
+      }
+    }
+  }
+}
