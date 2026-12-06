@@ -145,3 +145,74 @@ hi_b = set(B.block[B.status >= B.status.quantile(0.9)]); vs = V[V.d.isin(list(SA
 WHO = vs.groupby("typhoon").agg(trips=("hi", "size"), share_to_top_tenth=("hi", "mean"), median_km=("km", "median"), start_hour=("t0", lambda s: s.mean() / 2)); WHO.index = ["ordinary Saturdays", "typhoon Saturday"]
 WHO.loc["ordinary Saturdays", "trips"] /= len(SAT); print(WHO.round(3).to_string())
 hi_trip = vs[vs.hi].groupby("typhoon").km.median(); print(f"median trip to a top-tenth area: {hi_trip[False]:.1f} km on ordinary Saturdays, {hi_trip[True]:.1f} km on the typhoon Saturday")
+
+# %%
+# what two open-weight assistants believe. Gemma 4 (31B, Google, 2026) and Qwen3.6 (35B with 3B active, Alibaba, 2026), run locally with
+# vLLM (code/assistants_rank_places.py, GPU node), were shown the 30 busiest areas by station, city and their most common kinds of places,
+# three times in different orders, and asked to rank them by status and to guess each one's change on a typhoon Saturday. Their answers are
+# set against the status measured above and against what the typhoon Saturday really did to each area
+AS = B.assign(station=lab.station.reindex(B.block).to_numpy(), town=lab.town.reindex(B.block).to_numpy()).sort_values("visits in", ascending=False).drop_duplicates("station").head(30).copy()
+AS["id"] = [f"A{i + 1:02d}" for i in range(len(AS))]
+named_cells = pd.read_parquet(PROC / "cell_places_named.parquet"); CATS = [c for c in named_cells.columns if not c.startswith("family: ")]
+PLc = np.zeros((40000, len(CATS))); PLc[(named_cells.index.get_level_values(0) - 1) * 200 + named_cells.index.get_level_values(1) - 1] = named_cells[CATS].to_numpy(); PLb = pd.DataFrame(PLc).groupby(BLK(np.arange(40000))).sum(); PLb.columns = CATS
+AS["places"] = [", ".join(f"{k} {int(v)}" for k, v in PLb.loc[b].sort_values(ascending=False).head(5).items() if v > 0) for b in AS.block]
+ADIR = Path("/scratch/alpine/ancz7294/tmp/m5"); (ADIR / "areas.json").write_text(json.dumps(AS[["id", "block", "station", "town", "places"]].to_dict(orient="records"), ensure_ascii=False, indent=1))
+sat_v = V[V.d.isin(SAT)].groupby("dest").size() / len(SAT); ty_v = V[V.d == TY].groupby("dest").size(); AS["typhoon change, real"] = (ty_v.reindex(AS.block).fillna(0).to_numpy() / sat_v.reindex(AS.block).to_numpy()) - 1
+AS["status rank"] = AS.status.rank(ascending=False)
+ASSIST = {}
+for nm in ["gemma-4-31b", "qwen3.6-35b-a3b"]:
+    f_ = ADIR / f"assistants_{nm}.json"
+    if not f_.exists(): print(f"{nm}: no answers yet (run code/assistants_rank_places.py on a GPU node)"); continue
+    J = json.loads(f_.read_text()); ranks, chg, ok_runs = [], [], 0
+    for r_ in J["runs"]:
+        p_ = r_["parsed"] or {}; rk = p_.get("ranking", []); tc = p_.get("typhoon_change", {})
+        if sorted(rk) == sorted(AS.id): ranks.append(pd.Series(np.arange(1, len(rk) + 1), index=rk)); ok_runs += 1
+        if tc: chg.append(pd.Series({k: float(v) for k, v in tc.items() if k in set(AS.id)}))
+    if ranks: AS[f"{nm} rank"] = pd.concat(ranks, axis=1).mean(1).reindex(AS.id).to_numpy()
+    if chg: AS[f"{nm} typhoon"] = pd.concat(chg, axis=1).mean(1).reindex(AS.id).to_numpy() / 100
+    ASSIST[nm] = {"model": J["model"], "runs": len(J["runs"]), "complete rankings": ok_runs, "seconds": J["seconds"],
+                  "rank agreement between orderings": round(float(np.mean([spearmanr(ranks[i].reindex(AS.id), ranks[j].reindex(AS.id))[0] for i in range(len(ranks)) for j in range(i + 1, len(ranks))])), 3) if len(ranks) > 1 else None}
+    if ranks: ASSIST[nm]["status rank vs data"] = round(float(spearmanr(AS[f"{nm} rank"], AS["status rank"])[0]), 3)
+    if chg: ASSIST[nm].update({"typhoon guess vs real (rank corr)": round(float(spearmanr(AS[f"{nm} typhoon"], AS["typhoon change, real"], nan_policy="omit")[0]), 3), "mean guess": round(float(AS[f"{nm} typhoon"].mean()), 3),
+                               "mean absolute miss": round(float((AS[f"{nm} typhoon"] - AS["typhoon change, real"]).abs().mean()), 3)})
+DATA_PRED = {"status vs real typhoon change (rank corr)": round(float(spearmanr(AS.status, AS["typhoon change, real"])[0]), 3), "km to Nagoya Station vs real typhoon change": round(float(spearmanr(AS["km to Nagoya Station"], AS["typhoon change, real"])[0]), 3),
+             "mean real change": round(float(AS["typhoon change, real"].mean()), 3)}
+print(json.dumps(ASSIST, indent=1)); print(DATA_PRED)
+cols = ["id", "station", "town", "status", "status rank", "typhoon change, real"] + [c for c in AS.columns if c.endswith(" rank") and c != "status rank"] + [c for c in AS.columns if c.endswith(" typhoon")]
+print(AS[cols].round(2).to_string(index=False))
+
+# %%
+# figures: the status map and the test, and the assistants against the data
+fig, axes = plt.subplots(1, 3, figsize=(19, 5.6), gridspec_kw={"width_ratios": [1, 1.15, 1.1], "wspace": 0.3})
+ax = axes[0]; bb = B.sort_values("status"); sc_ = ax.scatter(bb.lon, bb.lat, c=bb.status, s=np.sqrt(bb["visits in"]) / 2.5, cmap="viridis", alpha=0.85, lw=0); ax.grid(False)
+for r_ in B.sort_values("status", ascending=False).drop_duplicates("name").head(8).itertuples(): ax.annotate(r_.name.split(",")[0], (r_.lon, r_.lat), fontsize=7.5, xytext=(4, 4), textcoords="offset points", bbox=dict(boxstyle="round,pad=0.12", fc="#fcfcfb", ec="none", alpha=0.7))
+fig.colorbar(sc_, ax=ax, fraction=0.046).ax.set_title("status\n(sd)", fontsize=8.5); ax.set(xlabel="longitude", ylabel="latitude"); ax.set_title(f"Status of {len(B):,} areas, from who visits whom\n(size: chosen visits received)", fontsize=10.5)
+ax = axes[1]; xs_ = np.arange(len(BAND)); ax.bar(xs_, [v["trips change"] * 100 for v in BAND.values()], color=C[7], alpha=0.75, width=0.55)
+for x_, v in zip(xs_, BAND.values()): ax.text(x_, v["trips change"] * 100 - 4, f"{v['trips change']:+.0%}", ha="center", va="top", fontsize=9, color="#fcfcfb", fontweight="bold")
+ax.set_xticks(xs_); ax.set_xticklabels(list(BAND), fontsize=9); ax.set(ylabel="trips on the typhoon Saturday against usual (%)", ylim=(-100, 0)); ax.xaxis.grid(False)
+ins = ax.inset_axes([0.08, 0.06, 0.88, 0.34]); ins.axvline(0, color="#c3c2b7", lw=1); ins.scatter(np.expm1(PLAC) * 100, np.zeros(len(PLAC)), s=36, color="#7d838c", label="each ordinary Saturday")
+ins.errorbar([np.expm1(RES_T["status"]) * 100], [0.6], xerr=[[np.expm1(RES_T["status"]) * 100 - np.expm1(RES_T["status 2.5%"]) * 100], [np.expm1(RES_T["status 97.5%"]) * 100 - np.expm1(RES_T["status"]) * 100]], fmt="o", color=C[7], capsize=3, label="typhoon Saturday")
+ins.errorbar([np.expm1(RES_E["status"]) * 100], [-0.6], xerr=[[np.expm1(RES_E["status"]) * 100 - np.expm1(RES_E["status 2.5%"]) * 100], [np.expm1(RES_E["status 97.5%"]) * 100 - np.expm1(RES_E["status"]) * 100]], fmt="s", color=C[1], capsize=3, label="emergency fortnight")
+ins.set_yticks([]); ins.set_ylim(-1.2, 1.4); ins.set_xlabel("one sd more status, same distance and home area (%)", fontsize=8); ins.tick_params(labelsize=8); ins.legend(frameon=False, fontsize=7, loc="upper right", ncol=3, bbox_to_anchor=(1.0, 1.45)); ins.set_facecolor("#fcfcfb")
+ax.set_title("The storm cut trips by distance; status added\nno more than an ordinary Saturday does", fontsize=10.5)
+ax = axes[2]; ax.axhline(0, color="#c3c2b7", lw=0.8)
+for nm, col in [("gemma-4-31b", C[2]), ("qwen3.6-35b-a3b", C[6])]:
+    if f"{nm} typhoon" in AS: ax.scatter(AS["typhoon change, real"] * 100, AS[f"{nm} typhoon"] * 100, s=34, color=col, alpha=0.8, label=f"{ASSIST[nm]['model'].split('/')[1]} (rank corr {ASSIST[nm]['typhoon guess vs real (rank corr)']:+.2f})")
+lim = [-100, 20]; ax.plot(lim, lim, ls="--", color="#898781", lw=1); ax.set(xlim=lim, ylim=lim, xlabel="real change on the typhoon Saturday (%)", ylabel="the assistant's guess (%)"); ax.legend(frameon=False, fontsize=8, loc="upper left")
+ax.set_title("Asked to guess each area's typhoon Saturday", fontsize=10.5)
+save(fig, "f80_status_and_typhoon")
+T35 = AS[cols].copy(); T35["typhoon change, real"] = (T35["typhoon change, real"] * 100).round(0).astype(int).astype(str) + "%"; T35["status"] = T35.status.round(1)
+for c in T35.columns:
+    if c.endswith(" typhoon"): T35[c] = (T35[c] * 100).round(0).astype("Int64").astype(str) + "%"
+    if c.endswith(" rank"): T35[c] = T35[c].round(1)
+table_png(T35.head(30), "t35_assistants_and_status", "The 30 busiest areas: status from the data, the typhoon Saturday, and what two open-weight assistants said", 17)
+
+# %%
+# outputs: the area table for the map and every number of this notebook in one log
+A.to_parquet(PROC / "area_status.parquet", index=False); AS.round(4).to_csv(SAMPLE / "assistants_and_status_areas.csv", index=False)
+for nm in ASSIST: (REPO / "data/samples" / f"assistants_{nm}.json").write_text((ADIR / f"assistants_{nm}.json").read_text())
+log = {"hypothesis": HYPOTHESIS, "chosen_visits": int(len(V)), "areas": int(len(B)), "status_correlations": {"net attraction": round(float(np.corrcoef(B.status, B["net attraction"])[0, 1]), 3), "origins": round(float(np.corrcoef(B.status, np.log(B.origins))[0, 1]), 3),
+       "km to Nagoya Station": round(float(np.corrcoef(B.status, B["km to Nagoya Station"])[0, 1]), 3)}, "top_status": list(zip(top.name.head(15), top.status.head(15).round(2))),
+       "typhoon": RES_T, "placebo_saturdays": [round(float(b), 4) for b in PLAC], "bands": BAND, "emergency": RES_E, "who_went": WHO.round(4).to_dict(orient="index"), "hi_trip_km": {"ordinary": float(hi_trip[False]), "typhoon": float(hi_trip[True])},
+       "assistants": ASSIST, "data_predictors": DATA_PRED}
+(LOGS / "part5_status_log.json").write_text(json.dumps(log, indent=2, default=str, ensure_ascii=False)); print("written", sorted(p.name for p in FIG.glob("f80_*.png")) + ["t35_assistants_and_status.png"])
