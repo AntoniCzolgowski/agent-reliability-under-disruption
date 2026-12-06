@@ -143,7 +143,7 @@ print(f"emergency fortnight: {RES_E['trips seen']:,} trips against {RES_E['trips
 # who still went to the high-status areas on the typhoon day: the people who did, against the people who usually do on Saturdays
 hi_b = set(B.block[B.status >= B.status.quantile(0.9)]); vs = V[V.d.isin(list(SAT) + [TY]) & V.dest.isin(B.block)].copy(); vs["hi"] = vs.dest.isin(hi_b); vs["typhoon"] = vs.d == TY
 WHO = vs.groupby("typhoon").agg(trips=("hi", "size"), share_to_top_tenth=("hi", "mean"), median_km=("km", "median"), start_hour=("t0", lambda s: s.mean() / 2)); WHO.index = ["ordinary Saturdays", "typhoon Saturday"]
-WHO.loc["ordinary Saturdays", "trips"] /= len(SAT); print(WHO.round(3).to_string())
+WHO["trips"] = WHO.trips.astype(float); WHO.loc["ordinary Saturdays", "trips"] /= len(SAT); print(WHO.round(3).to_string())
 hi_trip = vs[vs.hi].groupby("typhoon").km.median(); print(f"median trip to a top-tenth area: {hi_trip[False]:.1f} km on ordinary Saturdays, {hi_trip[True]:.1f} km on the typhoon Saturday")
 
 # %%
@@ -183,29 +183,38 @@ print(AS[cols].round(2).to_string(index=False))
 
 # %%
 # figures: the status map and the test, and the assistants against the data
-fig, axes = plt.subplots(1, 3, figsize=(19, 5.6), gridspec_kw={"width_ratios": [1, 1.15, 1.1], "wspace": 0.3})
+fig, axes = plt.subplots(1, 4, figsize=(22, 5.4), gridspec_kw={"width_ratios": [1.05, 0.8, 0.95, 1], "wspace": 0.34})
 ax = axes[0]; bb = B.sort_values("status"); sc_ = ax.scatter(bb.lon, bb.lat, c=bb.status, s=np.sqrt(bb["visits in"]) / 2.5, cmap="viridis", alpha=0.85, lw=0); ax.grid(False)
-for r_ in B.sort_values("status", ascending=False).drop_duplicates("name").head(8).itertuples(): ax.annotate(r_.name.split(",")[0], (r_.lon, r_.lat), fontsize=7.5, xytext=(4, 4), textcoords="offset points", bbox=dict(boxstyle="round,pad=0.12", fc="#fcfcfb", ec="none", alpha=0.7))
+lab_pts = B.assign(town=lab.town.reindex(B.block).to_numpy()).sort_values("status", ascending=False).drop_duplicates("town").head(7)
+for r_, (dx_, dy_) in zip(lab_pts.itertuples(), [(-40, 22), (30, 26), (34, -18), (-34, -20), (30, 10), (-30, 14), (26, -16)]):
+    ax.annotate(r_.name.split(",")[0] + ("" if r_.name.split(", ")[-1] == r_.name.split(",")[0] else f", {r_.name.split(', ')[-1]}"), (r_.lon, r_.lat), xytext=(dx_, dy_), textcoords="offset points", fontsize=7.5, ha="center",
+                bbox=dict(boxstyle="round,pad=0.12", fc="#fcfcfb", ec="none", alpha=0.8), arrowprops=dict(arrowstyle="-", color="#52514e", lw=0.6))
 fig.colorbar(sc_, ax=ax, fraction=0.046).ax.set_title("status\n(sd)", fontsize=8.5); ax.set(xlabel="longitude", ylabel="latitude"); ax.set_title(f"Status of {len(B):,} areas, from who visits whom\n(size: chosen visits received)", fontsize=10.5)
-ax = axes[1]; xs_ = np.arange(len(BAND)); ax.bar(xs_, [v["trips change"] * 100 for v in BAND.values()], color=C[7], alpha=0.75, width=0.55)
-for x_, v in zip(xs_, BAND.values()): ax.text(x_, v["trips change"] * 100 - 4, f"{v['trips change']:+.0%}", ha="center", va="top", fontsize=9, color="#fcfcfb", fontweight="bold")
-ax.set_xticks(xs_); ax.set_xticklabels(list(BAND), fontsize=9); ax.set(ylabel="trips on the typhoon Saturday against usual (%)", ylim=(-100, 0)); ax.xaxis.grid(False)
-ins = ax.inset_axes([0.08, 0.06, 0.88, 0.34]); ins.axvline(0, color="#c3c2b7", lw=1); ins.scatter(np.expm1(PLAC) * 100, np.zeros(len(PLAC)), s=36, color="#7d838c", label="each ordinary Saturday")
-ins.errorbar([np.expm1(RES_T["status"]) * 100], [0.6], xerr=[[np.expm1(RES_T["status"]) * 100 - np.expm1(RES_T["status 2.5%"]) * 100], [np.expm1(RES_T["status 97.5%"]) * 100 - np.expm1(RES_T["status"]) * 100]], fmt="o", color=C[7], capsize=3, label="typhoon Saturday")
-ins.errorbar([np.expm1(RES_E["status"]) * 100], [-0.6], xerr=[[np.expm1(RES_E["status"]) * 100 - np.expm1(RES_E["status 2.5%"]) * 100], [np.expm1(RES_E["status 97.5%"]) * 100 - np.expm1(RES_E["status"]) * 100]], fmt="s", color=C[1], capsize=3, label="emergency fortnight")
-ins.set_yticks([]); ins.set_ylim(-1.2, 1.4); ins.set_xlabel("one sd more status, same distance and home area (%)", fontsize=8); ins.tick_params(labelsize=8); ins.legend(frameon=False, fontsize=7, loc="upper right", ncol=3, bbox_to_anchor=(1.0, 1.45)); ins.set_facecolor("#fcfcfb")
-ax.set_title("The storm cut trips by distance; status added\nno more than an ordinary Saturday does", fontsize=10.5)
-ax = axes[2]; ax.axhline(0, color="#c3c2b7", lw=0.8)
+ax = axes[1]; yy_ = np.arange(len(BAND))[::-1]; vals = [v["trips change"] * 100 for v in BAND.values()]
+ax.barh(yy_, vals, color=C[7], alpha=0.8, height=0.55)
+for y_, v in zip(yy_, vals): ax.text(v - 2, y_, f"{v:.0f}%", ha="right", va="center", fontsize=9.5, color="#0b0b0b")
+ax.set_yticks(yy_); ax.set_yticklabels(list(BAND), fontsize=9); ax.set(xlim=(-100, 0), xlabel="trips against usual Saturdays (%)"); ax.yaxis.grid(False)
+ax.set_title("The typhoon Saturday cut\ntrips by distance", fontsize=10.5)
+ax = axes[2]; ax.axvline(0, color="#c3c2b7", lw=1)
+ax.scatter(np.expm1(PLAC) * 100, np.full(len(PLAC), 2), s=40, color="#7d838c", zorder=3); ax.text(np.expm1(max(PLAC)) * 100 + 2, 2, "each ordinary\nSaturday", va="center", fontsize=8, color="#52514e")
+for y_, R_, col, mk, nm in [(1, RES_T, C[7], "o", "typhoon Saturday"), (0, RES_E, C[1], "s", "emergency fortnight")]:
+    m_, lo_, hi_ = np.expm1(R_["status"]) * 100, np.expm1(R_["status 2.5%"]) * 100, np.expm1(R_["status 97.5%"]) * 100
+    ax.errorbar([m_], [y_], xerr=[[m_ - lo_], [hi_ - m_]], fmt=mk, color=col, capsize=4, ms=7); ax.text(hi_ + 2, y_, nm, va="center", fontsize=8.5, color=col)
+ax.set_yticks([]); ax.set_ylim(-0.6, 2.6); ax.set_xlim(-12, 48); ax.set(xlabel="trips per sd more status, same distance and home area (%)")
+ax.set_title("Status protected no more than\non an ordinary Saturday (95% intervals)", fontsize=10.5)
+ax = axes[3]; ax.axhline(0, color="#c3c2b7", lw=0.8)
 for nm, col in [("gemma-4-31b", C[2]), ("qwen3.6-35b-a3b", C[6])]:
     if f"{nm} typhoon" in AS: ax.scatter(AS["typhoon change, real"] * 100, AS[f"{nm} typhoon"] * 100, s=34, color=col, alpha=0.8, label=f"{ASSIST[nm]['model'].split('/')[1]} (rank corr {ASSIST[nm]['typhoon guess vs real (rank corr)']:+.2f})")
-lim = [-100, 20]; ax.plot(lim, lim, ls="--", color="#898781", lw=1); ax.set(xlim=lim, ylim=lim, xlabel="real change on the typhoon Saturday (%)", ylabel="the assistant's guess (%)"); ax.legend(frameon=False, fontsize=8, loc="upper left")
-ax.set_title("Asked to guess each area's typhoon Saturday", fontsize=10.5)
+lim = [-100, 0]; ax.plot(lim, lim, ls="--", color="#898781", lw=1); ax.set(xlim=lim, ylim=lim, xlabel="real change on the typhoon Saturday (%)", ylabel="the assistant's guess (%)"); ax.legend(frameon=False, fontsize=8, loc="upper left")
+ax.set_title("Two assistants guess each of the\n30 busiest areas' typhoon Saturday", fontsize=10.5)
 save(fig, "f80_status_and_typhoon")
-T35 = AS[cols].copy(); T35["typhoon change, real"] = (T35["typhoon change, real"] * 100).round(0).astype(int).astype(str) + "%"; T35["status"] = T35.status.round(1)
+T35 = AS[cols].copy(); T35["typhoon change, real"] = (T35["typhoon change, real"] * 100).round(0).astype(int).astype(str) + "%"; T35["status"] = T35.status.round(1); T35["status rank"] = T35["status rank"].astype(int)
 for c in T35.columns:
     if c.endswith(" typhoon"): T35[c] = (T35[c] * 100).round(0).astype("Int64").astype(str) + "%"
-    if c.endswith(" rank"): T35[c] = T35[c].round(1)
-table_png(T35.head(30), "t35_assistants_and_status", "The 30 busiest areas: status from the data, the typhoon Saturday, and what two open-weight assistants said", 17)
+    if c.endswith(" rank") and c != "status rank": T35[c] = T35[c].round(1)
+T35 = T35.rename(columns={"typhoon change, real": "typhoon Saturday, real", "gemma-4-31b rank": "Gemma 4: status rank", "qwen3.6-35b-a3b rank": "Qwen3.6: status rank", "gemma-4-31b typhoon": "Gemma 4: typhoon guess", "qwen3.6-35b-a3b typhoon": "Qwen3.6: typhoon guess"})
+table_png(T35.head(30), "t35_assistants_and_status", "The 30 busiest areas: status from the data, the typhoon Saturday, and what two open-weight assistants said (status rank: mean over three orderings)", 19,
+          widths=[0.05, 0.14, 0.09, 0.06, 0.08, 0.11, 0.11, 0.11, 0.12, 0.12])
 
 # %%
 # outputs: the area table for the map and every number of this notebook in one log
