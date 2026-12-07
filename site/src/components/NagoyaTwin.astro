@@ -1,0 +1,272 @@
+---
+// One person, one day, one twin: the stage of the Nagoya tab. A real person from YJMob100K replayed on the real city
+// (MapLibre GL JS with OpenFreeMap vector tiles, both loaded at run time), with the guess of one model drawn next to them.
+// Data: public/data/nagoya/people.json and city.json from notebooks/16_where_next.ipynb, fetched when the stage comes into view.
+// All behaviour is in src/scripts/nagoya.ts.
+import { url } from "../site";
+const days = [
+  ["ordinary workday", "Ordinary workday"],
+  ["ordinary Saturday", "Ordinary Saturday"],
+  ["ordinary Sunday", "Ordinary Sunday"],
+  ["national holiday", "National holiday"],
+  ["typhoon Saturday", "Typhoon Saturday"],
+  ["emergency workday", "Emergency workday"],
+];
+---
+
+<section class="ngy" id="nagoya" data-base={url("data/nagoya/")} aria-label="A person and a digital twin on the map of Nagoya">
+  <div class="ngy-controls">
+    <label class="ngy-field"><span>Person</span>
+      <select class="ngy-sel" id="ngy-person" disabled><option value="">Person</option></select>
+    </label>
+    <label class="ngy-field"><span>Day</span>
+      <select class="ngy-sel" id="ngy-day" disabled>{days.map(([k, label]) => <option value={k}>{label}</option>)}</select>
+    </label>
+    <label class="ngy-field"><span>Twin</span>
+      <select class="ngy-sel" id="ngy-model" disabled><option value="">XGBoost</option></select>
+    </label>
+  </div>
+  <p class="ngy-who" id="ngy-who" aria-live="polite">&nbsp;</p>
+
+  <div class="ngy-stage" id="ngy-stage">
+    <div class="ngy-view">
+      <div class="ngy-map" id="ngy-map" role="application" aria-label="Map of Nagoya and the region around it. Arrow keys move the map, plus and minus zoom."></div>
+
+      <div class="ngy-hud" id="ngy-hud" hidden>
+        <div class="ngy-hud-top"><span class="ngy-clock" id="ngy-clock">00:00</span><span class="ngy-date" id="ngy-date"></span></div>
+        <div class="ngy-score" id="ngy-score" aria-live="off"></div>
+        <div class="ngy-ticks" id="ngy-ticks" aria-hidden="true"></div>
+      </div>
+
+      <button type="button" class="ngy-btn ngy-home" id="ngy-home" hidden>Show the whole region</button>
+
+      <aside class="ngy-panel" id="ngy-panel" hidden aria-live="polite">
+        <div class="ngy-panel-head">
+          <div>
+            <h3 id="ngy-panel-name"></h3>
+            <p class="ngy-panel-sub" id="ngy-panel-sub"></p>
+          </div>
+          <button type="button" class="ngy-btn" id="ngy-panel-close">Close</button>
+        </div>
+        <div id="ngy-panel-body"></div>
+      </aside>
+
+      <div class="ngy-cover" id="ngy-cover">
+        <p id="ngy-cover-text">The city loads when this map comes into view.</p>
+        <button type="button" class="ngy-btn" id="ngy-load">Load the city</button>
+      </div>
+    </div>
+
+    <div class="ngy-end" id="ngy-end" hidden>
+      <div class="ngy-end-who">
+        <div class="ngy-end-title" id="ngy-end-title"></div>
+        <div class="ngy-end-sub" id="ngy-end-sub"></div>
+        <div class="ngy-end-key">
+          <span><i class="k-real"></i>where the person really was</span>
+          <span><i class="k-twin"></i>where the twin put them</span>
+        </div>
+      </div>
+      <div class="ngy-end-result">
+        <div class="ngy-end-score" id="ngy-end-score"></div>
+        <div class="ngy-end-sq" id="ngy-end-sq" aria-hidden="true"></div>
+        <div class="ngy-end-all" id="ngy-end-all"></div>
+      </div>
+      <div class="ngy-end-acts">
+        <button type="button" class="ngy-btn" id="ngy-save">Save as PNG</button>
+        <button type="button" class="ngy-btn" id="ngy-end-close">Hide this card</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ngy-bar">
+    <button type="button" class="ngy-btn ngy-play" id="ngy-play" disabled>
+      <svg class="ic-play" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1 L11 6 L2 11 Z"></path></svg>
+      <svg class="ic-pause" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1 H5 V11 H2 Z M7 1 H10 V11 H7 Z"></path></svg>
+      <span id="ngy-play-text">Play the day</span>
+    </button>
+    <label class="opener-scrub-label ngy-scrub-label"><span class="visually-hidden">Time of day</span><input type="range" class="opener-scrub" id="ngy-scrub" min="0" max="48" step="0.01" value="0" disabled /></label>
+    <span class="ngy-bar-clock" id="ngy-bar-clock">00:00</span>
+    <label class="ngy-inline"><span>Speed</span>
+      <select class="ngy-sel" id="ngy-speed" disabled><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
+    </label>
+    <button type="button" class="ngy-btn" id="ngy-skip" disabled>Skip to the end of the day</button>
+    <button type="button" class="ngy-btn" id="ngy-full" disabled>Full screen</button>
+  </div>
+
+  <ul class="ngy-key" id="ngy-key">
+    <li><span class="k-dot"></span><span id="ngy-key-real">the person, where they were really seen</span></li>
+    <li><span class="k-ring"></span>the digital twin, where the model guessed</li>
+    <li><span class="k-new"></span>the twin expects a place that is not on the person's list</li>
+    <li class="hint">Click the map to see what an area holds.</li>
+  </ul>
+
+  <div class="ngy-explain" id="ngy-explain" aria-live="polite"></div>
+
+  <details class="ngy-how">
+    <summary>How the twins were trained</summary>
+    <p>The six model families of this course were trained on a new question: where will this person be next. Places are personal. Each person has a home area, a daytime place and three other places they visit most, each a square and the squares around it, and anything else counts as somewhere new. Every half hour a person is seen, the twin is told where they were last seen earlier that day, the hour and the kind of day, and it picks one of those six answers.</p>
+    <p>The models learned from other people's ordinary days. Their settings were chosen by accuracy on a validation set, and they were scored on <span class="num">7,500</span> people never used in training. They are told the hour and the kind of day, but nothing about typhoons or the emergency. Two simple rules can be chosen as twins as well. Stays put assumes the person stays where they were last seen. Habit goes where this person usually is at this hour on this kind of day.</p>
+    <p>The people and days shown here were picked because their days are eventful, not because the twins did well on them. The share given for all test people, on the end card and in the text under the map, covers everyone and not only the people shown.</p>
+    <p>On the map, a guess counts as right when the twin names the right place, and the distance is measured between the twin's dot and the person. The home area is drawn as a zone, moved off the true home square, so nobody's home can be read from the map. The code is in <a href="https://github.com/AntoniCzolgowski/agent-reliability-under-disruption/blob/module-5/notebooks/16_where_next.ipynb">notebooks/16_where_next.ipynb</a>.</p>
+  </details>
+</section>
+
+<script>
+  import "../scripts/nagoya.ts";
+</script>
+
+<style is:global>
+  main > .ngy { max-width: none; margin: 2.2rem 0 0; }
+  .ngy { font-family: var(--sans); --person: var(--cobalt); }
+  .ngy[data-tone="emergency"] { --person: var(--vermilion); }
+
+  /* controls: one calm row of square, outlined fields */
+  .ngy-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.7rem 1.1rem; }
+  .ngy-field { display: grid; gap: 0.3rem; font: 400 0.8rem/1.2 var(--sans); color: var(--muted); min-width: 0; }
+  .ngy-sel { min-width: 9.5rem; }
+  .ngy-sel { font: 500 0.9rem/1.2 var(--sans); color: var(--ink); background: var(--ground) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0 L5 6 L10 0 Z' fill='%2314161a'/%3E%3C/svg%3E") no-repeat right 0.7rem center; border: 1px solid var(--ink); border-radius: 0; padding: 0.55rem 2rem 0.55rem 0.7rem; -webkit-appearance: none; appearance: none; cursor: pointer; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+  .ngy-sel:disabled { color: var(--muted); border-color: var(--rule); cursor: default; }
+  .ngy-btn { font: 500 0.85rem/1.2 var(--sans); padding: 0.58rem 0.8rem; background: var(--ground); color: var(--ink); border: 1px solid var(--ink); border-radius: 0; cursor: pointer; white-space: nowrap; }
+  .ngy-btn:disabled { color: var(--muted); border-color: var(--rule); cursor: default; }
+  .ngy-sel:focus-visible, .ngy-btn:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+  .ngy-who { font: 400 0.9rem/1.4 var(--sans); color: var(--ink); margin: 0.7rem 0 0.8rem; max-width: none; min-height: 1.4em; }
+  .ngy-who .sw { display: inline-block; width: 0.62rem; height: 0.62rem; margin-right: 0.45rem; }
+  .ngy-inline { display: inline-flex; align-items: center; gap: 0.5rem; font: 400 0.8rem/1.2 var(--sans); color: var(--muted); }
+  .ngy-home { position: absolute; left: 0.8rem; bottom: 0.8rem; z-index: 3; font-size: 0.78rem; padding: 0.45rem 0.6rem; }
+  .ngy-home[hidden] { display: none; }
+
+  /* the stage: a white plate in a hairline frame holding the map */
+  .ngy-stage { position: relative; height: clamp(27rem, calc(100vh - 14rem), 50rem); border: 1px solid var(--rule); background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+  .ngy-view { position: relative; flex: 1; min-height: 0; }
+  .ngy-stage .ngy-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ngy-map .maplibregl-canvas:focus-visible { outline: 2px solid var(--cobalt); outline-offset: -3px; }
+  .ngy-cover { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.9rem; background: #fff; text-align: center; padding: 1.5rem; z-index: 6; }
+  .ngy-cover p { margin: 0; font: 400 0.95rem/1.5 var(--sans); color: var(--muted); max-width: 26rem; }
+  .ngy-cover[hidden] { display: none; }
+
+  .ngy-hud { position: absolute; left: 0.7rem; top: 0.7rem; z-index: 3; background: rgba(255, 255, 255, 0.94); border: 1px solid var(--rule); padding: 0.55rem 0.7rem 0.6rem; width: min(18.5rem, calc(100% - 4.2rem)); pointer-events: none; }
+  .ngy-hud-top { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
+  .ngy-clock { font: 400 1.7rem/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .ngy-date { font: 400 0.76rem/1.25 var(--sans); color: var(--muted); }
+  .ngy-score { font: 400 0.78rem/1.4 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); margin-top: 0.4rem; }
+  .ngy-score b { font-weight: 400; color: var(--teal-text); }
+  .ngy-ticks { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 0.4rem; }
+  .ngy-ticks i, .ngy-end-sq i { display: block; width: 8px; height: 8px; border: 1px solid var(--rule); background: transparent; }
+  .ngy-ticks i.r, .ngy-end-sq i.r { background: var(--teal); border-color: var(--teal); }
+  .ngy-ticks i.w, .ngy-end-sq i.w { border-color: var(--teal); }
+  .ngy-ticks i.now { outline: 1px solid var(--ink); outline-offset: 1px; }
+  .ngy-hud.miss .ngy-score { animation: ngy-nudge 0.45s ease-out; }
+  @keyframes ngy-nudge { 0% { transform: translateX(0); } 25% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 100% { transform: translateX(0); } }
+
+  /* the two dots */
+  .ngy-dot { width: 0; height: 0; pointer-events: none; }
+  .ngy-dot .core { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--person); border: 2px solid #fff; box-sizing: border-box; }
+  .ngy-dot.twin .core { left: -15px; top: -15px; width: 30px; height: 30px; background: rgba(14, 156, 138, 0.16); border: 3.5px solid var(--teal); box-shadow: 0 0 0 1.5px #fff, inset 0 0 0 1.5px #fff; }
+  .ngy-dot.twin .pip { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+  .ngy-dot.twin.new .core { background: transparent; border-style: dashed; }
+  .ngy-dot.twin.new .pip { display: none; }
+  .ngy-dot.twin.miss .core { animation: ngy-miss 0.7s ease-out; }
+  @keyframes ngy-miss { 0% { transform: scale(1); opacity: 1; } 20% { transform: scale(1.9); opacity: 0.25; } 40% { transform: scale(1); opacity: 1; } 60% { transform: scale(1.5); opacity: 0.35; } 100% { transform: scale(1); opacity: 1; } }
+  .ngy-dot .tag { position: absolute; left: 20px; top: -38px; white-space: nowrap; background: #fff; border: 1px solid var(--ink); padding: 0.28rem 0.5rem; font: 400 0.8rem/1.2 var(--sans); color: var(--ink); opacity: 0; transition: opacity 0.25s; }
+  .ngy-dot .tag.on { opacity: 1; }
+  .ngy-dot.twin .tag { left: 20px; top: 10px; border-color: var(--teal-text); color: var(--teal-text); font-size: 0.74rem; padding: 0.2rem 0.4rem; }
+  .ngy-dot[hidden] { display: none; }
+
+  /* panel for an area or a square */
+  .ngy-panel { position: absolute; right: 0; top: 0; bottom: 0; width: min(22.5rem, 100%); z-index: 4; background: #fff; border-left: 1px solid var(--ink); overflow-y: auto; padding: 0.95rem 1.05rem 1.2rem; font: 400 0.85rem/1.45 var(--sans); color: var(--ink); }
+  .ngy-panel[hidden] { display: none; }
+  .ngy-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; }
+  .ngy-panel h3 { font: 500 1.15rem/1.2 var(--sans); margin: 0; letter-spacing: -0.012em; }
+  .ngy-panel h4 { font: 500 0.85rem/1.2 var(--sans); margin: 1.15rem 0 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--rule); }
+  .ngy-panel p { margin: 0 0 0.5rem; font-size: 0.85rem; }
+  .ngy-panel-sub { color: var(--muted); margin-top: 0.25rem !important; }
+  .ngy-panel .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .ngy-linkbtn { font: inherit; color: var(--cobalt); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; }
+  .ngy-status { display: flex; align-items: baseline; gap: 0.6rem; }
+  .ngy-status .big { font: 400 1.5rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+  .ngy-status .gloss { color: var(--muted); font-size: 0.8rem; line-height: 1.35; }
+  .ngy-fams { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.22rem; }
+  .ngy-fams li { display: grid; grid-template-columns: 9.2rem 1fr 2.4rem; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.8rem; }
+  .ngy-fams .bar { height: 8px; background: var(--ink); min-width: 1px; }
+  .ngy-fams .zero { color: var(--muted); }
+  .ngy-fams .zero .bar { background: var(--rule); }
+  .ngy-fams .v { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+  .ngy-chart { margin: 0 0 0.9rem; }
+  .ngy-chart-key { display: flex; gap: 0.9rem; font-size: 0.78rem; color: var(--ink); margin-bottom: 0.15rem; }
+  .ngy-chart-key i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 0.35rem; }
+  .ngy-chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+  .ngy-chart .read { font: 400 0.76rem/1.3 var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); min-height: 1.3em; }
+  .ngy-chart-title { font-weight: 500; font-size: 0.8rem; margin: 0.6rem 0 0.2rem; }
+
+  /* the end card: a caption strip under the bird's eye view */
+  .ngy-end { flex: none; background: #fff; border-top: 1px solid var(--ink); padding: 0.85rem 1rem 0.9rem; display: grid; grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1.9fr) auto; gap: 0.5rem 1.8rem; align-items: start; font: 400 0.85rem/1.4 var(--sans); }
+  .ngy-end[hidden] { display: none; }
+  .ngy-end-title { font: 500 1.1rem/1.2 var(--sans); letter-spacing: -0.012em; }
+  .ngy-end-sub { color: var(--muted); margin-top: 0.2rem; }
+  .ngy-end-key { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; margin-top: 0.5rem; font-size: 0.78rem; }
+  .ngy-end-key i { display: inline-block; width: 18px; height: 0; vertical-align: middle; margin-right: 0.4rem; border-top: 3px solid var(--person); }
+  .ngy-end-key i.k-twin { border-top: 2px dashed var(--teal); }
+  .ngy-end-score { font: 400 1.02rem/1.35 var(--mono); font-variant-numeric: tabular-nums; }
+  .ngy-end-score b { font: 500 1.1rem/1.2 var(--sans); color: var(--teal-text); margin-right: 0.5rem; letter-spacing: -0.012em; }
+  .ngy-end-sq { display: flex; flex-wrap: wrap; gap: 3px; margin: 0.5rem 0 0.55rem; }
+  .ngy-end-sq i { width: 11px; height: 11px; }
+  .ngy-end-all { color: var(--muted); font-size: 0.84rem; }
+  .ngy-end-all .num { font-family: var(--mono); font-size: 1em; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .ngy-end-acts { display: grid; gap: 0.4rem; }
+
+  /* bar under the stage */
+  .ngy-bar { display: flex; align-items: center; gap: 0.6rem 0.8rem; flex-wrap: wrap; padding-top: 0.75rem; }
+  .ngy-play { display: inline-flex; align-items: center; gap: 0.5rem; min-width: 8.2rem; }
+  .ngy-play svg { fill: currentColor; display: none; }
+  .ngy-play.is-playing .ic-pause, .ngy-play:not(.is-playing) .ic-play { display: block; }
+  .ngy-scrub-label { min-width: 9rem; }
+  .ngy-bar-clock { font: 400 0.95rem/1 var(--mono); font-variant-numeric: tabular-nums; min-width: 3.2rem; }
+
+  .ngy-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.3rem; list-style: none; padding: 0; margin: 0.85rem 0 0; font: 400 0.85rem/1.35 var(--sans); max-width: none; }
+  .ngy-key li { margin: 0; display: inline-flex; align-items: center; gap: 0.45rem; }
+  .ngy-key .hint { color: var(--muted); }
+  .ngy-key .k-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--person); flex: none; }
+  .ngy-key .k-ring { width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid var(--teal); box-sizing: border-box; flex: none; }
+  .ngy-key .k-new { width: 14px; height: 14px; border-radius: 50%; border: 2px dashed var(--teal); box-sizing: border-box; flex: none; }
+
+  .ngy-explain { max-width: 62rem; margin-top: 1.7rem; font-family: var(--serif); font-size: 1.1875rem; line-height: 1.6; min-height: 6em; }
+  .ngy-explain p { margin: 0 0 0.8rem; }
+  .ngy-explain .detail { font: 400 0.9rem/1.5 var(--sans); color: var(--muted); }
+  .ngy-explain .num { font-family: var(--mono); font-size: 0.88em; font-variant-numeric: tabular-nums; }
+  @media (min-width: 64rem) { main.tab .ngy-explain { font-size: 1.3rem; } main.tab .ngy-explain .detail { font-size: 1rem; } }
+  .ngy-how { max-width: 62rem; margin-top: 1.2rem; border-top: 1px solid var(--rule); padding-top: 0.9rem; }
+  .ngy-how summary { font: 500 1rem/1.3 var(--sans); cursor: pointer; }
+  .ngy-how p { font-family: var(--serif); margin: 0.9rem 0 0; font-size: 1.1rem; line-height: 1.6; }
+
+  /* MapLibre chrome in the site's manner: square, hairline, no shadow */
+  .ngy .maplibregl-ctrl-group { border-radius: 0; box-shadow: none; border: 1px solid var(--ink); background: var(--ground); }
+  .ngy .maplibregl-ctrl-group button { border-radius: 0; }
+  .ngy .maplibregl-ctrl-group button + button { border-top: 1px solid var(--ink); }
+  .ngy .maplibregl-ctrl-attrib { font: 400 0.68rem/1.4 var(--sans); background: rgba(255, 255, 255, 0.86); color: var(--muted); }
+  .ngy .maplibregl-ctrl-attrib a { color: var(--muted); }
+  .ngy .maplibregl-cooperative-gesture-screen { font-family: var(--sans); font-size: 1rem; background: rgba(20, 22, 26, 0.55); }
+  .ngy.has-panel .maplibregl-ctrl-top-right, .ngy.has-panel .maplibregl-ctrl-bottom-right { right: min(22.5rem, 100%); }
+  .ngy.has-panel .ngy-hud { display: none; }
+  .ngy.has-end .ngy-hud { display: none; }
+  .ngy-end .credit { grid-column: 1 / -1; font-size: 0.68rem; color: var(--muted); }
+
+  /* full screen: the controls, the stage and the bar fill the window */
+  .ngy:fullscreen { background: var(--ground); padding: 0.9rem 1.1rem 0.9rem; display: flex; flex-direction: column; overflow: auto; }
+  .ngy:fullscreen .ngy-stage { flex: 1; height: auto; min-height: 0; }
+  .ngy:fullscreen .ngy-explain, .ngy:fullscreen .ngy-how, .ngy:fullscreen .ngy-key { display: none; }
+
+  @media (max-width: 47.99rem) {
+    .ngy-sel { min-width: 0; }
+    .ngy-stage { height: 78vh; min-height: 30rem; }
+    .ngy-hud { padding: 0.45rem 0.55rem; }
+    .ngy-home { bottom: 2.9rem; }
+    .ngy-clock { font-size: 1.35rem; }
+    .ngy-panel { top: auto; left: 0; width: 100%; height: 62%; border-left: 0; border-top: 1px solid var(--ink); }
+    .ngy.has-panel .maplibregl-ctrl-top-right, .ngy.has-panel .maplibregl-ctrl-bottom-right { right: 0; }
+    .ngy.has-panel .maplibregl-ctrl-bottom-right { display: none; }
+    .ngy-end { grid-template-columns: 1fr; max-height: 58%; overflow-y: auto; }
+    .ngy-end-acts { grid-auto-flow: column; justify-content: start; }
+    .ngy-bar .opener-scrub-label { flex-basis: 100%; order: 5; }
+    .ngy-explain { font-size: 1.1rem; }
+  }
+</style>

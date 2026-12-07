@@ -19,6 +19,7 @@ export const COURSE_TABS = [
 
 export const EXTRA_TABS = [
   { label: "Research", slug: "research" },
+  { label: "Nagoya", slug: "nagoya" },
   { label: "About Me", slug: "about" },
 ];
 

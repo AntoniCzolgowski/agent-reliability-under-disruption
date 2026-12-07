@@ -263,3 +263,12 @@ blockquote.prompt p, blockquote.prompt ul { margin: 0 0 0.6rem; }
 blockquote.prompt ul { padding-left: 1.1rem; }
 blockquote.prompt li { margin-bottom: 0.2rem; }
 blockquote.prompt :last-child { margin-bottom: 0; }
+
+/* A large link from one tab to another (top of Conclusions, to the Nagoya tab): square, 1px ink outline, no fill. */
+a.tab-link { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1.5rem; align-items: center; margin: 0 0 2.2rem; padding: 1.15rem 1.3rem 1.2rem; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; font-family: var(--sans); }
+a.tab-link .tab-link-title { font: 500 1.45rem/1.2 var(--sans); letter-spacing: -0.012em; }
+a.tab-link .tab-link-text { grid-column: 1; font: 400 1rem/1.45 var(--sans); color: var(--muted); }
+a.tab-link .tab-link-go { grid-column: 2; grid-row: 1 / span 2; font: 500 0.875rem/1 var(--sans); padding: 0.7rem 0.95rem; border: 1px solid var(--ink); white-space: nowrap; }
+a.tab-link:hover .tab-link-go, a.tab-link:focus-visible .tab-link-go { background: var(--ink); color: var(--ground); }
+a.tab-link:hover .tab-link-title { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.18em; }
+@media (max-width: 40rem) { a.tab-link { grid-template-columns: 1fr; } a.tab-link .tab-link-go { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 0.5rem; } }
