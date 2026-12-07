@@ -7,6 +7,8 @@
 const MAPLIBRE = "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl";
 const TILES = "https://tiles.openfreemap.org/planet";
 const GLYPHS = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
+const SAT_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const SAT_CREDIT = "Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community";
 const CREDIT = "YJMob100K (Yabe et al., 2024, CC BY 4.0)";
 
 const INK = "#14161a", MUTED = "#5b616b", RULE = "#d9dad6", PAPER = "#fcfcfa", COBALT = "#1f4fd8", VERMILION = "#e8412a", TEAL = "#0e9c8a", TEAL_TEXT = "#0b7a6c";
@@ -85,10 +87,11 @@ function baseStyle() {
     paint: { "text-color": colour, "text-halo-color": "rgba(252,252,250,0.9)", "text-halo-width": 1.4 } });
   return {
     version: 8, glyphs: GLYPHS,
-    sources: { omt: { type: "vector", url: TILES } },
+    sources: { omt: { type: "vector", url: TILES }, sat: { type: "raster", tiles: [SAT_TILES], tileSize: 256, maxzoom: 19, attribution: SAT_CREDIT } },
     light: { anchor: "viewport", color: "#ffffff", intensity: 0.55, position: [1.4, 210, 38] },
     layers: [
       { id: "bg", type: "background", paint: { "background-color": PAPER } },
+      { id: "sat", type: "raster", source: "sat", layout: { visibility: "none" }, paint: { "raster-fade-duration": 150, "raster-saturation": -0.15 } },
       { id: "wood", type: "fill", source: "omt", "source-layer": "landcover", filter: ["match", ["get", "class"], ["wood", "grass"], true, false], paint: { "fill-color": "#f1f3ec", "fill-opacity": 0.8 } },
       { id: "park", type: "fill", source: "omt", "source-layer": "park", paint: { "fill-color": "#eef1e8" } },
       { id: "water", type: "fill", source: "omt", "source-layer": "water", filter: ["!=", ["get", "brunnel"], "tunnel"], paint: { "fill-color": "#dfe6ea" } },
@@ -116,6 +119,7 @@ function baseStyle() {
       { id: "n-dim", type: "fill", source: "n-dim", paint: { "fill-color": PAPER, "fill-opacity": 0.66 } },
       { id: "n-sel", type: "line", source: "n-sel", paint: { "line-color": INK, "line-width": 2 } },
       { id: "n-hover", type: "line", source: "n-hover", paint: { "line-color": INK, "line-width": 1, "line-opacity": 0.75 } },
+      { id: "n-twinpath-case", type: "line", source: "n-twinpath", layout: { "line-join": "round", "line-cap": "butt", visibility: "none" }, paint: { "line-color": "#ffffff", "line-width": 5.5, "line-offset": 4, "line-opacity": 0.9 } },
       { id: "n-twinpath", type: "line", source: "n-twinpath", layout: { "line-join": "round", "line-cap": "butt" }, paint: { "line-color": TEAL, "line-width": 2.5, "line-dasharray": [2.2, 1.4], "line-offset": 4 } },
       { id: "n-path-case", type: "line", source: "n-path", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#ffffff", "line-width": 6.5, "line-opacity": 0.9 } },
       { id: "n-path", type: "line", source: "n-path", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": COBALT, "line-width": 3.5 } },
@@ -154,6 +158,7 @@ async function run(root, $, reduced) {
   const panel = $("ngy-panel"), panelName = $("ngy-panel-name"), panelSub = $("ngy-panel-sub"), panelBody = $("ngy-panel-body"), panelClose = $("ngy-panel-close");
   const endEl = $("ngy-end"), endTitle = $("ngy-end-title"), endSub = $("ngy-end-sub"), endScore = $("ngy-end-score"), endSq = $("ngy-end-sq"), endAll = $("ngy-end-all"), saveBtn = $("ngy-save"), endClose = $("ngy-end-close");
   const explainEl = $("ngy-explain"), keyReal = $("ngy-key-real");
+  const miniEl = $("ngy-mini"), miniMapEl = $("ngy-mini-map"), miniRead = $("ngy-mini-read");
   personSel.innerHTML = FEATURED.map((f) => `<option value="${f.n}">Person ${f.n}</option>`).join("");
   // the twins: the six course models, then the two simple rules
   const simple = MODELS.map((m, i) => [m, i]).filter(([m]) => m === "Stays put" || m === "Habit"), course = MODELS.map((m, i) => [m, i]).filter(([m]) => m !== "Stays put" && m !== "Habit");
@@ -161,7 +166,7 @@ async function run(root, $, reduced) {
   modelSel.innerHTML = `<optgroup label="Course models">${opts(course)}</optgroup>` + (simple.length ? `<optgroup label="Simple rules">${opts(simple)}</optgroup>` : "");
 
   // ----- state -----
-  const S = { pi: 0, day: DAY_KEYS[0], mi: MODELS.length - 1, speed: 1 };
+  const S = { pi: 0, day: DAY_KEYS[0], mi: MODELS.length - 1, speed: 1, sat: true };
   let R = null;                      // the current run: one person, one day, one model
   let T = 0, U = 0;                  // time of day in half hours, and seconds of playing time
   let playing = false, wantPlay = false, phase = "idle";     // idle | flying | chase | end
@@ -174,27 +179,38 @@ async function run(root, $, reduced) {
   const asked = FEATURED.find((f) => String(f.n) === q.get("person")), firstPick = asked || FEATURED[0];
   S.pi = PEOPLE.findIndex((p) => p.n === firstPick.n); S.day = firstPick.day;
   if (asked && q.get("day")) { const d = DAY_KEYS.find((k) => slug(k) === q.get("day")); if (d) S.day = d; }
+  if (q.get("base") === "map") S.sat = false;
   if (q.get("model")) { const i = MODELS.findIndex((m) => slug(m) === q.get("model")); if (i >= 0) S.mi = i; }
 
   // ----- the map -----
   const emptyFc = fc([]);
-  const style = baseStyle();
   const gridLines = [];
   for (let i = 0; i <= 200; i++) { const v = i * 0.005, b = i % 4 === 0 ? 1 : 0; gridLines.push(line([[136.5 + v, 34.5], [136.5 + v, 35.5]], { b }), line([[136.5, 34.5 + v], [137.5, 34.5 + v]], { b })); }
-  style.sources["n-extent"] = { type: "geojson", data: fc([line([[136.5, 34.5], [137.5, 34.5], [137.5, 35.5], [136.5, 35.5], [136.5, 34.5]])]) };
-  style.sources["n-grid"] = { type: "geojson", data: fc(gridLines) };
-  for (const id of ["n-busy", "n-home", "n-trail", "n-places", "n-dim", "n-sel", "n-hover", "n-twinpath", "n-path", "n-link"]) style.sources[id] = { type: "geojson", data: emptyFc };
+  const store = {};                 // the last data given to each source, so the small map can start from it
+  function fullStyle() {
+    const style = baseStyle();
+    style.sources["n-extent"] = { type: "geojson", data: fc([line([[136.5, 34.5], [137.5, 34.5], [137.5, 35.5], [136.5, 35.5], [136.5, 34.5]])]) };
+    style.sources["n-grid"] = { type: "geojson", data: fc(gridLines) };
+    for (const id of ["n-busy", "n-home", "n-trail", "n-places", "n-dim", "n-sel", "n-hover", "n-twinpath", "n-path", "n-link"]) style.sources[id] = { type: "geojson", data: store[id] || emptyFc };
+    return style;
+  }
+  const style = fullStyle();
+  if (maplibregl.setWorkerCount) { try { maplibregl.setWorkerCount(clamp((navigator.hardwareConcurrency || 4) - 2, 2, 6)); } catch (e) { /* keep the default */ } }
   const map = new maplibregl.Map({
     container: $("ngy-map"), style, ...HOME_VIEW, minZoom: 8.2, maxZoom: 17, maxPitch: 68,
     maxBounds: [[135.6, 33.9], [138.4, 36.1]], attributionControl: false, cooperativeGestures: true, fadeDuration: 150,
     canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true }, preserveDrawingBuffer: true, antialias: true,
-    pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), maxTileCacheSize: 700,
     locale: { "CooperativeGesturesHandler.WindowsHelpText": "Hold Ctrl and scroll to zoom the map", "CooperativeGesturesHandler.MacHelpText": "Hold Cmd and scroll to zoom the map", "CooperativeGesturesHandler.MobileHelpText": "Use two fingers to move the map" },
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
   map.addControl(new maplibregl.AttributionControl({ compact: matchMedia("(max-width: 48rem)").matches, customAttribution: CREDIT }), "bottom-right");
+  { const at = root.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact"); if (at) at.classList.remove("maplibregl-compact-show"); }       // on phones the credit starts folded, one tap opens it
   await new Promise((res, rej) => { map.once("load", res); map.once("error", (e) => { if (!map.loaded() && e && e.error && /style|webgl/i.test(String(e.error.message))) rej(e.error); }); });
   const src = (id) => map.getSource(id);
+  let mini = null, miniReady = false;
+  // data that both maps draw: the main one now, the small one as soon as it exists
+  function put(id, data) { store[id] = data; src(id).setData(data); if (miniReady) mini.getSource(id).setData(data); }
   // lines lie on the ground, so a tilted camera sees them thinner: widen the paths while the map is pitched
   let wideLines = null;
   function fitLines() {
@@ -202,8 +218,30 @@ async function run(root, $, reduced) {
     map.setPaintProperty("n-path", "line-width", wide ? 6 : 3.5); map.setPaintProperty("n-path-case", "line-width", wide ? 10 : 6.5);
     map.setPaintProperty("n-twinpath", "line-width", wide ? 4 : 2.5); map.setPaintProperty("n-link", "line-width", wide ? 3 : 1.6);
     map.setPaintProperty("n-trail-line", "line-width", ["case", ["==", ["get", "now"], 1], wide ? 3 : 2, wide ? 1.6 : 1]);
+    map.setPaintProperty("n-twinpath-case", "line-width", wide ? 8 : 5.5);
   }
   map.on("pitch", fitLines); fitLines();
+  // the two base maps: satellite imagery (Esri World Imagery) under white labels, or the calm grey map; every data mark is restyled to read on either
+  const GREY_ONLY = ["wood", "park", "water", "waterway", "aeroway", "building-flat", "road-minor", "road-mid", "road-major", "road-motorway", "rail"];
+  const LABELS = ["station-label", "place-suburb", "place-town", "place-city"], LABEL_INK = { "station-label": "#7d828a", "place-suburb": "#8a8e95", "place-town": "#6e737c", "place-city": "#4a4f58" };
+  function applyBase(m, small) {
+    const sat = S.sat, vis = (id, on) => m.setLayoutProperty(id, "visibility", on ? "visible" : "none"), paint = (id, prop, v) => m.setPaintProperty(id, prop, v);
+    vis("sat", sat); for (const id of GREY_ONLY) vis(id, !sat);
+    vis("n-busy", !sat && !small); vis("n-twinpath-case", sat);
+    for (const id of LABELS) { paint(id, "text-color", sat ? "#ffffff" : LABEL_INK[id]); paint(id, "text-halo-color", sat ? "rgba(20,22,26,0.8)" : "rgba(252,252,250,0.9)"); }
+    paint("n-places-label", "text-color", sat ? "#ffffff" : INK); paint("n-places-label", "text-halo-color", sat ? "rgba(20,22,26,0.9)" : "rgba(255,255,255,0.95)");
+    for (const id of ["n-places-box", "n-home-line", "n-sel", "n-hover", "n-grid", "extent"]) paint(id, "line-color", sat ? "#ffffff" : id === "extent" ? "#aeb0ab" : INK);
+    paint("n-places-box", "line-width", sat ? 1.6 : 1); paint("n-home-line", "line-width", sat ? 1.8 : 1.2); paint("n-home-line", "line-opacity", sat ? 0.95 : 0.7);
+    paint("n-home", "fill-color", sat ? "#ffffff" : INK); paint("n-home", "fill-opacity", sat ? 0.16 : 0.06);
+    paint("n-trail", "fill-opacity", ["case", ["==", ["get", "now"], 1], sat ? 0.6 : 0.42, sat ? 0.42 : 0.24]);
+    paint("n-trail-line", "line-color", sat ? "#ffffff" : R ? R.colour : COBALT);
+    paint("n-link", "line-color", sat ? "#7fe3d4" : TEAL); paint("n-dim", "fill-color", sat ? INK : PAPER); paint("n-dim", "fill-opacity", sat ? 0.55 : 0.66);
+    paint("building-3d", "fill-extrusion-color", sat ? "#e9e7e1" : ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 5], 0, "#f0eee8", 12, "#e7e4db", 40, "#d7d2c6", 120, "#c3bdaf", 220, "#b5ae9e"]);
+    // over imagery the roofs are already in the picture, so only the taller buildings stand up, and they stay see-through
+    m.setFilter("building-3d", sat ? ["all", ["!=", ["get", "hide_3d"], true], [">=", ["coalesce", ["get", "render_height"], 0], 18]] : ["!=", ["get", "hide_3d"], true]);
+    paint("building-3d", "fill-extrusion-opacity", ["interpolate", ["linear"], ["zoom"], 13, 0, 13.6, sat ? 0.62 : 0.96]);
+  }
+  applyBase(map, false);
 
   // the two dots are DOM markers, placed at every rendered frame, so they never trail the camera
   function dot(cls) { const el = document.createElement("div"); el.className = "ngy-dot " + cls; el.innerHTML = '<span class="core"></span>' + (cls === "twin" ? '<span class="pip"></span>' : "") + '<span class="tag"></span>'; return el; }
@@ -267,24 +305,24 @@ async function run(root, $, reduced) {
   // ----- drawing what depends on the record reached so far -----
   function setTone() {
     root.dataset.tone = R.tone;
-    for (const [id, prop] of [["n-trail", "fill-color"], ["n-trail-line", "line-color"], ["n-path", "line-color"]]) map.setPaintProperty(id, prop, R.colour);
+    for (const [id, prop] of [["n-trail", "fill-color"], ["n-trail-line", "line-color"], ["n-path", "line-color"]]) { const v = id === "n-trail-line" && S.sat ? "#ffffff" : R.colour; map.setPaintProperty(id, prop, v); if (miniReady) mini.setPaintProperty(id, prop, v); }
   }
   function drawPlaces() {
     const P = R.P, f = [];
     P.places.forEach((p, k) => { if (!p || k === 0) return; const lo = lonOf(p[1]), la = latOf(p[0]), h = 0.0075;
       f.push(poly([[lo - h, la - h], [lo + h, la - h], [lo + h, la + h], [lo - h, la + h], [lo - h, la - h]]), point([lo, la - h], { name: PLACES[k], k })); });
     f.push(point([R.home[0], R.home[1] - 0.0068], { name: PLACES[0], k: 0 }));
-    src("n-places").setData(fc(f));
-    src("n-home").setData(fc([poly(circleRing(R.home, 0.75))]));
+    put("n-places", fc(f));
+    put("n-home", fc([poly(circleRing(R.home, 0.75))]));
   }
   function nameOf(x, y) { const c = CELLS[x + "_" + y]; const a = CITY && CITY.areas[blockOf(x, y)]; if (a && a.n) return a.n; if (c) return c[3] && c[3] !== c[2] ? `${c[2]}, ${c[3]}` : c[2]; return ""; }
   function drawReached(i, announce) {
     const r = R.recs, seen = new Set(), f = [];
     for (let j = 0; j <= i && j < r.length; j++) { const a = r[j]; if (a.cls === 0) continue; const k = a.x + "_" + a.y; if (seen.has(k)) continue; seen.add(k); f.push(poly(sqRing(a.x, a.y), { k, now: 0 })); }
     if (i >= 0 && r[i] && r[i].cls !== 0) { const k = r[i].x + "_" + r[i].y; const cur = f.find((g) => g.properties.k === k); if (cur) cur.properties.now = 1; }
-    src("n-trail").setData(fc(f));
+    put("n-trail", fc(f));
     const tw = []; for (let j = 0; j <= i && j < r.length; j++) { const c = r[j].twin; if (!tw.length || tw[tw.length - 1][0] !== c[0] || tw[tw.length - 1][1] !== c[1]) tw.push(c); }
-    src("n-twinpath").setData(tw.length > 1 ? fc([line(tw)]) : emptyFc);
+    put("n-twinpath", tw.length > 1 ? fc([line(tw)]) : emptyFc);
     // the score so far
     let right = 0, n = 0, dist = 0;
     for (let j = 1; j <= i && j < r.length; j++) { if (r[j].ok === null) continue; n++; if (r[j].ok) right++; dist += r[j].off; }
@@ -292,6 +330,7 @@ async function run(root, $, reduced) {
     const marks = ticksEl.children; let m = 0;
     for (let j = 1; j < r.length; j++) { if (r[j].ok === null) continue; const el = marks[m++]; if (!el) break; el.className = j <= i ? (r[j].ok ? "r" : "w") + (j === i ? " now" : "") : ""; }
     const cur = i >= 0 ? r[i] : null;
+    miniRead.textContent = !cur || cur.ok === null ? "Twin has not guessed yet" : cur.off < 0.005 ? "Twin is on the person's place" : `Twin is ${cur.off < 1 ? Math.round(cur.off * 100) * 10 + " m" : fmtKm(cur.off) + " km"} from the person`;
     const isNew = !!(cur && cur.isNew);
     twinEl.classList.toggle("new", isNew); twinTag.classList.toggle("on", isNew);
     if (announce && cur) {
@@ -303,26 +342,27 @@ async function run(root, $, reduced) {
       } else if (cur.cls === 0 && before && before.cls !== 0) { personTag.textContent = "back in the home area"; personTag.classList.add("on"); clearTimeout(tagTimer); tagTimer = setTimeout(() => personTag.classList.remove("on"), 3000); }
     }
   }
-  let lastPathKey = "", lastLinkKey = "";
+  let lastPathKey = "", lastLinkKey = "", nowP = HOME_VIEW.center, nowTw = HOME_VIEW.center;
   function drawMoving() {
     // the twin runs a quarter of a second behind the person; the tip of the path runs a frame or two ahead, because the map draws it a little late
     const p = along(T, "pos"), tw = along(playing ? warpT(Math.max(0, U - 0.28)) : T, "twin"), tip = playing && !reduced ? along(warpT(U + 0.035 * S.speed), "pos") : p;
     personMk.setLngLat(p);
     const apart = km(p, tw) > 0.03;
     twinMk.setLngLat(tw);
-    twinEl.hidden = !R.recs.length || behindCamera(tw); personEl.hidden = !R.recs.length;
+    twinEl.hidden = !R.recs.length || behindCamera(tw, map); personEl.hidden = !R.recs.length;
+    nowP = p; nowTw = tw;
     twinEl.querySelector(".pip").style.visibility = apart ? "visible" : "hidden";
     const key = idx + ":" + p[0].toFixed(6) + "," + p[1].toFixed(6);
-    if (key !== lastPathKey) { lastPathKey = key; const c = []; for (let j = 0; j <= idx && j < R.recs.length; j++) c.push(R.recs[j].pos); c.push(tip); src("n-path").setData(c.length > 1 ? fc([line(c)]) : emptyFc); }
+    if (key !== lastPathKey) { lastPathKey = key; const c = []; for (let j = 0; j <= idx && j < R.recs.length; j++) c.push(R.recs[j].pos); c.push(tip); put("n-path", c.length > 1 ? fc([line(c)]) : emptyFc); }
     const lk = apart && idx >= 1 ? p[0].toFixed(6) + p[1].toFixed(6) + tw[0].toFixed(6) + tw[1].toFixed(6) : "";
-    if (lk !== lastLinkKey) { lastLinkKey = lk; src("n-link").setData(lk ? fc([line([tw, p])]) : emptyFc); }
+    if (lk !== lastLinkKey) { lastLinkKey = lk; put("n-link", lk ? fc([line([tw, p])]) : emptyFc); }
     return p;
   }
   // a marker behind a tilted camera would be projected back onto the screen, so the twin hides there (its line still points to it)
-  function behindCamera(c) {
-    const pitch = map.getPitch(); if (pitch < 35) return false;
-    const ctr = map.getCenter(), b = map.getBearing() * Math.PI / 180, h = map.getCanvas().clientHeight;
-    const mpp = 156543.03392 * Math.cos(ctr.lat * Math.PI / 180) / Math.pow(2, map.getZoom()) / 2;       // metres per CSS pixel (512 px tiles)
+  function behindCamera(c, m) {
+    const pitch = m.getPitch(); if (pitch < 35) return false;
+    const ctr = m.getCenter(), b = m.getBearing() * Math.PI / 180, h = m.getCanvas().clientHeight;
+    const mpp = 156543.03392 * Math.cos(ctr.lat * Math.PI / 180) / Math.pow(2, m.getZoom()) / 2;       // metres per CSS pixel (512 px tiles)
     const back = 1.5 * h * Math.sin(pitch * Math.PI / 180) * mpp / 1000 * 0.92;
     const kx = 111.32 * Math.cos(ctr.lat * Math.PI / 180), dx = (c[0] - ctr.lng) * kx, dy = (c[1] - ctr.lat) * 110.57;
     return dx * Math.sin(b) + dy * Math.cos(b) < -back;
@@ -346,7 +386,8 @@ async function run(root, $, reduced) {
     idx = -2; lastPathKey = lastLinkKey = "";
     if (!keepTime) { T = 0; U = 0; } else U = warpU(T);
     setTime(T, false); drawMoving(); explain(); fillEnd();
-    const u = new URL(location.href); u.searchParams.set("person", String(R.P.n)); u.searchParams.set("day", slug(S.day)); u.searchParams.set("model", slug(MODELS[S.mi]));
+    if (!keepTime) prefetch();
+    const u = new URL(location.href); u.searchParams.set("person", String(R.P.n)); u.searchParams.set("day", slug(S.day)); u.searchParams.set("model", slug(MODELS[S.mi])); u.searchParams.set("base", S.sat ? "satellite" : "map");
     history.replaceState(null, "", u);
   }
 
@@ -369,6 +410,10 @@ async function run(root, $, reduced) {
     map.jumpTo({ center: [cam.lon, cam.lat], zoom: cam.zoom, bearing: cam.bearing + orbit(U), pitch: cam.pitch, padding: padChase() });
   }
   function takeCamera() { const c = map.getCenter(); cam.lon = c.lng; cam.lat = c.lat; cam.zoom = map.getZoom(); cam.pitch = map.getPitch(); cam.bearing = map.getBearing() - orbit(U); cam.target = cam.bearing; }
+  // the main camera either follows the person or stays on the whole region while the day plays on
+  let followCam = true, camHold = -1;
+  function setFollow(on) { followCam = on; homeBtn.textContent = on ? "Show the whole region" : "Follow the person"; }
+  function hold(opts, then) { camHold = flyToken + 1; fly(opts, () => { camHold = -1; if (then) then(); }); }
   function fly(opts, then) {
     const token = ++flyToken;
     if (reduced) { map.jumpTo(opts); if (then) then(); return; }
@@ -387,9 +432,10 @@ async function run(root, $, reduced) {
     if (T >= 48) { T = 0; U = 0; idx = -2; setTime(0, false); }
     wantPlay = true; setPlayUi();
     const p = along(T, "pos"), tg = chaseTargets(U);
-    if (reduced) { phase = "chase"; playing = true; map.jumpTo({ center: p, zoom: 13.4, pitch: 45, bearing: 0, padding: NO_PAD }); return; }
+    if (reduced) { phase = "chase"; playing = true; if (followCam) map.jumpTo({ center: p, zoom: 13.4, pitch: 45, bearing: 0, padding: NO_PAD }); return; }
     const c = map.getCenter(), near = phase === "chase" && km([c.lng, c.lat], p) < 1.5 && Math.abs(map.getZoom() - tg.zoom) < 1.2;
     const go = () => { if (!wantPlay) return; takeCamera(); phase = "chase"; playing = true; last = performance.now(); };
+    if (!followCam) { phase = "chase"; playing = true; last = performance.now(); return; }
     if (near) { go(); return; }
     phase = "flying";
     const far = km([c.lng, c.lat], p) > 6 || Math.abs(map.getZoom() - tg.zoom) > 2;
@@ -426,11 +472,95 @@ async function run(root, $, reduced) {
     if (playing && phase === "chase") {
       U += dt * S.speed; setTime(warpT(U), true);
       const p = drawMoving();
-      if (reduced) { if (idx >= 0) map.jumpTo({ center: R.recs[Math.min(idx, R.recs.length - 1)].pos }); } else { follow(dt, p); if (playing && map.redraw) map.redraw(); }
+      if (reduced) { if (idx >= 0 && followCam) map.jumpTo({ center: R.recs[Math.min(idx, R.recs.length - 1)].pos }); }
+      else { if (followCam && camHold !== flyToken) follow(dt, p); if (map.redraw) map.redraw(); }
       if (playing && U >= R.total) finish();
     } else if (phase === "flying") drawMoving();
     else if (inspect && inspectDrift && !reduced && !map.isMoving()) map.jumpTo({ bearing: map.getBearing() + 2.2 * dt });
     else if (idle && phase === "idle" && !inspect && !map.isMoving()) map.jumpTo({ bearing: map.getBearing() + 1.1 * dt });
+    tickMini(dt);
+  }
+
+  // ----- the twin's view: a small second camera that follows the twin's guess the way the main one follows the person -----
+  const cam2 = { lon: 0, lat: 0, zoom: 14.6, bearing: 0, pitch: 60, target: 0, last: null, set: false };
+  let twin2 = null, person2 = null;
+  function makeMini() {
+    mini = new maplibregl.Map({ container: miniMapEl, style: fullStyle(), center: nowTw, zoom: 14.6, pitch: 60, bearing: map.getBearing(), interactive: false, attributionControl: false,
+      pixelRatio: 1, fadeDuration: 0, maxPitch: 68, maxTileCacheSize: 300, canvasContextAttributes: { antialias: false } });
+    const t = dot("twin"), q = dot("person");
+    twin2 = new maplibregl.Marker({ element: t, subpixelPositioning: true }).setLngLat(nowTw).addTo(mini);
+    person2 = new maplibregl.Marker({ element: q, subpixelPositioning: true }).setLngLat(nowP).addTo(mini);
+    mini.once("load", () => {
+      miniReady = true; applyBase(mini, true); mini.setLayoutProperty("n-link", "visibility", "none");
+      for (const id in store) mini.getSource(id).setData(store[id]);
+      setTone();
+      mini.setPaintProperty("n-path", "line-width", 5); mini.setPaintProperty("n-twinpath-case", "line-width", 6.5); mini.setPaintProperty("n-path-case", "line-width", 8); mini.setPaintProperty("n-twinpath", "line-width", 3.5);
+    });
+  }
+  function tickMini(dt) {
+    const show = (phase === "chase" || phase === "flying") && !inspect && R.recs.length > 0 && (wantPlay || T > 0);
+    if (show === miniEl.hidden) { miniEl.hidden = !show; root.classList.toggle("has-mini", show); if (show) { if (!mini) makeMini(); else mini.resize(); cam2.set = false; } }
+    if (!show || !mini) return;
+    const tw = nowTw, k = (tau) => 1 - Math.exp(-dt / tau);
+    if (!cam2.set || !playing || reduced) {
+      if (cam2.set && cam2.lon === tw[0] && cam2.lat === tw[1]) return;
+      cam2.lon = tw[0]; cam2.lat = tw[1]; cam2.zoom = 14.6; cam2.last = tw; cam2.set = true; if (!cam2.target) cam2.target = cam2.bearing = map.getBearing();
+    } else {
+      const step = km(cam2.last, tw), speed = step / Math.max(dt, 0.001);                      // km a second on the playing clock
+      if (step > 0.004) cam2.target = bearingTo(cam2.last, tw); else cam2.target += 3.5 * dt;
+      cam2.last = tw;
+      cam2.lon += (tw[0] - cam2.lon) * k(0.2); cam2.lat += (tw[1] - cam2.lat) * k(0.2);
+      const diff = ((cam2.target - cam2.bearing + 540) % 360) - 180;
+      cam2.bearing += clamp(diff * k(0.85), -110 * dt, 110 * dt);
+      cam2.zoom += ((speed > 0.15 ? clamp(14.6 - 0.8 * Math.log2(1 + speed * 2.2), 11, 14.6) : 14.6) - cam2.zoom) * k(0.75);
+    }
+    mini.jumpTo({ center: [cam2.lon, cam2.lat], zoom: cam2.zoom, bearing: cam2.bearing, pitch: cam2.pitch });
+    twin2.setLngLat(tw); person2.setLngLat(nowP);
+    person2.getElement().hidden = behindCamera(nowP, mini);
+    twin2.getElement().classList.toggle("new", twinEl.classList.contains("new"));
+  }
+
+  // ----- warm the tiles of the chosen day while the reader is still choosing, so the buildings are there when the camera arrives -----
+  const pf = { ctl: null, done: new Set(), queued: 0, fetched: 0, failed: 0, bytes: 0, busy: false, off: q.get("prefetch") === "0" };
+  const tileOf = (c, z) => { const n = 2 ** z, lat = c[1] * Math.PI / 180; return [Math.floor((c[0] + 180) / 360 * n), Math.floor((1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2 * n)]; };
+  function prefetch() {
+    if (pf.off || !R.recs.length) return;
+    if (pf.ctl) pf.ctl.abort();
+    const ctl = pf.ctl = new AbortController(), list = [], seen = new Set();
+    const add = (c, z, rad) => {
+      const [x, y] = tileOf(c, z % 100), near = [];
+      for (let dx = -rad; dx <= rad; dx++) for (let dy = -rad; dy <= rad; dy++) near.push([dx * dx + dy * dy, `${z}/${x + dx}/${y + dy}`]);
+      near.sort((a, b) => a[0] - b[0]);
+      for (const [, key] of near) if (!seen.has(key) && !pf.done.has(key)) { seen.add(key); list.push(key); }
+    };
+    // the tiles of the vector source stop at zoom 14; the tilted chase camera draws 14 near the person and 13 and 12 further out
+    // the imagery comes in 256 px tiles, one zoom deeper than the map's own zoom: 16 under the person, 15 and 14 further out
+    const sat = S.sat, around = (c) => { add(c, 14, 2); if (sat) { add(c, 116, 3); add(c, 115, 3); } add(c, 13, 2); if (sat) add(c, 114, 2); add(c, 12, 1); if (sat) add(c, 113, 2); };
+    const r = R.recs; around(r[0].pos);
+    for (let i = 1; i < r.length; i++) {
+      const a = r[i - 1], b = r[i], d = km(a.pos, b.pos);
+      if (d > 0.3) { const z = clamp(Math.floor(zoomFor(d)), 10, 14), n = Math.max(1, Math.ceil(d / 1.5)); for (let j = 1; j < n; j++) { const c = lerp(a.pos, b.pos, j / n); add(c, z, 2); if (z > 10) add(c, z - 1, 1); if (z < 14) add(c, z + 1, 1); if (sat) { add(c, 101 + z, 3); add(c, 100 + z, 2); } } }
+      around(b.pos);
+    }
+    R.P.places.forEach((pl) => { if (pl) around([lonOf(pl[1]), latOf(pl[0])]); });
+    for (const z of [11, 10]) for (const a of r) add(a.pos, z, 1);
+    if (list.length > 3000) list.length = 3000;
+    pf.queued = list.length; pf.fetched = 0; pf.failed = 0; pf.busy = list.length > 0; pf.t0 = performance.now();
+    const source = map.getSource("omt"), tpl = source && source.tiles && source.tiles[0] ? Promise.resolve(source.tiles[0]) : fetch(TILES, { signal: ctl.signal }).then((x) => x.json()).then((j) => j.tiles[0]);
+    let next = 0, running = 0;
+    const worker = async (template, slot) => {
+      running++;
+      while (next < list.length && !ctl.signal.aborted) {
+        if (wantPlay && slot > 1) { await new Promise((res) => setTimeout(res, 400)); continue; }       // while the day plays, the map's own requests go first
+        const key = list[next++], [z, x, y] = key.split("/");
+        try {
+          const res = await fetch((+z > 100 ? SAT_TILES : template).replace("{z}", String(+z % 100)).replace("{x}", x).replace("{y}", y), { signal: ctl.signal, priority: "low" });
+          if (res.ok) { pf.bytes += (await res.arrayBuffer()).byteLength; pf.done.add(key); pf.fetched++; } else pf.failed++;
+        } catch (e) { if (ctl.signal.aborted) break; pf.failed++; }
+      }
+      if (--running === 0 && pf.ctl === ctl) { pf.busy = false; pf.ms = performance.now() - pf.t0; }
+    };
+    tpl.then((template) => { for (let slot = 0; slot < 6; slot++) worker(template, slot); }).catch(() => { pf.busy = false; });
   }
   new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (!visible && wantPlay) pause(); }, { threshold: 0.05 }).observe(stage);
 
@@ -470,7 +600,7 @@ async function run(root, $, reduced) {
     prevView = null;
   }
   panelClose.addEventListener("click", () => closePanel(true));
-  for (const ev of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) map.on(ev, (e) => { if (e.originalEvent) { inspectDrift = false; idle = false; if (wantPlay) pause(); } });
+  for (const ev of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) map.on(ev, (e) => { if (e.originalEvent) { inspectDrift = false; idle = false; if (wantPlay && followCam) pause(); } });
 
   function hourChart(title, h, a, b, nameA, nameB, top) {
     const W = 300, H = 104, L = 4, Rr = 4, Tt = 8, B = 18, x = (i) => L + (i / 23) * (W - L - Rr), y = (v) => Tt + (1 - v / top) * (H - Tt - B);
@@ -574,7 +704,9 @@ async function run(root, $, reduced) {
       g.fillText("One square for each half hour the twin guessed, filled where it named the right place.", cx, qy + sq + 34);
       if (all) { g.fillStyle = INK; g.font = "400 22px Chivo, Arial, sans-serif"; g.fillText(all.join(""), cx, qy + sq + 74); }
       g.fillStyle = MUTED; g.font = "400 17px Chivo, Arial, sans-serif";
-      g.fillText(`Agent reliability under disruption, Antoni Czolgowski. Data: ${CREDIT}. Map: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors.`, x0, H - 22);
+      const credit = `Agent reliability under disruption, Antoni Czolgowski. Data: ${CREDIT}. Map: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors.` + (S.sat ? " Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community." : "");
+      let cs = 17; do { g.font = `400 ${cs}px Chivo, Arial, sans-serif`; cs--; } while (g.measureText(credit).width > W - 2 * x0 && cs > 10);
+      g.fillText(credit, x0, H - 22);
       const blob = await new Promise((res) => cv.toBlob(res, "image/png"));
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `nagoya-person-${R.P.n}-${slug(S.day)}-${slug(MODELS[S.mi])}.png`;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -632,7 +764,7 @@ async function run(root, $, reduced) {
   // ----- controls -----
   function choosePerson(i) {
     if (i < 0 || i >= PEOPLE.length) return;
-    pause(); closePanel(false); hideEnd(); S.pi = i; phase = "idle"; idle = false; refreshRun(false);
+    pause(); closePanel(false); hideEnd(); S.pi = i; phase = "idle"; idle = false; setFollow(true); refreshRun(false);
     const p = R.recs.length ? R.recs[0].pos : R.home;
     fly({ center: p, zoom: 12.4, pitch: 48, bearing: -18, padding: NO_PAD, duration: 2000 });
   }
@@ -641,7 +773,7 @@ async function run(root, $, reduced) {
     S.day = f.day; choosePerson(i);
   });
   daySel.addEventListener("change", () => {
-    if (daySel.value === S.day) return; const was = phase; pause(); closePanel(false); hideEnd(); S.day = daySel.value; phase = was === "chase" ? "chase" : "idle"; idle = false; refreshRun(false);
+    if (daySel.value === S.day) return; const was = phase; pause(); closePanel(false); hideEnd(); S.day = daySel.value; phase = "idle"; idle = false; setFollow(true); refreshRun(false);
     const p = R.recs.length ? R.recs[0].pos : R.home, c = map.getCenter(); if (km([c.lng, c.lat], p) > 3 || map.getZoom() < 11.5) fly({ center: p, zoom: 12.4, pitch: 48, bearing: -18, padding: NO_PAD, duration: 1600 });
   });
   modelSel.addEventListener("change", () => { if (+modelSel.value === S.mi) return; S.mi = +modelSel.value; idle = false; refreshRun(true); });
@@ -651,11 +783,26 @@ async function run(root, $, reduced) {
     if (wantPlay) pause(); idle = false;
     const t = +scrub.value; if (phase === "end" && t < 48) hideEnd();
     U = warpU(t); setTime(t, false); const p = drawMoving(); setPlayUi();
-    if (phase === "chase" && !inspect) map.jumpTo({ center: p });
+    if (phase === "chase" && !inspect && followCam) map.jumpTo({ center: p });
     if (t >= 48 && phase !== "end") showEnd(true);
   });
   skipBtn.addEventListener("click", () => { pause(); closePanel(false); idle = false; U = R.total; setTime(48, false); drawMoving(); setPlayUi(); showEnd(true); });
-  homeBtn.addEventListener("click", () => { pause(); closePanel(false); hideEnd(); phase = "idle"; fly({ ...regionView(), padding: NO_PAD, duration: 2200 }); });
+  homeBtn.addEventListener("click", () => {
+    closePanel(false); idle = false; if (phase === "end") hideEnd(); if (phase === "flying") { phase = "chase"; playing = wantPlay; last = performance.now(); }
+    if (followCam) { setFollow(false); hold({ ...regionView(), padding: NO_PAD, duration: 2200 }); return; }
+    setFollow(true); const p = along(T, "pos");
+    if (phase === "chase") hold({ center: p, zoom: chaseTargets(U).zoom, pitch: 63, bearing: map.getBearing(), padding: padChase(), duration: reduced ? 0 : 1800 }, takeCamera);
+    else hold({ center: p, zoom: 12.4, pitch: 48, bearing: -18, padding: NO_PAD, duration: 1800 });
+  });
+  const baseBtns = Array.from(root.querySelectorAll("#ngy-base button"));
+  function setBase(sat, first) {
+    S.sat = sat; root.dataset.base = sat ? "satellite" : "map"; baseBtns.forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.base === "satellite") === sat)));
+    if (first) return;
+    applyBase(map, false); if (miniReady) applyBase(mini, true); setTone(); prefetch();
+    const u = new URL(location.href); u.searchParams.set("base", sat ? "satellite" : "map"); history.replaceState(null, "", u);
+  }
+  baseBtns.forEach((b) => b.addEventListener("click", () => setBase(b.dataset.base === "satellite")));
+  setBase(S.sat, true); $("ngy-base").hidden = false;
   if (!document.fullscreenEnabled) fullBtn.hidden = true;
   fullBtn.addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(() => {}); });
   document.addEventListener("fullscreenchange", () => {
@@ -680,7 +827,7 @@ async function run(root, $, reduced) {
   homeBtn.hidden = false;
   requestAnimationFrame(frame);
   root.dataset.ready = "1";
-  window.__ngy = { map, state: S, get run() { return R; }, get T() { return T; }, play, pause, select, closePanel, choosePerson, setTime: (t) => { U = warpU(t); setTime(t, false); drawMoving(); } };
+  window.__ngy = { map, pf, get mini() { return mini; }, state: S, get run() { return R; }, get T() { return T; }, play, pause, select, closePanel, choosePerson, setTime: (t) => { U = warpU(t); setTime(t, false); drawMoving(); } };
 
   // the statistics of squares and areas arrive after the people, so the first replay never waits for them
   fetch(base + "city.json").then((r) => r.json()).then((city) => {
@@ -688,7 +835,7 @@ async function run(root, $, reduced) {
     const f = [], ci = Math.max(0, city.curves.indexOf("ordinary workday")); let top = 0; const vals = {};
     for (const c in city.squares) { const h = city.squares[c].h[ci]; let s = 0; for (const v of h) s += v; vals[c] = s / h.length; if (vals[c] > top) top = vals[c]; }
     for (const c in vals) { const x = Math.floor(+c / 200) + 1, y = (+c % 200) + 1; f.push(poly(sqRing(x, y), { v: Math.round(1000 * Math.sqrt(vals[c] / (top || 1))) / 1000 })); }
-    src("n-busy").setData(fc(f));
+    put("n-busy", fc(f));
     if (inspect) fillPanel();
   }).catch((err) => console.error(err));
 }

@@ -40,6 +40,16 @@ const days = [
 
       <button type="button" class="ngy-btn ngy-home" id="ngy-home" hidden>Show the whole region</button>
 
+      <div class="ngy-base" id="ngy-base" role="group" aria-label="Base map" hidden>
+        <button type="button" data-base="map" aria-pressed="false">Map</button><button type="button" data-base="satellite" aria-pressed="true">Satellite</button>
+      </div>
+
+      <div class="ngy-mini" id="ngy-mini" hidden>
+        <div class="ngy-mini-map" id="ngy-mini-map" role="img" aria-label="A second, small view of the city that follows the twin's guess."></div>
+        <span class="ngy-mini-name">Twin's view</span>
+        <span class="ngy-mini-read" id="ngy-mini-read" aria-live="off"></span>
+      </div>
+
       <aside class="ngy-panel" id="ngy-panel" hidden aria-live="polite">
         <div class="ngy-panel-head">
           <div>
@@ -134,6 +144,24 @@ const days = [
   .ngy-inline { display: inline-flex; align-items: center; gap: 0.5rem; font: 400 0.8rem/1.2 var(--sans); color: var(--muted); }
   .ngy-home { position: absolute; left: 0.8rem; bottom: 0.8rem; z-index: 3; font-size: 0.78rem; padding: 0.45rem 0.6rem; }
   .ngy-home[hidden] { display: none; }
+  .ngy-base { position: absolute; right: 3.3rem; top: 10px; z-index: 3; display: flex; border: 1px solid var(--ink); background: var(--ground); }
+  .ngy-base[hidden] { display: none; }
+  .ngy-base button { font: 500 0.76rem/1 var(--sans); padding: 0.42rem 0.55rem; background: var(--ground); color: var(--ink); border: 0; border-radius: 0; cursor: pointer; }
+  .ngy-base button + button { border-left: 1px solid var(--ink); }
+  .ngy-base button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+  .ngy-base button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; position: relative; z-index: 1; }
+  .ngy.has-panel .ngy-base { right: calc(min(22.5rem, 100%) + 3.3rem); }
+  /* the twin's view: a small second camera in the corner, above the map credit */
+  .ngy-mini { position: absolute; right: 0.7rem; bottom: 1.9rem; z-index: 3; width: 300px; height: 190px; border: 1px solid var(--ink); background: #fff; overflow: hidden; pointer-events: none; }
+  .ngy-mini[hidden] { display: none; }
+  .ngy-mini-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ngy-mini-name, .ngy-mini-read { position: absolute; left: 0; background: rgba(255, 255, 255, 0.94); padding: 0.22rem 0.45rem; z-index: 2; }
+  .ngy-mini-name { top: 0; font: 500 0.74rem/1.2 var(--sans); color: var(--teal-text); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .ngy-mini-read { bottom: 0; right: 0; font: 400 0.72rem/1.25 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); border-top: 1px solid var(--rule); }
+  .ngy-mini .ngy-dot .tag { display: none; }
+  .ngy-mini .ngy-dot { transform-origin: 0 0; }
+  .ngy-mini .ngy-dot .core { left: -7px; top: -7px; width: 14px; height: 14px; }
+  .ngy-mini .ngy-dot.twin .core { left: -12px; top: -12px; width: 24px; height: 24px; border-width: 3px; }
 
   /* the stage: a white plate in a hairline frame holding the map */
   .ngy-stage { position: relative; height: clamp(27rem, calc(100vh - 14rem), 50rem); border: 1px solid var(--rule); background: #fff; overflow: hidden; display: flex; flex-direction: column; }
@@ -242,7 +270,7 @@ const days = [
   .ngy .maplibregl-ctrl-group { border-radius: 0; box-shadow: none; border: 1px solid var(--ink); background: var(--ground); }
   .ngy .maplibregl-ctrl-group button { border-radius: 0; }
   .ngy .maplibregl-ctrl-group button + button { border-top: 1px solid var(--ink); }
-  .ngy .maplibregl-ctrl-attrib { font: 400 0.68rem/1.4 var(--sans); background: rgba(255, 255, 255, 0.86); color: var(--muted); }
+  .ngy .maplibregl-ctrl-attrib { font: 400 0.68rem/1.4 var(--sans); background: rgba(255, 255, 255, 0.94); color: var(--muted); }
   .ngy .maplibregl-ctrl-attrib a { color: var(--muted); }
   .ngy .maplibregl-cooperative-gesture-screen { font-family: var(--sans); font-size: 1rem; background: rgba(20, 22, 26, 0.55); }
   .ngy.has-panel .maplibregl-ctrl-top-right, .ngy.has-panel .maplibregl-ctrl-bottom-right { right: min(22.5rem, 100%); }
@@ -260,6 +288,10 @@ const days = [
     .ngy-stage { height: 78vh; min-height: 30rem; }
     .ngy-hud { padding: 0.45rem 0.55rem; }
     .ngy-home { bottom: 2.9rem; }
+    .ngy.has-panel .ngy-base { right: 3.3rem; }
+    .ngy-mini { width: 150px; height: 104px; right: 0.5rem; bottom: 2.9rem; }
+    .ngy-mini-read { font-size: 0.62rem; }
+    .ngy-mini-name { font-size: 0.66rem; }
     .ngy-clock { font-size: 1.35rem; }
     .ngy-panel { top: auto; left: 0; width: 100%; height: 62%; border-left: 0; border-top: 1px solid var(--ink); }
     .ngy.has-panel .maplibregl-ctrl-top-right, .ngy.has-panel .maplibregl-ctrl-bottom-right { right: 0; }
