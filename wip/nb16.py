@@ -185,7 +185,7 @@ for fam, opts in GRID.items():
         print(f"{fam:20s} {name:32s} val acc {acc:.4f}  {time.time() - t1:.0f}s")
         if best is None or acc > best[0]: best = (acc, name, m)
     MODELS[fam] = best[2]; LOG.setdefault("chosen", {})[fam] = {"setting": best[1], "validation accuracy": round(best[0], 4)}
-va_last = float((Mva.last.to_numpy()[iva] == yva).mean()); va_hab = float((Mva.habit.to_numpy()[iva] == yva).mean())
+va_last = float((Mva["last"].to_numpy()[iva] == yva).mean()); va_hab = float((Mva.habit.to_numpy()[iva] == yva).mean())
 LOG["validation yardsticks"] = {"stays put": round(va_last, 4), "habit": round(va_hab, 4)}
 print("validation: stays put", round(va_last, 4), "habit", round(va_hab, 4), round(time.time() - T0), "s")
 
