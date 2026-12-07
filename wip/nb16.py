@@ -245,18 +245,22 @@ blk_ = ((Mte.x.to_numpy() - 1) // 4) * 50 + (Mte.y.to_numpy() - 1) // 4
 step = km(Mte.px.to_numpy(), Mte.py.to_numpy(), Mte.x.to_numpy(), Mte.y.to_numpy())
 gap_h = np.maximum(Fte.gap.to_numpy(), 1) * 0.5
 step = np.where(step / gap_h <= 80, step, 0.0)     # jumps faster than 80 km/h are recording artefacts, not trips
-ST = pd.DataFrame({"uid": Mte.uid.to_numpy(), "d": Mte.d.to_numpy(), "move": moved, "cls": yt, "sq": Mte.x.to_numpy() * 256 + Mte.y.to_numpy(),
+uu, dd_ = Mte.uid.to_numpy(), Mte.d.to_numpy(); same = np.r_[False, (uu[1:] == uu[:-1]) & (dd_[1:] == dd_[:-1])]
+ppx, ppy = np.r_[-9, Mte.px.to_numpy()[:-1]], np.r_[-9, Mte.py.to_numpy()[:-1]]
+rev = same & (Mte.x.to_numpy() == ppx) & (Mte.y.to_numpy() == ppy) & (step > 5)   # A, B, A again with B far away: a device flicking between two masts
+ST = pd.DataFrame({"uid": uu, "d": dd_, "move": moved, "cls": yt, "sq": Mte.x.to_numpy() * 256 + Mte.y.to_numpy(), "rev": rev,
                    "km": step,
                    "central": np.isin(blk_, list(TOPB)), "new": yt == 5, "daytime": yt == 1})
 ST = ST[ST.uid.isin(common)].groupby(["uid", "d"]).agg(moves=("move", "sum"), places=("cls", "nunique"), squares=("sq", "nunique"), km=("km", "sum"),
-                                                       central=("central", "mean"), new=("new", "mean"), daytime=("daytime", "any"))
+                                                       central=("central", "mean"), new=("new", "mean"), daytime=("daytime", "any"), rev=("rev", "sum"))
+ST = ST[ST.rev < 2]     # days with back-and-forth flicking between far squares are left out of the replay
 ST["score"] = ST.moves + 1.5 * ST.places + ST.km.clip(upper=60) / 5 + 6 * ST.central
 best = {}
 for g in SHOW:
     sub = ST[ST.index.get_level_values(1).isin(SHOW[g])].reset_index()
     sub = sub[[d in ok[g].get(u, []) for u, d in zip(sub.uid, sub.d)]]
     best[g] = sub.sort_values("score").groupby("uid").tail(1).set_index("uid")
-pscore = pd.concat([best[g].score for g in SHOW], axis=1).mean(1).dropna()
+pscore = pd.concat([best[g].score for g in SHOW], axis=1).dropna().mean(1)
 pk = KIND_OF.reindex(pscore.index)
 pool = set()
 for k_ in pk.unique():
