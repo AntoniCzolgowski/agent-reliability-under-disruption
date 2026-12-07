@@ -294,7 +294,7 @@ evi = ev.set_index(["uid", "d"]).sort_index()
 Mi = Mte.set_index(["uid", "d", "t"]).i
 cells = set(); people = []
 for n, u in enumerate(pool):
-    r0 = rs.integers(-1, 2, 2); hx, hy = pl_e.loc[u, "hx"] + r0[0], pl_e.loc[u, "hy"] + r0[1]   # the home area is drawn off its true square
+    r0 = rs.integers(-1, 2, 2); hx, hy = np.clip(pl_e.loc[u, "hx"] + r0[0], 1, 200), np.clip(pl_e.loc[u, "hy"] + r0[1], 1, 200)   # the home area is drawn off its true square
     rep = [None if np.isnan(pl_e.loc[u, a]) else [int(pl_e.loc[u, a]), int(pl_e.loc[u, b])] for a, b in REP]
     rep[0] = [int(hx), int(hy)]
     days = {}
