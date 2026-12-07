@@ -210,7 +210,7 @@ GROUPS = {"ordinary workday": (period == "ordinary") & (Mte.kind.to_numpy() == "
 yt = Mte.y_true.to_numpy(); moved = yt != Mte["last"].to_numpy()
 rows = []
 for name, pr in PRED.items():
-    qx, qy = point_of(pr); err = km(qx, qy, Mte.x.to_numpy(), Mte.y.to_numpy())
+    qx, qy = point_of(pr); err = km(qx, qy, Mte.x.to_numpy(), Mte.y.to_numpy()); err[pr == yt] = 0.0   # a right place counts as 0 km, as drawn on the Nagoya tab
     for g, m in GROUPS.items():
         rows.append({"model": name, "day": g, "rows": int(m.sum()), "right place": round(float((pr[m] == yt[m]).mean()), 4),
                      "moves foreseen": round(float((pr[m & moved] == yt[m & moved]).mean()), 4), "km off": round(float(err[m].mean()), 3)})
