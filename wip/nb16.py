@@ -270,8 +270,10 @@ pool = sorted(pool)
 LOG["export"] = {"eligible people": len(common), "exported": len(pool), "kinds": KIND_OF.reindex(pool).value_counts().to_dict()}
 NUM = {u: n + 1 for n, u in enumerate(pool)}
 FEAT, used = [], set()
-def feature(title, g, cand, key, asc=False):
+NEAR = set(pl_e.index[km(pl_e.hx, pl_e.hy, 135, 77) < 15])     # homes within 15 km of Nagoya Station (square 135, 77)
+def feature(title, g, cand, key, asc=False, need="central"):
     c = best[g].loc[[u for u in cand if u in best[g].index and u not in used]]
+    c = c[c.central > 0] if need == "central" else c[c.index.isin(NEAR)]     # featured days pass through the centre, or stay near it
     if len(c) == 0: return
     u = c.sort_values(key, ascending=asc).index[0]; r = c.loc[u]; used.add(u)
     FEAT.append({"n": NUM[u], "day": g, "title": title,
@@ -282,11 +284,11 @@ P_ = pd.Index(pool); KP = KIND_OF.reindex(P_)
 feature("A commuter's ordinary workday", "ordinary workday", [u for u in P_[KP == "regular commuters"] if best["ordinary workday"].daytime.get(u, False)], "score")
 feature("Into the centre on a Saturday", "ordinary Saturday", [u for u in P_ if best["ordinary Saturday"].moves.get(u, 0) >= 4], "central")
 feature("Out and about in the typhoon", "typhoon Saturday", list(P_), "km")
-feature("Staying close to home in the typhoon", "typhoon Saturday", [u for u in P_ if best["typhoon Saturday"].moves.get(u, 0) >= 2], "km", asc=True)
+feature("Staying close to home in the typhoon", "typhoon Saturday", [u for u in P_ if best["typhoon Saturday"].moves.get(u, 0) >= 2], "km", asc=True, need="near")
 feature("A far roamer in the emergency", "emergency workday", list(P_[KP == "far roamers"]), "km")
 feature("An emergency workday off the usual map", "emergency workday", [u for u in P_ if best["emergency workday"].moves.get(u, 0) >= 5], "new")
 feature("A busy national holiday", "national holiday", list(P_), "score")
-feature("A Sunday close to home", "ordinary Sunday", [u for u in P_[KP.isin(["local regulars", "homebodies"])] if best["ordinary Sunday"].km.get(u, 99) < 15], "places")
+feature("A Sunday close to home", "ordinary Sunday", [u for u in P_[KP.isin(["local regulars", "homebodies"])] if best["ordinary Sunday"].km.get(u, 99) < 15], "places", need="near")
 print(json.dumps(FEAT, indent=1))
 evi = ev.set_index(["uid", "d"]).sort_index()
 Mi = Mte.set_index(["uid", "d", "t"]).i
