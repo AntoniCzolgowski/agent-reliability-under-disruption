@@ -252,7 +252,10 @@ ST = pd.DataFrame({"uid": uu, "d": dd_, "move": moved, "cls": yt, "sq": Mte.x.to
                    "central": CENTRE, "new": yt == 5, "daytime": yt == 1})
 ST = ST[ST.uid.isin(common)].groupby(["uid", "d"]).agg(moves=("move", "sum"), places=("cls", "nunique"), squares=("sq", "nunique"), km=("km", "sum"),
                                                        central=("central", "mean"), new=("new", "mean"), daytime=("daytime", "any"), rev=("rev", "sum"))
-ST = ST[ST.rev < 2]     # days with back-and-forth flicking between far squares are left out of the replay
+fx = pd.Series(Mte.px.to_numpy()).groupby([uu, dd_]).transform("first").to_numpy(); fy = pd.Series(Mte.py.to_numpy()).groupby([uu, dd_]).transform("first").to_numpy()
+disp = pd.Series(km(Mte.x.to_numpy(), Mte.y.to_numpy(), fx, fy)).groupby([uu, dd_]).max()
+ST["zig"] = ST.km / (2 * disp.reindex(ST.index).to_numpy() + 1)
+ST = ST[(ST.rev < 2) & (ST.zig <= 3)]     # days that flick back and forth between far squares (more path than any real round trip) are left out of the replay
 ST["score"] = ST.moves + 1.5 * ST.places + ST.km.clip(upper=60) / 5 + 12 * ST.central
 best = {}
 for g in SHOW:
