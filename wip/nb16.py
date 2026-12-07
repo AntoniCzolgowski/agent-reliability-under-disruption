@@ -292,6 +292,8 @@ feature("A far roamer in the emergency", "emergency workday", list(P_[KP == "far
 feature("An emergency workday off the usual map", "emergency workday", [u for u in P_ if best["emergency workday"].moves.get(u, 0) >= 5], "new")
 feature("A busy national holiday", "national holiday", list(P_), "score")
 feature("A Sunday close to home", "ordinary Sunday", [u for u in P_[KP.isin(["local regulars", "homebodies"])] if best["ordinary Sunday"].km.get(u, 99) < 15], "places", need="near")
+feature("A commuter in the emergency", "emergency workday", [u for u in P_[KP == "regular commuters"] if best["emergency workday"].daytime.get(u, False)], "score")
+feature("A weekend mover's Sunday out", "ordinary Sunday", list(P_[KP == "weekend movers"]), "km")
 print(json.dumps(FEAT, indent=1))
 evi = ev.set_index(["uid", "d"]).sort_index()
 Mi = Mte.set_index(["uid", "d", "t"]).i
