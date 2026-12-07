@@ -85,10 +85,13 @@ ax = axes[0]; x = np.arange(75); cov = days.coverage.to_numpy() * 100
 ax.plot(x, cov, color="#c3c2b7", lw=1.2, zorder=1); wk = days.weekend.to_numpy(); hl = days.holiday_like.to_numpy()
 ax.scatter(x[~wk & ~hl], cov[~wk & ~hl], s=14, color="#7d838c", zorder=2, label="workday"); ax.scatter(x[wk], cov[wk], s=20, color=C[0], zorder=3, label="Saturday or Sunday")
 ax.scatter(x[hl], cov[hl], s=34, facecolor="#fcfcfb", edgecolor=C[1], lw=1.6, zorder=4, label="weekday public holiday")
-for k, d in enumerate(sorted(obs_hol)): ax.annotate(f"{date_of(d).strftime('%d %b')}\n{JP.get(date_of(d)).replace(' Day', '')}", (d, cov[d]), textcoords="offset points", xytext=(0, -34 - 26 * (k % 2)), ha="center", fontsize=7.5, color="#52514e", arrowprops=dict(arrowstyle="-", color="#c3c2b7", lw=0.6))
-ax.scatter([ty], [cov[ty]], s=60, color=C[7], zorder=5); ax.annotate("12 Oct 2019\nTyphoon Hagibis", (ty, cov[ty]), textcoords="offset points", xytext=(10, -4), fontsize=8.5, color=C[7])
+ROW = [cov.min() - 2.6, cov.min() - 5.4]                                     # holiday labels in two rows below the data, each joined to its day by a thin line
+for k, d in enumerate(sorted(obs_hol)):
+    ax.annotate(f"{date_of(d).strftime('%d %b')}\n{JP.get(date_of(d)).replace(' Day', '').replace(' (observed)', '')}", (d, cov[d]), xytext=(d + [2.0, 4.5, 0, 0, 0][k], ROW[k % 2]), textcoords="data", ha="center", va="top", fontsize=7.5, color="#52514e",
+                arrowprops=dict(arrowstyle="-", color="#c3c2b7", lw=0.7, shrinkA=0, shrinkB=3))
+ax.scatter([ty], [cov[ty]], s=60, color=C[7], zorder=5); ax.annotate("12 Oct 2019\nTyphoon Hagibis", (ty, cov[ty]), xytext=(-9, 0), textcoords="offset points", ha="right", va="center", fontsize=8.5, color=C[7])
 ax.axvspan(59.5, 74.5, color="#f6e3da", alpha=0.6, lw=0); ax.text(67, cov.max() + 0.6, "emergency block\n(dates not known)", ha="center", fontsize=8.5, color="#52514e")
-ax.set(xlabel=f"day (day 0 = {D0.strftime('%a %d %b %Y')})", ylabel="share of people's half hours with a record (%)", title="The 60 ordinary days fall on one stretch of the 2019 calendar"); ax.legend(frameon=False, fontsize=8.5, loc="lower right", bbox_to_anchor=(0.8, 0.0)); ax.set_ylim(cov.min() - 8, cov.max() + 2.5)
+ax.set(xlabel=f"day (day 0 = {D0.strftime('%a %d %b %Y')})", ylabel="share of people's half hours with a record (%)", title="The 60 ordinary days fall on one stretch of the 2019 calendar"); ax.set_ylim(cov.min() - 8.6, cov.max() + 4.2); ax.legend(frameon=False, fontsize=8.5, loc="upper left", ncol=3, handletextpad=0.2, columnspacing=1.0, borderaxespad=0.2)
 ax = axes[1]; hh = np.arange(48) / 2
 ax.plot(hh, prof_ot, color="#7d838c", lw=2, label=f"the other {len(oth)} ordinary Saturdays (mean)"); ax.plot(hh, prof_ty, color=C[7], lw=2.4, label="Saturday 12 October, the typhoon")
 ax.set(xlabel="hour of the day", ylabel="records in the half hour", title="The typhoon Saturday, half hour by half hour"); ax.set_xticks(range(0, 25, 3)); ax.legend(frameon=False, fontsize=8.5)
