@@ -242,10 +242,13 @@ for g, days in SHOW.items():
 common = set.intersection(*[set(v.index) for v in ok.values()]) & set(KIND_OF.index)
 st_ = pd.read_parquet(f"{P}/area_status.parquet"); TOPB = set(st_.nlargest(40, "pagerank").block)
 blk_ = ((Mte.x.to_numpy() - 1) // 4) * 50 + (Mte.y.to_numpy() - 1) // 4
-ST = pd.DataFrame({"uid": Mte.uid.to_numpy(), "d": Mte.d.to_numpy(), "move": moved, "cls": yt,
-                   "km": km(Mte.px.to_numpy(), Mte.py.to_numpy(), Mte.x.to_numpy(), Mte.y.to_numpy()),
+step = km(Mte.px.to_numpy(), Mte.py.to_numpy(), Mte.x.to_numpy(), Mte.y.to_numpy())
+gap_h = np.maximum(Fte.gap.to_numpy(), 1) * 0.5
+step = np.where(step / gap_h <= 80, step, 0.0)     # jumps faster than 80 km/h are recording artefacts, not trips
+ST = pd.DataFrame({"uid": Mte.uid.to_numpy(), "d": Mte.d.to_numpy(), "move": moved, "cls": yt, "sq": Mte.x.to_numpy() * 256 + Mte.y.to_numpy(),
+                   "km": step,
                    "central": np.isin(blk_, list(TOPB)), "new": yt == 5, "daytime": yt == 1})
-ST = ST[ST.uid.isin(common)].groupby(["uid", "d"]).agg(moves=("move", "sum"), places=("cls", "nunique"), km=("km", "sum"),
+ST = ST[ST.uid.isin(common)].groupby(["uid", "d"]).agg(moves=("move", "sum"), places=("cls", "nunique"), squares=("sq", "nunique"), km=("km", "sum"),
                                                        central=("central", "mean"), new=("new", "mean"), daytime=("daytime", "any"))
 ST["score"] = ST.moves + 1.5 * ST.places + ST.km.clip(upper=60) / 5 + 6 * ST.central
 best = {}
@@ -268,7 +271,9 @@ def feature(title, g, cand, key, asc=False):
     if len(c) == 0: return
     u = c.sort_values(key, ascending=asc).index[0]; r = c.loc[u]; used.add(u)
     FEAT.append({"n": NUM[u], "day": g, "title": title,
-                 "note": f"{KIND_OF[u].capitalize()}: {int(r.moves)} moves between {int(r.places)} places, about {r.km:.0f} km in the day."})
+                 "note": f"A {ONE[KIND_OF[u]]}: {int(r.moves)} moves, seen in {int(r.squares)} squares, about {r.km:.0f} km in the day."})
+ONE = {"far roamers": "far roamer", "mid-range movers": "mid-range mover", "regular commuters": "regular commuter",
+       "local regulars": "local regular", "weekend movers": "weekend mover", "homebodies": "homebody"}
 P_ = pd.Index(pool); KP = KIND_OF.reindex(P_)
 feature("A commuter's ordinary workday", "ordinary workday", [u for u in P_[KP == "regular commuters"] if best["ordinary workday"].daytime.get(u, False)], "score")
 feature("Into the centre on a Saturday", "ordinary Saturday", [u for u in P_ if best["ordinary Saturday"].moves.get(u, 0) >= 4], "central")
