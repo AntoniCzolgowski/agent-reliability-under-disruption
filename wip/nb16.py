@@ -240,8 +240,7 @@ for g, days in SHOW.items():
     s_ = nrec[nrec.index.get_level_values(1).isin(days) & (nrec >= 14)]
     ok[g] = s_.reset_index().groupby("uid").d.apply(list)
 common = set.intersection(*[set(v.index) for v in ok.values()]) & set(KIND_OF.index)
-st_ = pd.read_parquet(f"{P}/area_status.parquet"); TOPB = set(st_.nlargest(40, "pagerank").block)
-blk_ = ((Mte.x.to_numpy() - 1) // 4) * 50 + (Mte.y.to_numpy() - 1) // 4
+CENTRE = km(Mte.x.to_numpy(), Mte.y.to_numpy(), 135, 80) <= 6     # within 6 km of the middle of Nagoya (between Nagoya Station and Sakae)
 step = km(Mte.px.to_numpy(), Mte.py.to_numpy(), Mte.x.to_numpy(), Mte.y.to_numpy())
 gap_h = np.maximum(Fte.gap.to_numpy(), 1) * 0.5
 step = np.where(step / gap_h <= 80, step, 0.0)     # jumps faster than 80 km/h are recording artefacts, not trips
@@ -250,7 +249,7 @@ ppx, ppy = np.r_[-9, Mte.px.to_numpy()[:-1]], np.r_[-9, Mte.py.to_numpy()[:-1]]
 rev = same & (Mte.x.to_numpy() == ppx) & (Mte.y.to_numpy() == ppy) & (step > 5)   # A, B, A again with B far away: a device flicking between two masts
 ST = pd.DataFrame({"uid": uu, "d": dd_, "move": moved, "cls": yt, "sq": Mte.x.to_numpy() * 256 + Mte.y.to_numpy(), "rev": rev,
                    "km": step,
-                   "central": np.isin(blk_, list(TOPB)), "new": yt == 5, "daytime": yt == 1})
+                   "central": CENTRE, "new": yt == 5, "daytime": yt == 1})
 ST = ST[ST.uid.isin(common)].groupby(["uid", "d"]).agg(moves=("move", "sum"), places=("cls", "nunique"), squares=("sq", "nunique"), km=("km", "sum"),
                                                        central=("central", "mean"), new=("new", "mean"), daytime=("daytime", "any"), rev=("rev", "sum"))
 ST = ST[ST.rev < 2]     # days with back-and-forth flicking between far squares are left out of the replay
@@ -283,7 +282,7 @@ ONE = {"far roamers": "far roamer", "mid-range movers": "mid-range mover", "regu
        "local regulars": "local regular", "weekend movers": "weekend mover", "homebodies": "homebody"}
 P_ = pd.Index(pool); KP = KIND_OF.reindex(P_)
 feature("A commuter's ordinary workday", "ordinary workday", [u for u in P_[KP == "regular commuters"] if best["ordinary workday"].daytime.get(u, False)], "score")
-feature("Into the centre on a Saturday", "ordinary Saturday", [u for u in P_ if best["ordinary Saturday"].moves.get(u, 0) >= 4], "central")
+feature("Into the centre on a Saturday", "ordinary Saturday", [u for u in P_ if best["ordinary Saturday"].moves.get(u, 0) >= 4 and u not in NEAR], "central")
 feature("Out and about in the typhoon", "typhoon Saturday", list(P_), "km")
 feature("Staying close to home in the typhoon", "typhoon Saturday", [u for u in P_ if best["typhoon Saturday"].moves.get(u, 0) >= 2], "km", asc=True, need="near")
 feature("A far roamer in the emergency", "emergency workday", list(P_[KP == "far roamers"]), "km")
