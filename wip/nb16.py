@@ -196,8 +196,8 @@ for fam, m in MODELS.items(): PRED[fam] = np.asarray(m.predict(Fte)).astype(int)
 pl_rep = {k: (pl_e[REP[k][0]].reindex(Mte.uid.to_numpy()).to_numpy(), pl_e[REP[k][1]].reindex(Mte.uid.to_numpy()).to_numpy()) for k in range(5)}
 def point_of(cls):
     px, py = Mte.px.to_numpy().astype(float), Mte.py.to_numpy().astype(float)
-    for k in range(5):
-        m = cls == k; px[m], py[m] = pl_rep[k][0][m], pl_rep[k][1][m]
+    for k in range(5):     # a place the person does not have is drawn like "somewhere new": at the last place seen
+        m = (cls == k) & np.isfinite(pl_rep[k][0]); px[m], py[m] = pl_rep[k][0][m], pl_rep[k][1][m]
     return px, py
 period = np.where(Mte.d.to_numpy() == 27, "typhoon", np.where(Mte.d.to_numpy() >= 60, "emergency", "ordinary"))
 GROUPS = {"ordinary workday": (period == "ordinary") & (Mte.kind.to_numpy() == "workday"),
