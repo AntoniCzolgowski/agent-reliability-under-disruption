@@ -223,7 +223,10 @@ LOG["test"] = SC.to_dict(orient="records"); LOG["tuning"] = TUNE
 LOG["moved share"] = {g: round(float(moved[m].mean()), 4) for g, m in GROUPS.items()}
 
 # %%
-# ## Export for the Nagoya tab: 200 eval people with one random day of each kind
+# ## Export for the Nagoya tab: 200 eval people with an eventful day of each kind
+# People and days are picked for how eventful the day is (moves between places, how many places, distance
+# travelled, time in the most sought-after areas), never for how well any model did on them, so the replay
+# shows lively days without flattering the twins. The honest scores are the test numbers above.
 geo = pd.read_parquet(f"{P}/cell_geo.parquet").set_index(["x", "y"])
 pn = pd.read_parquet(f"{P}/cell_places_named.parquet")
 FAM = [c for c in pn.columns if c.startswith("family: ")]
@@ -234,11 +237,48 @@ Mte["i"] = np.arange(len(Mte))
 nrec = ev.groupby(["uid", "d"]).size()
 ok = {}
 for g, days in SHOW.items():
-    s = nrec[nrec.index.get_level_values(1).isin(days) & (nrec >= 14)]
-    ok[g] = s.reset_index().groupby("uid").d.apply(list)
+    s_ = nrec[nrec.index.get_level_values(1).isin(days) & (nrec >= 14)]
+    ok[g] = s_.reset_index().groupby("uid").d.apply(list)
 common = set.intersection(*[set(v.index) for v in ok.values()]) & set(KIND_OF.index)
-pool = sorted(rs.choice(sorted(common), size=min(200, len(common)), replace=False).tolist())
-LOG["export"] = {"eligible people": len(common), "exported": len(pool)}
+st_ = pd.read_parquet(f"{P}/area_status.parquet"); TOPB = set(st_.nlargest(40, "pagerank").block)
+blk_ = ((Mte.x.to_numpy() - 1) // 4) * 50 + (Mte.y.to_numpy() - 1) // 4
+ST = pd.DataFrame({"uid": Mte.uid.to_numpy(), "d": Mte.d.to_numpy(), "move": moved, "cls": yt,
+                   "km": km(Mte.px.to_numpy(), Mte.py.to_numpy(), Mte.x.to_numpy(), Mte.y.to_numpy()),
+                   "central": np.isin(blk_, list(TOPB)), "new": yt == 5, "daytime": yt == 1})
+ST = ST[ST.uid.isin(common)].groupby(["uid", "d"]).agg(moves=("move", "sum"), places=("cls", "nunique"), km=("km", "sum"),
+                                                       central=("central", "mean"), new=("new", "mean"), daytime=("daytime", "any"))
+ST["score"] = ST.moves + 1.5 * ST.places + ST.km.clip(upper=60) / 5 + 6 * ST.central
+best = {}
+for g in SHOW:
+    sub = ST[ST.index.get_level_values(1).isin(SHOW[g])].reset_index()
+    sub = sub[[d in ok[g].get(u, []) for u, d in zip(sub.uid, sub.d)]]
+    best[g] = sub.sort_values("score").groupby("uid").tail(1).set_index("uid")
+pscore = pd.concat([best[g].score for g in SHOW], axis=1).mean(1).dropna()
+pk = KIND_OF.reindex(pscore.index)
+pool = set()
+for k_ in pk.unique():
+    pool |= set(pscore[pk == k_].nlargest(30).index)
+pool |= set(pscore.drop(list(pool)).nlargest(200 - len(pool)).index)
+pool = sorted(pool)
+LOG["export"] = {"eligible people": len(common), "exported": len(pool), "kinds": KIND_OF.reindex(pool).value_counts().to_dict()}
+NUM = {u: n + 1 for n, u in enumerate(pool)}
+FEAT, used = [], set()
+def feature(title, g, cand, key, asc=False):
+    c = best[g].loc[[u for u in cand if u in best[g].index and u not in used]]
+    if len(c) == 0: return
+    u = c.sort_values(key, ascending=asc).index[0]; r = c.loc[u]; used.add(u)
+    FEAT.append({"n": NUM[u], "day": g, "title": title,
+                 "note": f"{KIND_OF[u].capitalize()}: {int(r.moves)} moves between {int(r.places)} places, about {r.km:.0f} km in the day."})
+P_ = pd.Index(pool); KP = KIND_OF.reindex(P_)
+feature("A commuter's ordinary workday", "ordinary workday", [u for u in P_[KP == "regular commuters"] if best["ordinary workday"].daytime.get(u, False)], "score")
+feature("Into the centre on a Saturday", "ordinary Saturday", [u for u in P_ if best["ordinary Saturday"].moves.get(u, 0) >= 4], "central")
+feature("Out and about in the typhoon", "typhoon Saturday", list(P_), "km")
+feature("Staying close to home in the typhoon", "typhoon Saturday", [u for u in P_ if best["typhoon Saturday"].moves.get(u, 0) >= 2], "km", asc=True)
+feature("A far roamer in the emergency", "emergency workday", list(P_[KP == "far roamers"]), "km")
+feature("An emergency workday off the usual map", "emergency workday", [u for u in P_ if best["emergency workday"].moves.get(u, 0) >= 5], "new")
+feature("A busy national holiday", "national holiday", list(P_), "score")
+feature("A Sunday close to home", "ordinary Sunday", [u for u in P_[KP.isin(["local regulars", "homebodies"])] if best["ordinary Sunday"].km.get(u, 99) < 15], "places")
+print(json.dumps(FEAT, indent=1))
 evi = ev.set_index(["uid", "d"]).sort_index()
 Mi = Mte.set_index(["uid", "d", "t"]).i
 cells = set(); people = []
@@ -248,7 +288,7 @@ for n, u in enumerate(pool):
     rep[0] = [int(hx), int(hy)]
     days = {}
     for g in SHOW:
-        d = int(rs.choice(ok[g][u])); rec = evi.loc[(u, d)].sort_values("t")
+        d = int(best[g].loc[u, "d"]); rec = evi.loc[(u, d)].sort_values("t")
         cl = assign(rec.reset_index().assign(uid=u), pl_e)
         recs = []
         for (t, x, y), c in zip(rec[["t", "x", "y"]].itertuples(index=False), cl):
@@ -257,14 +297,14 @@ for n, u in enumerate(pool):
         days[g] = {"d": d, "date": None if d >= 60 else str((pd.Timestamp("2019-09-15") + pd.Timedelta(days=d)).date()), "r": recs}
     for p in rep:
         if p: cells.add(tuple(p))
-    people.append({"n": n + 1, "kind": str(KIND_OF[u]), "places": rep, "days": days})
+    people.append({"n": NUM[u], "kind": str(KIND_OF[u]), "places": rep, "days": days})
 cell_info = {}
 for (x, y) in cells:
     gi = geo.loc[(x, y)]; f = pn.loc[(x, y), FAM] if (x, y) in pn.index else None
     top = None if f is None or f.sum() == 0 else f.idxmax().replace("family: ", "")
     cell_info[f"{x}_{y}"] = [round(float(gi.lon), 4), round(float(gi.lat), 4), str(gi.station), str(gi.town), top]
 summary = {g: {m: {k: SC[(SC.model == m) & (SC.day == g)][k].iloc[0] for k in ["right place", "moves foreseen", "km off", "rows"]} for m in PRED} for g in GROUPS}
-json.dump({"models": list(PRED), "places": CL, "people": people, "cells": cell_info, "summary": summary,
+json.dump({"models": list(PRED), "places": CL, "people": people, "featured": FEAT, "cells": cell_info, "summary": summary,
            "chosen": LOG["chosen"], "moved": LOG["moved share"]}, open(f"{OUT}/people.json", "w"), separators=(",", ":"), default=lambda o: o.item())
 print("people.json", round(os.path.getsize(f"{OUT}/people.json") / 1e6, 2), "MB,", len(pool), "people,", len(cell_info), "squares", round(time.time() - T0), "s")
 
