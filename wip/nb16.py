@@ -247,7 +247,7 @@ step = np.where(step / gap_h <= 80, step, 0.0)     # jumps faster than 80 km/h a
 uu, dd_ = Mte.uid.to_numpy(), Mte.d.to_numpy(); same = np.r_[False, (uu[1:] == uu[:-1]) & (dd_[1:] == dd_[:-1])]
 ppx, ppy = np.r_[-9, Mte.px.to_numpy()[:-1]], np.r_[-9, Mte.py.to_numpy()[:-1]]
 rev = same & (Mte.x.to_numpy() == ppx) & (Mte.y.to_numpy() == ppy) & (step > 5)   # A, B, A again with B far away: a device flicking between two masts
-ST = pd.DataFrame({"uid": uu, "d": dd_, "move": moved, "cls": yt, "sq": Mte.x.to_numpy() * 256 + Mte.y.to_numpy(), "rev": rev,
+ST = pd.DataFrame({"uid": uu, "d": dd_, "move": moved & (step > 2), "cls": yt, "sq": Mte.x.to_numpy() * 256 + Mte.y.to_numpy(), "rev": rev,
                    "km": step,
                    "central": CENTRE, "new": yt == 5, "daytime": yt == 1})
 ST = ST[ST.uid.isin(common)].groupby(["uid", "d"]).agg(moves=("move", "sum"), places=("cls", "nunique"), squares=("sq", "nunique"), km=("km", "sum"),
