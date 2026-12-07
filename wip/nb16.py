@@ -265,7 +265,7 @@ for (x, y) in cells:
     cell_info[f"{x}_{y}"] = [round(float(gi.lon), 4), round(float(gi.lat), 4), str(gi.station), str(gi.town), top]
 summary = {g: {m: {k: SC[(SC.model == m) & (SC.day == g)][k].iloc[0] for k in ["right place", "moves foreseen", "km off", "rows"]} for m in PRED} for g in GROUPS}
 json.dump({"models": list(PRED), "places": CL, "people": people, "cells": cell_info, "summary": summary,
-           "chosen": LOG["chosen"], "moved": LOG["moved share"]}, open(f"{OUT}/people.json", "w"), separators=(",", ":"))
+           "chosen": LOG["chosen"], "moved": LOG["moved share"]}, open(f"{OUT}/people.json", "w"), separators=(",", ":"), default=lambda o: o.item())
 print("people.json", round(os.path.getsize(f"{OUT}/people.json") / 1e6, 2), "MB,", len(pool), "people,", len(cell_info), "squares", round(time.time() - T0), "s")
 
 # %%
@@ -300,7 +300,7 @@ for (_, r), zz in zip(st.iterrows(), z):
     areas[str(b)] = {"n": str(r["name"]), "st": round(float(zz), 2), "f": [int(r[c.replace("family: ", "")]) for c in FAM],
                      "h": [[round(float(v), 1) for v in cb.loc[b, g].to_numpy()] for g in CUR]}
 json.dump({"families": [c.replace("family: ", "") for c in FAM], "curves": list(CUR), "squares": sq, "areas": areas},
-          open(f"{OUT}/city.json", "w"), separators=(",", ":"), ensure_ascii=False)
+          open(f"{OUT}/city.json", "w"), separators=(",", ":"), ensure_ascii=False, default=lambda o: o.item())
 print("city.json", round(os.path.getsize(f"{OUT}/city.json") / 1e6, 2), "MB,", len(sq), "squares,", len(areas), "areas", round(time.time() - T0), "s")
-json.dump(LOG, open(LOGF, "w"), indent=1)
+json.dump(LOG, open(LOGF, "w"), indent=1, default=lambda o: o.item())
 print("done in", round((time.time() - T0) / 60, 1), "min")
