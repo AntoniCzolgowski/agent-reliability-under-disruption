@@ -109,7 +109,7 @@ KMX, KMY = 0.553, 0.456     # km per square north-south (x) and east-west (y)
 def km(x1, y1, x2, y2): return np.sqrt(((x1 - x2) * KMX) ** 2 + ((y1 - y2) * KMY) ** 2)
 
 def make_rows(Rr, pl, hab, upos, person):
-    Rr = Rr.sort_values(["uid", "d", "t"]).reset_index(drop=True)
+    Rr = Rr[Rr.uid.isin(pl.index)].sort_values(["uid", "d", "t"]).reset_index(drop=True)
     cls = assign(Rr, pl)
     u, d, t, x, y = (Rr[c].to_numpy() for c in ["uid", "d", "t", "x", "y"])
     has = np.r_[False, (u[1:] == u[:-1]) & (d[1:] == d[:-1])]
