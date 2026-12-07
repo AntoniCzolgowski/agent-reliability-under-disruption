@@ -254,13 +254,15 @@ ST = pd.DataFrame({"uid": uu, "d": dd_, "move": moved, "cls": yt, "sq": Mte.x.to
 ST = ST[ST.uid.isin(common)].groupby(["uid", "d"]).agg(moves=("move", "sum"), places=("cls", "nunique"), squares=("sq", "nunique"), km=("km", "sum"),
                                                        central=("central", "mean"), new=("new", "mean"), daytime=("daytime", "any"), rev=("rev", "sum"))
 ST = ST[ST.rev < 2]     # days with back-and-forth flicking between far squares are left out of the replay
-ST["score"] = ST.moves + 1.5 * ST.places + ST.km.clip(upper=60) / 5 + 6 * ST.central
+ST["score"] = ST.moves + 1.5 * ST.places + ST.km.clip(upper=60) / 5 + 12 * ST.central
 best = {}
 for g in SHOW:
     sub = ST[ST.index.get_level_values(1).isin(SHOW[g])].reset_index()
     sub = sub[[d in ok[g].get(u, []) for u, d in zip(sub.uid, sub.d)]]
     best[g] = sub.sort_values("score").groupby("uid").tail(1).set_index("uid")
+NEAR = set(pl_e.index[km(pl_e.hx, pl_e.hy, 135, 77) < 15])     # homes within 15 km of Nagoya Station (square 135, 77)
 pscore = pd.concat([best[g].score for g in SHOW], axis=1).dropna().mean(1)
+pscore = pscore + 3 * pscore.index.isin(NEAR)      # a small lean towards people who live in and around Nagoya
 pk = KIND_OF.reindex(pscore.index)
 pool = set()
 for k_ in pk.unique():
@@ -270,7 +272,6 @@ pool = sorted(pool)
 LOG["export"] = {"eligible people": len(common), "exported": len(pool), "kinds": KIND_OF.reindex(pool).value_counts().to_dict()}
 NUM = {u: n + 1 for n, u in enumerate(pool)}
 FEAT, used = [], set()
-NEAR = set(pl_e.index[km(pl_e.hx, pl_e.hy, 135, 77) < 15])     # homes within 15 km of Nagoya Station (square 135, 77)
 def feature(title, g, cand, key, asc=False, need="central"):
     c = best[g].loc[[u for u in cand if u in best[g].index and u not in used]]
     c = c[c.central > 0] if need == "central" else c[c.index.isin(NEAR)]     # featured days pass through the centre, or stay near it
